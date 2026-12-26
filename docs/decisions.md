@@ -62,3 +62,25 @@ Le geste détaillé du compas et de la règle (D10) sera à valider sur le premi
 | D24 | Erreurs | L'application montre où est l'erreur et explique la cause probable, sans donner la solution. Si la cause n'est pas reconnue, elle le dit. |
 | D25 | Répétition | Cotes fixes au premier essai, puis nouvelles cotes à chaque essai, dans des plages réalistes à confirmer par le métier. |
 | D26 | Correction d'examen | Bilan par critère (calcul, construction, cotes, contour) et développé correct superposé à celui de l'élève. Pas de note sur 20 tant qu'un barème n'est pas défini avec un professeur. |
+
+## Série 6
+
+| N° | Sujet | Décision |
+|---|---|---|
+| D27 | Pièces | Viser toutes les pièces, des plus simples aux plus complexes, à partir de références trouvées en ligne ou dans des livres. |
+| D28 | Premier niveau de base | Médiatrice d'un segment. Suivent perpendiculaire, parallèle, bissectrice et divisions. |
+| D29 | Échelle | Tôle virtuelle en vraie grandeur, avec zoom et déplacement faciles. |
+| D30 | Division en parties égales | Construction géométrique apprise en géométrie de base, puis choix libre dans les pièces entre construction et calcul. |
+| D31 | Virole droite | Déroulé validé, voir ci-dessous. Jeu de soudage négligé, et l'énoncé le dit. |
+
+### Déroulé de la virole droite
+
+Exemple : Ø extérieur 205, épaisseur 5, hauteur 150.
+
+1. Lire les vues et repérer les cotes utiles.
+2. Trouver le diamètre qui garde sa longueur : 205 − 5 = 200.
+3. Calculer la longueur développée : π × 200 = 628,3 mm.
+4. Tracer une droite et y reporter 628,3.
+5. Élever une perpendiculaire à chaque extrémité.
+6. Reporter la hauteur de 150 et fermer le rectangle.
+7. Contrôler l'égalité des diagonales, puis repasser le contour en trait fort.

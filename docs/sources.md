@@ -1,6 +1,6 @@
 # Sources
 
-Aucune méthode de traçage n'est encore retenue. Chaque méthode utilisée devra renvoyer à une source réellement consultée.
+Les pièces et leurs sources sont dans [pieces.md](pieces.md). Chaque méthode utilisée devra renvoyer à une source réellement consultée.
 
 ## Consultées
 
@@ -8,6 +8,26 @@ Aucune méthode de traçage n'est encore retenue. Chaque méthode utilisée devr
 |---|---|---|---|
 | [Référentiel du Bac Pro Technicien en chaudronnerie industrielle](https://sti.eduscol.education.fr/sites/eduscol.education.fr.sti/files/Bac_Pro_Technicien_en_chaudronnerie_industrielle_-_Referentiels_du_diplome.pdf) | Éducation nationale | Savoir S2.4, développement des surfaces | Seuls les passages sur le traçage ont été lus ; version en vigueur à vérifier |
 | [Module 8, règles de dessin en chaudronnerie et en tuyauterie](https://ofppt.info/wp-content/uploads/2021/01/TSBECM_M08.pdf) | A. Khalfi, OFPPT | Plan du module | Extrait de 10 pages, sans la séquence sur le traçage |
+
+| [Sheet Metal Drafting](https://en.wikisource.org/wiki/Sheet_metal_drafting) (McGraw-Hill, 1921, en anglais) | E. M. Longfield | 52 problèmes, du cylindre aux transitions triangulées | Extraits des chapitres 1 à 15 lus ; chapitre 16 non ouvert. Domaine public aux États-Unis ; auteur mort en 1927 selon Wikisource. Mesures en pouces |
+| [Traçage en chaudronnerie et tuyauterie](https://fr.wikibooks.org/wiki/Tra%C3%A7age_en_chaudronnerie_et_tuyauterie) | Wikilivres, collectif | Cylindres, pyramides, cônes, carré-rond, sphères sécantes | Extraits lus ; œuvre collaborative à recouper ; chapitre sur l'épaisseur non rédigé. Licence CC BY-SA : ne pas recopier |
+| [Concours général des métiers TCI 2021](https://sti.eduscol.education.fr/sites/eduscol.education.fr.sti/files/concours-examens/16254/16254-cgm-tci-2021-ecrite-dossier-questionnaires-et-ressources.pdf) | Éducation nationale | Développé d'un tronc de cône calculé à la fibre neutre ; résultats attendus à ± 1 mm et ± 1° | Question 24 lue |
+| [Concours général des métiers TCI 2018](https://sti.eduscol.education.fr/concours_examens/epreuve-ecrite-concours-general-des-metiers-tci-session-2018) | Éducation nationale | Flan d'une virole, trou de piquage, trémie | Présentation lue, pas le sujet |
+| [Bac Pro TCI, E22, juin 2014, corrigé](https://sti.eduscol.education.fr/sites/eduscol.education.fr.sti/files/concours-examens/9770/9770-e22-bac-pro-tci-juin-2014-antilles-partie-3-correction.pdf) | Éducation nationale | Trémie pliée, avec facteur K et rayon donnés dans l'énoncé | Questions 3 et 5 lues |
+
+## Différences entre les sources
+
+**Longueur développée d'un cylindre**
+
+- Longfield : reporter les divisions du cercle sur une droite, puis comparer au calcul de la circonférence.
+- Wikilivres : calculer π × D, puis diviser cette longueur par 12.
+
+La décision D3 (calcul, puis report) correspond à la seconde approche.
+
+**Épaisseur**
+
+- Longfield représente la tôle par un simple trait dans ses vues.
+- Le sujet 2021 calcule sur le diamètre de fibre neutre ; le corrigé 2014 donne un facteur K pour le pliage. Cela va dans le sens de D8.
 
 ## Repérées, non consultées
 
@@ -20,6 +40,9 @@ Titres et auteurs issus de résultats de recherche : ne pas s'y référer pour u
 | [Le traçage en structures métalliques](https://www.unitheque.com/UploadFile/DocumentPDF/L/E/9782713519239-tracage-structures-metalliques.pdf) (Educalivre, 1999) | F. Lelong, F. Cossiaux | Traçage scolaire |
 | [Traçage des constructions métalliques et de chaudronnerie](https://bibliotheques-numeriques.defense.gouv.fr/impression/document/dd1d3511-0ee1-49c4-bac1-a89f4aeb1142) | C. Bottiau | Ouvrage spécialisé |
 | [Pattern Development: Sheet Metal Level 1](https://opentextbc.ca/patterndevelopment/about) (BCcampus, 2021, annoncé CC BY 4.0) | B. Coey | Lignes parallèles, lignes rayonnantes, triangulation |
+| Technique et pratique du traçage des métaux en feuille (Tridon-Gallot, 1956) | A. Létalnet | Cité par Wikilivres |
+| [Triangulation Applied to Sheet Metal Pattern Cutting](https://books.google.com/books/about/Triangulation_Applied_to_Sheet_Metal_Pat.html?id=ed9IAAAAMAAJ) (1917, en anglais) | F. S. Kidder | Triangulation, pièces déportées |
+| [Sheet-metal pattern drafting and shop problems](https://upload.wikimedia.org/wikipedia/commons/f/f0/Sheet-metal_pattern_drafting_and_shop_problems,_(IA_sheetmetalpatter00daug).pdf) (en anglais) | À vérifier | Coudes, transitions ; téléchargement refusé, trop de requêtes |
 | [Cours en ligne de traçage](https://travail-industrie.com/nos-formations/formation-chaudronnier-metier-tracage-formage/module/2/chapitre/1) | travail-industrie.com | Méthodes et fibre neutre, à recouper |
 
 Reste à trouver : le référentiel complet du CAP.
