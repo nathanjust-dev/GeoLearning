@@ -1,12 +1,10 @@
 # Questions ouvertes
 
-## En attente de réponse (série 8, début de la phase 2)
+## En attente de réponse (série 9, avant l'étape 2)
 
-1. Langage et interface : quelle base technique ?
-2. Zone de dessin : quelle technique ?
-3. Progression de l'élève : où l'enregistrer ?
-4. Essais : comment le porteur du projet teste-t-il chaque étape ?
-5. Plan de développement : les étapes proposées conviennent-elles ?
+1. Validation de l'étape 1.
+2. Trait superposé : que faire quand deux traits se recouvrent ?
+3. Point de contact entre une droite et un cercle tangents : l'accrochage le propose-t-il ?
 
 ## À traiter ensuite
 

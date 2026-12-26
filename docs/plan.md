@@ -1,0 +1,14 @@
+# Plan de développement
+
+Chaque étape se termine par un arrêt : bilan, essai, questions. La suivante ne commence qu'après accord.
+
+| Étape | Contenu | État |
+|---|---|---|
+| 1. Base du projet | L'application se lance ; README et tests en place | Faite, à valider |
+| 2. Calcul géométrique | Points, droites, cercles et intersections, vérifiés par des tests | À faire |
+| 3. Feuille et gestes | Compas et règle visibles, tracé au clic maintenu, accrochage, deux crayons, gomme, annuler, zoom | À faire |
+| 4. Médiatrice | Premier niveau en apprentissage : vérification, indices, erreurs expliquées | À faire |
+| 5. Outils des pièces | Calcul guidé, case de longueur, règle graduée, équerre | À faire |
+| 6. Virole droite | Première pièce en apprentissage, puis avec de nouvelles cotes | À faire |
+| 7. Mode examen | Bilan et développé correct superposé, pour les deux niveaux | À faire |
+| 8. Parcours | Menu, déblocage, progression enregistrée | À faire |

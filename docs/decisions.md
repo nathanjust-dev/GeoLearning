@@ -93,3 +93,13 @@ Exemple : Ø extérieur 205, épaisseur 5, hauteur 150.
 | D33 | Ouverture d'un bloc | Le bloc suivant s'ouvre quand les niveaux « indispensables » sont réussis. Les autres sont facultatifs. |
 | D34 | Ordre du catalogue | Ordre de [pieces.md](pieces.md) retenu en attendant l'avis d'un professeur. |
 | D35 | Phase 1 | Validée. Prochaine étape : accord sur le choix technique et le plan, avant tout code. |
+
+## Série 8 : choix techniques
+
+| N° | Sujet | Décision |
+|---|---|---|
+| D36 | Base technique | TypeScript et React. Vite sert à lancer l'application, Vitest à exécuter les tests. |
+| D37 | Dessin | SVG, avec notre propre calcul géométrique. |
+| D38 | Progression | Enregistrée dans le navigateur de l'élève, sans compte ni serveur. |
+| D39 | Essais | Sur l'ordinateur du porteur du projet, en suivant le README. |
+| D40 | Plan | Huit étapes, voir [plan.md](plan.md), avec un arrêt pour validation après chacune. |
