@@ -1,11 +1,12 @@
 # Questions ouvertes
 
-## En attente de réponse (série 7)
+## En attente de réponse (série 8, début de la phase 2)
 
-1. Report de cordes : ajouter un niveau qui montre l'erreur commise ?
-2. Déblocage : que veut dire « l'essentiel est réussi » ?
-3. Catalogue : l'ordre des pièces convient-il ?
-4. Validation de la phase 1.
+1. Langage et interface : quelle base technique ?
+2. Zone de dessin : quelle technique ?
+3. Progression de l'élève : où l'enregistrer ?
+4. Essais : comment le porteur du projet teste-t-il chaque étape ?
+5. Plan de développement : les étapes proposées conviennent-elles ?
 
 ## À traiter ensuite
 

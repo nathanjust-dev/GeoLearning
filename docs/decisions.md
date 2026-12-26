@@ -84,3 +84,12 @@ Exemple : Ø extérieur 205, épaisseur 5, hauteur 150.
 5. Élever une perpendiculaire à chaque extrémité.
 6. Reporter la hauteur de 150 et fermer le rectangle.
 7. Contrôler l'égalité des diagonales, puis repasser le contour en trait fort.
+
+## Série 7 : phase 1 validée
+
+| N° | Sujet | Décision |
+|---|---|---|
+| D32 | Report de cordes | Un petit niveau fait reporter des cordes et mesurer l'erreur, pour comprendre pourquoi on calcule π × D. |
+| D33 | Ouverture d'un bloc | Le bloc suivant s'ouvre quand les niveaux « indispensables » sont réussis. Les autres sont facultatifs. |
+| D34 | Ordre du catalogue | Ordre de [pieces.md](pieces.md) retenu en attendant l'avis d'un professeur. |
+| D35 | Phase 1 | Validée. Prochaine étape : accord sur le choix technique et le plan, avant tout code. |
