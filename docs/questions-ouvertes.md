@@ -1,16 +1,16 @@
 # Questions ouvertes
 
-## En attente de réponse (série 2)
+## En attente de réponse (série 3)
 
-1. Module de calcul : qui fait le calcul, l'élève ou l'application ?
-2. L'élève peut-il calculer une vraie grandeur au lieu de la construire ?
-3. Quelle règle d'épaisseur pour les pièces cintrées et pour les pièces pliées ?
-4. Quels outils au départ, et comment débloquer les autres ?
-5. Quel geste pour le compas ?
+1. Accrochage : le crayon et le compas s'accrochent-ils aux points et aux intersections ?
+2. Règle : graduée partout ou seulement dans les modules de pièces ?
+3. Équerre : autorisée ou non, au vu de D9 ?
+4. Traits : comment distinguer construction et tracé final ?
+5. Calculs : comment présenter une formule nouvelle ?
 
 ## À traiter ensuite
 
-- Outils : accrochage, zoom, annulation, geste de la règle.
+- Outils : zoom, annulation, gomme.
 - Division de la longueur développée en parties égales : par quelle méthode ?
 - Parcours : découpage des niveaux, déblocage, première pièce.
 - Pédagogie : indices, explication des erreurs, répétition avec de nouvelles cotes.

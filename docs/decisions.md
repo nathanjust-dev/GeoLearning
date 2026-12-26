@@ -19,3 +19,14 @@ Les points à préciser sont dans [questions-ouvertes.md](questions-ouvertes.md)
 | D3 | Longueurs comme π × diamètre | Un module de calcul est disponible. L'élève entre le résultat dans une case, puis reporte cette longueur à la règle ou au compas, au choix. |
 | D4 | Épaisseur | Absente des modules de géométrie de base. Prise en compte dans les modules de pièces. |
 | D5 | Documents fournis | Aucun pour l'instant. |
+
+## Série 2
+
+| N° | Sujet | Décision |
+|---|---|---|
+| D6 | Calculs et formules | L'application fait faire les calculs à l'élève au fur et à mesure du traçage, au moment où ils sont utiles, pour qu'il apprenne les formules en même temps. |
+| D7 | Vraie grandeur | Les deux méthodes, construction et calcul, sont présentées. En apprentissage, la construction est imposée ; en examen, la méthode est libre. |
+| D8 | Règle d'épaisseur | Pièces cintrées : fibre neutre au milieu de la tôle. Pièces pliées : règle donnée dans l'énoncé. À confirmer par un professeur et à sourcer. |
+| D9 | Outils | Outils de base seulement, sans raccourci à débloquer : tout est construit de A à Z et les traits de construction restent visibles. |
+| D10 | Rendu et geste | Le tracé doit ressembler à un dessin fait à la main. Le compas est affiché à l'écran ; en maintenant le clic, l'élève trace un petit arc ou le cercle entier. Même principe pour la règle. |
+| D11 | Réglage du compas | Deux façons dans le même outil : centre puis point du cercle, ou écartement pris entre deux points ou dans la case, conservé pour les reports suivants. |
