@@ -30,3 +30,15 @@ Les points à préciser sont dans [questions-ouvertes.md](questions-ouvertes.md)
 | D9 | Outils | Outils de base seulement, sans raccourci à débloquer : tout est construit de A à Z et les traits de construction restent visibles. |
 | D10 | Rendu et geste | Le tracé doit ressembler à un dessin fait à la main. Le compas est affiché à l'écran ; en maintenant le clic, l'élève trace un petit arc ou le cercle entier. Même principe pour la règle. |
 | D11 | Réglage du compas | Deux façons dans le même outil : centre puis point du cercle, ou écartement pris entre deux points ou dans la case, conservé pour les reports suivants. |
+
+## Série 3
+
+| N° | Sujet | Décision |
+|---|---|---|
+| D12 | Accrochage | Les outils s'accrochent aux points et aux intersections réellement tracées. Deux arcs trop courts pour se croiser ne créent pas de point. |
+| D13 | Règle | Non graduée en géométrie de base, graduée dans les modules de pièces. |
+| D14 | Équerre | Interdite en géométrie de base, autorisée dans les modules de pièces. L'élève la pose et trace lui-même. |
+| D15 | Traits | Deux crayons au choix de l'élève : trait fin pour construire, trait fort pour le contour final. |
+| D16 | Formules | Une question fait d'abord réfléchir l'élève, puis la formule est expliquée et il calcule. L'aide diminue ensuite : formule à compléter, puis à retrouver seul. Aucune aide en examen. |
+
+Le geste détaillé du compas et de la règle (D10) sera à valider sur le premier prototype.

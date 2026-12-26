@@ -1,26 +1,26 @@
 # Questions ouvertes
 
-## En attente de réponse (série 3)
+## En attente de réponse (série 4)
 
-1. Accrochage : le crayon et le compas s'accrochent-ils aux points et aux intersections ?
-2. Règle : graduée partout ou seulement dans les modules de pièces ?
-3. Équerre : autorisée ou non, au vu de D9 ?
-4. Traits : comment distinguer construction et tracé final ?
-5. Calculs : comment présenter une formule nouvelle ?
+1. Correction d'un geste : annulation et gomme, dans les deux modes ?
+2. Parcours : comment découper les niveaux ?
+3. Déblocage : comment passer d'un niveau au suivant ?
+4. Première pièce : laquelle ?
+5. Tolérance : comment juger qu'un développé est juste ?
 
 ## À traiter ensuite
 
-- Outils : zoom, annulation, gomme.
+- Outils : zoom et déplacement de la feuille.
 - Division de la longueur développée en parties égales : par quelle méthode ?
-- Parcours : découpage des niveaux, déblocage, première pièce.
 - Pédagogie : indices, explication des erreurs, répétition avec de nouvelles cotes.
-- Correction : tolérance, méthodes multiples, contenu de la correction en examen.
-- Pièces : liste et ordre.
+- Correction : méthodes multiples, contenu de la correction en examen.
+- Pièces : liste complète et ordre.
 
 ## À confirmer par un professeur ou un chaudronnier
 
 - Pratique réelle en atelier pour reporter π × diamètre.
 - Position de la fibre neutre à retenir en cintrage et en pliage.
+- Tolérances de traçage réalistes en atelier.
 - Version en vigueur des référentiels CAP et Bac Pro.
 - Place du traçage manuel en formation, le référentiel Bac Pro consulté parlant de développement « avec une assistance numérique ».
 
