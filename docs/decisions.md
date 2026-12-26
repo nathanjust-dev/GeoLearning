@@ -42,3 +42,13 @@ Les points à préciser sont dans [questions-ouvertes.md](questions-ouvertes.md)
 | D16 | Formules | Une question fait d'abord réfléchir l'élève, puis la formule est expliquée et il calcule. L'aide diminue ensuite : formule à compléter, puis à retrouver seul. Aucune aide en examen. |
 
 Le geste détaillé du compas et de la règle (D10) sera à valider sur le premier prototype.
+
+## Série 4
+
+| N° | Sujet | Décision |
+|---|---|---|
+| D17 | Geste raté | « Annuler » illimité et gomme, en apprentissage comme en examen. |
+| D18 | Parcours | Géométrie de base, puis vues et vraie grandeur, puis pièces regroupées par méthode de développement (lignes parallèles, lignes rayonnantes, triangulation). Classement à confirmer par une source lue. |
+| D19 | Déblocage | Par blocs : ordre libre dans un bloc ; le bloc suivant s'ouvre quand l'essentiel est réussi. |
+| D20 | Premières pièces | Virole droite, puis virole coupée en biais. |
+| D21 | Tolérance | Écrite dans chaque énoncé et adaptée à la pièce. Départ à ± 1 mm pour la virole droite, valeur à confirmer par un chaudronnier. |
