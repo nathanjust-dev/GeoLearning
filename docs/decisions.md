@@ -52,3 +52,13 @@ Le geste détaillé du compas et de la règle (D10) sera à valider sur le premi
 | D19 | Déblocage | Par blocs : ordre libre dans un bloc ; le bloc suivant s'ouvre quand l'essentiel est réussi. |
 | D20 | Premières pièces | Virole droite, puis virole coupée en biais. |
 | D21 | Tolérance | Écrite dans chaque énoncé et adaptée à la pièce. Départ à ± 1 mm pour la virole droite, valeur à confirmer par un chaudronnier. |
+
+## Série 5
+
+| N° | Sujet | Décision |
+|---|---|---|
+| D22 | Vérification | On vérifie le résultat, pas la suite des traits : le point doit être au bon endroit et venir de traits réellement construits. Toute méthode juste est acceptée ; un point placé à l'œil est refusé. |
+| D23 | Indices | En apprentissage, trois niveaux à la demande : question qui oriente, méthode en mots, geste montré sur un autre exemple. Jamais sur le dessin de l'élève. |
+| D24 | Erreurs | L'application montre où est l'erreur et explique la cause probable, sans donner la solution. Si la cause n'est pas reconnue, elle le dit. |
+| D25 | Répétition | Cotes fixes au premier essai, puis nouvelles cotes à chaque essai, dans des plages réalistes à confirmer par le métier. |
+| D26 | Correction d'examen | Bilan par critère (calcul, construction, cotes, contour) et développé correct superposé à celui de l'élève. Pas de note sur 20 tant qu'un barème n'est pas défini avec un professeur. |
