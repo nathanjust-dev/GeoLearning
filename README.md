@@ -2,7 +2,7 @@
 
 Application web pour apprendre le traçage en chaudronnerie : l'élève construit lui-même le développé d'une pièce, à la règle et au compas.
 
-**État : étape 1 sur 8.** La base du projet est en place, aucun niveau n'est encore jouable.
+**État : étape 2 sur 8.** La base du projet et le calcul géométrique sont en place, aucun niveau n'est encore jouable.
 
 ## Essayer sans rien installer
 
@@ -47,6 +47,7 @@ npm install
 ## Où trouver quoi
 
 - `src/` : le code de l'application
+- `src/geometrie/` : traits, intersections et fusion, avec leurs tests
 - [docs/decisions.md](docs/decisions.md) : les décisions prises
 - [docs/plan.md](docs/plan.md) : les étapes de développement
 - [docs/pieces.md](docs/pieces.md) : le catalogue des pièces

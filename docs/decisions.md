@@ -103,3 +103,10 @@ Exemple : Ø extérieur 205, épaisseur 5, hauteur 150.
 | D38 | Progression | Enregistrée dans le navigateur de l'élève, sans compte ni serveur. |
 | D39 | Essais | Rien ne peut être installé sur l'ordinateur du porteur du projet. Chaque étape est donc livrée sous forme d'un fichier HTML unique, à ouvrir d'un double-clic. (Remplace le choix initial d'une installation locale.) |
 | D40 | Plan | Huit étapes, voir [plan.md](plan.md), avec un arrêt pour validation après chacune. |
+
+## Série 9 : étape 1 validée
+
+| N° | Sujet | Décision |
+|---|---|---|
+| D41 | Traits superposés | Les morceaux de même crayon qui se recouvrent ou se prolongent exactement se fondent en un seul trait. Les deux crayons restent séparés. |
+| D42 | Tangence | Si une droite est vraiment tangente à un cercle, l'accrochage propose le point de contact. |

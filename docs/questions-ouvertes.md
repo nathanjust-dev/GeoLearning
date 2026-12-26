@@ -1,10 +1,11 @@
 # Questions ouvertes
 
-## En attente de réponse (série 9, avant l'étape 2)
+## En attente de réponse (série 10, avant l'étape 3)
 
-1. Validation de l'étape 1.
-2. Trait superposé : que faire quand deux traits se recouvrent ?
-3. Point de contact entre une droite et un cercle tangents : l'accrochage le propose-t-il ?
+1. Règle : quel geste pour la poser ?
+2. Placement libre : peut-on tracer ou régler le compas à l'œil pendant la construction ?
+3. Accrochage : l'extrémité d'un trait compte-t-elle comme un point ?
+4. Gomme : efface-t-elle un morceau ou le trait entier ?
 
 ## À traiter ensuite
 
