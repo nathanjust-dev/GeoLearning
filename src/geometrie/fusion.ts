@@ -5,6 +5,7 @@ import {
   confondus,
   distance,
   distanceDroite,
+  longueurTrait,
   normaliserAngle,
   segment,
   type Arc,
@@ -26,6 +27,14 @@ export function ajouterTrait(traits: readonly Trait[], nouveau: Trait): Trait[] 
     courant = fusionner(voisin, courant)!
     restants = restants.filter((_, i) => i !== position)
   }
+}
+
+/** Vrai si le trait n'apporte rien : il repasse entièrement sur un trait de même crayon. */
+export function estDejaTrace(traits: readonly Trait[], nouveau: Trait): boolean {
+  return traits.some((t) => {
+    const reunion = fusionner(t, nouveau)
+    return reunion !== null && longueurTrait(reunion) - longueurTrait(t) <= EPSILON
+  })
 }
 
 /** Réunit deux traits en un seul, ou renvoie null s'ils doivent rester séparés. */

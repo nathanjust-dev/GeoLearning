@@ -1,13 +1,220 @@
+html,
+body,
+#root {
+  height: 100%;
+}
+
 body {
   margin: 0;
   font-family: system-ui, sans-serif;
-  line-height: 1.5;
+  line-height: 1.4;
   color: #1c1c1c;
   background: #ffffff;
 }
 
+main,
+.atelier {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
 main {
-  max-width: 45rem;
-  margin: 0 auto;
-  padding: 2rem 1rem;
+  height: 100%;
+}
+
+.atelier {
+  flex: 1;
+}
+
+header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 1rem;
+  padding: 0.5rem 1rem;
+}
+
+h1 {
+  margin: 0;
+  font-size: 1.2rem;
+}
+
+header p {
+  margin: 0;
+}
+
+.outils {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.25rem;
+  padding: 0.25rem 1rem 0.5rem;
+}
+
+.groupe {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+}
+
+button {
+  min-height: 2.25rem;
+  padding: 0 0.75rem;
+  font: inherit;
+  color: inherit;
+  background: #ffffff;
+  border: 1px solid #767676;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+button:hover:enabled {
+  background: #eef2f6;
+}
+
+button[aria-pressed='true'] {
+  color: #ffffff;
+  background: #1f4e79;
+  border-color: #1f4e79;
+}
+
+button:disabled {
+  color: #767676;
+  border-color: #c8c8c8;
+  cursor: default;
+}
+
+.consigne {
+  margin: 0;
+  padding: 0.4rem 1rem;
+  background: #eef2f6;
+}
+
+.zone {
+  flex: 1;
+  width: 100%;
+  min-height: 0;
+  background: #c9ced3;
+  touch-action: none;
+  user-select: none;
+}
+
+.zone-compas,
+.zone-regle {
+  cursor: crosshair;
+}
+
+.zone-gomme {
+  cursor: none;
+}
+
+.zone-main {
+  cursor: grab;
+}
+
+.papier {
+  fill: #fdfdfb;
+}
+
+.trait path {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.trait-fin path {
+  stroke: #4a4a4a;
+  stroke-width: 0.9;
+  stroke-opacity: 0.65;
+}
+
+.trait-fort path {
+  stroke: #111111;
+  stroke-width: 2.2;
+  stroke-opacity: 0.8;
+}
+
+.donnees .trait path {
+  stroke: #1f4e79;
+  stroke-opacity: 0.8;
+}
+
+.point path {
+  fill: none;
+  stroke: #1f4e79;
+  stroke-width: 1.5;
+}
+
+.point text {
+  fill: #1f4e79;
+  font-weight: 600;
+}
+
+.instrument {
+  pointer-events: none;
+}
+
+.branche {
+  fill: #9aa4ad;
+  stroke: #56616b;
+  fill-opacity: 0.85;
+}
+
+.charniere {
+  fill: #6b7680;
+  stroke: #3f4850;
+}
+
+.poignee {
+  stroke: #3f4850;
+  stroke-width: 6;
+  stroke-linecap: round;
+}
+
+.aiguille {
+  fill: #2e363d;
+}
+
+.mine-fin {
+  fill: #4a4a4a;
+}
+
+.mine-fort {
+  fill: #111111;
+}
+
+.regle {
+  fill: #d9b679;
+  fill-opacity: 0.45;
+  stroke: #8a6a32;
+}
+
+.bord {
+  stroke: #8a6a32;
+}
+
+.bois {
+  fill: #e6c99a;
+}
+
+.corps-fin {
+  fill: #7d8a96;
+}
+
+.corps-fort {
+  fill: #2b3640;
+}
+
+.gomme {
+  fill: #ffffff;
+  fill-opacity: 0.7;
+  stroke: #56616b;
+  pointer-events: none;
+}
+
+.cible {
+  fill: none;
+  stroke: #c2410c;
+  stroke-width: 2;
+  pointer-events: none;
 }

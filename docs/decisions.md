@@ -110,3 +110,19 @@ Exemple : Ø extérieur 205, épaisseur 5, hauteur 150.
 |---|---|---|
 | D41 | Traits superposés | Les morceaux de même crayon qui se recouvrent ou se prolongent exactement se fondent en un seul trait. Les deux crayons restent séparés. |
 | D42 | Tangence | Si une droite est vraiment tangente à un cercle, l'accrochage propose le point de contact. |
+
+## Série 10 : étape 2 validée
+
+| N° | Sujet | Décision |
+|---|---|---|
+| D43 | Pose de la règle | On clique deux points et la règle se place contre eux. On maintient ensuite le clic le long du bord pour tracer. |
+| D44 | Placement à l'œil | Permis pour construire (par exemple l'ouverture du compas). Un résultat posé à l'œil est refusé à la correction. |
+| D45 | Points d'accrochage | Seulement les points donnés et les croisements, pas le bout des traits. Pour marquer un point, on fait croiser un petit trait. |
+| D46 | Gomme | Elle efface seulement le morceau touché. Les données de l'exercice ne s'effacent pas. |
+
+### Gestes réalisés à l'étape 3, à valider par l'essai
+
+- **Compas** : un clic pose la pointe, un deuxième règle l'ouverture, puis clic maintenu en tournant pour tracer. Un simple clic déplace la pointe en gardant l'ouverture.
+- **Règle** : deux clics la posent, puis clic maintenu pour tracer. Un simple clic la repose ailleurs. Le crayon s'arrête sur les points proches situés contre la règle.
+- **Retour en arrière** : comme un vrai crayon, revenir sur ses pas n'efface pas ce qui est tracé.
+- **Vue** : molette pour zoomer, clic droit maintenu ou outil « Déplacer la feuille » pour se déplacer.

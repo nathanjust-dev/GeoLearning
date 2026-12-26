@@ -5,8 +5,8 @@ Chaque étape se termine par un arrêt : bilan, essai, questions. La suivante ne
 | Étape | Contenu | État |
 |---|---|---|
 | 1. Base du projet | L'application se lance ; README et tests en place | Validée |
-| 2. Calcul géométrique | Points, droites, cercles et intersections, vérifiés par des tests | Faite, à valider |
-| 3. Feuille et gestes | Compas et règle visibles, tracé au clic maintenu, accrochage, deux crayons, gomme, annuler, zoom | À faire |
+| 2. Calcul géométrique | Points, droites, cercles et intersections, vérifiés par des tests | Validée |
+| 3. Feuille et gestes | Compas et règle visibles, tracé au clic maintenu, accrochage, deux crayons, gomme, annuler, zoom | Faite, à valider par l'essai |
 | 4. Médiatrice | Premier niveau en apprentissage : vérification, indices, erreurs expliquées | À faire |
 | 5. Outils des pièces | Calcul guidé, case de longueur, règle graduée, équerre | À faire |
 | 6. Virole droite | Première pièce en apprentissage, puis avec de nouvelles cotes | À faire |

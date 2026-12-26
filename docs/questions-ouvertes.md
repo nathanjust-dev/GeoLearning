@@ -1,14 +1,15 @@
 # Questions ouvertes
 
-## En attente de réponse (série 10, avant l'étape 3)
+## En attente de réponse (série 11, avant l'étape 4)
 
-1. Règle : quel geste pour la poser ?
-2. Placement libre : peut-on tracer ou régler le compas à l'œil pendant la construction ?
-3. Accrochage : l'extrémité d'un trait compte-t-elle comme un point ?
-4. Gomme : efface-t-elle un morceau ou le trait entier ?
+1. Essai des gestes : le compas et la règle sont-ils agréables à utiliser ?
+2. Trait trop long : revenir en arrière avant de relâcher doit-il raccourcir le trait ?
+3. Bouton « Rétablir » : l'ajouter à côté d'« Annuler » ?
+4. Vérification d'une étape : automatique ou avec un bouton ?
 
 ## À traiter ensuite
 
+- Source à lire et à noter pour la construction de la médiatrice, avant de créer le niveau.
 - Accès professeur pour tout ouvrir.
 - Sources à trouver pour les pièces proposées sans référence (voir [pieces.md](pieces.md)).
 

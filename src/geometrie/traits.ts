@@ -100,3 +100,7 @@ export function estSurTrait(p: Point, trait: Trait): boolean {
   const angle = normaliserAngle(Math.atan2(p.y - centre.y, p.x - centre.x) - debut)
   return angle <= etendue + tolerance || angle >= TOUR - tolerance
 }
+
+export function longueurTrait(trait: Trait): number {
+  return trait.type === 'segment' ? distance(trait.a, trait.b) : trait.rayon * trait.etendue
+}
