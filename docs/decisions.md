@@ -101,5 +101,5 @@ Exemple : Ø extérieur 205, épaisseur 5, hauteur 150.
 | D36 | Base technique | TypeScript et React. Vite sert à lancer l'application, Vitest à exécuter les tests. |
 | D37 | Dessin | SVG, avec notre propre calcul géométrique. |
 | D38 | Progression | Enregistrée dans le navigateur de l'élève, sans compte ni serveur. |
-| D39 | Essais | Sur l'ordinateur du porteur du projet, en suivant le README. |
+| D39 | Essais | Rien ne peut être installé sur l'ordinateur du porteur du projet. Chaque étape est donc livrée sous forme d'un fichier HTML unique, à ouvrir d'un double-clic. (Remplace le choix initial d'une installation locale.) |
 | D40 | Plan | Huit étapes, voir [plan.md](plan.md), avec un arrêt pour validation après chacune. |

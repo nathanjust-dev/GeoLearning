@@ -4,6 +4,12 @@ Application web pour apprendre le traçage en chaudronnerie : l'élève construi
 
 **État : étape 1 sur 8.** La base du projet est en place, aucun niveau n'est encore jouable.
 
+## Essayer sans rien installer
+
+L'application tient dans un seul fichier, `GeoLearning.html`, fourni à chaque étape. L'enregistrer dans ses documents, puis double-cliquer dessus : il s'ouvre dans le navigateur, même sans connexion.
+
+La suite de ce fichier concerne les personnes qui modifient le code.
+
 ## Installer (une seule fois)
 
 1. Installer [Node.js](https://nodejs.org) (version « LTS », 22.12 ou plus récente) et [Git](https://git-scm.com).
@@ -36,7 +42,7 @@ npm install
 | Commande | Rôle |
 |---|---|
 | `npm test` | Lance les tests automatiques |
-| `npm run build` | Vérifie le code et prépare la version à mettre en ligne |
+| `npm run build` | Vérifie le code et crée le fichier unique `dist/index.html`, à renommer `GeoLearning.html` pour le partager |
 
 ## Où trouver quoi
 
