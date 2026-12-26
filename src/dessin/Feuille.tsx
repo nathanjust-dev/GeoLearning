@@ -14,6 +14,7 @@ import {
 } from './gestes'
 import { Compas, PointeCrayon, Regle } from './Instruments'
 import { TraitCrayon } from './TraitCrayon'
+import type { Dessin } from './useDessin'
 import { toutVoir, versEcran, versFeuille, zoomer, type Vue } from './vue'
 
 /** Ce que l'exercice fournit au départ. L'élève ne peut pas l'effacer. */
@@ -23,6 +24,9 @@ export interface Donnees {
   points: readonly { nom: string; position: Point }[]
   traits: readonly Trait[]
 }
+
+/** Endroit signalé par la correction. */
+export type Repere = { type: 'point'; point: Point } | { type: 'trait'; trait: Trait }
 
 type Outil = 'compas' | 'regle' | 'gomme' | 'main'
 
@@ -45,16 +49,26 @@ const OUTILS: { outil: Outil; nom: string }[] = [
   { outil: 'compas', nom: 'Compas' },
   { outil: 'regle', nom: 'Règle' },
   { outil: 'gomme', nom: 'Gomme' },
-  { outil: 'main', nom: 'Déplacer la feuille' },
+  { outil: 'main', nom: 'Déplacer' },
 ]
 
-export function Feuille({ donnees }: { donnees: Donnees }) {
+const AUCUN_REPERE: readonly Repere[] = []
+
+export function Feuille({
+  donnees,
+  dessin,
+  reperes = AUCUN_REPERE,
+}: {
+  donnees: Donnees
+  dessin: Dessin
+  reperes?: readonly Repere[]
+}) {
+  const { traits, enregistrer, annuler, retablir } = dessin
   const zone = useRef<SVGSVGElement>(null)
   const [taille, setTaille] = useState({ largeur: 0, hauteur: 0 })
   const [vue, setVue] = useState<Vue | null>(null)
   const [outil, setOutil] = useState<Outil>('compas')
   const [crayon, setCrayon] = useState<Crayon>('fin')
-  const [historique, setHistorique] = useState<(readonly Trait[])[]>([[]])
   const [souris, setSouris] = useState<Point | null>(null)
 
   const [pointe, setPointe] = useState<Point | null>(null)
@@ -65,7 +79,6 @@ export function Feuille({ donnees }: { donnees: Donnees }) {
   const [gommage, setGommage] = useState<readonly Trait[] | null>(null)
   const geste = useRef<{ depart: Point; bouge: boolean; action: Geste } | null>(null)
 
-  const traits = historique[historique.length - 1]!
   const points = useMemo(
     () => [
       ...donnees.points.map((p) => p.position),
@@ -96,25 +109,18 @@ export function Feuille({ donnees }: { donnees: Donnees }) {
     }
   }, [donnees])
 
-  function annuler() {
-    if (geste.current) return
-    setHistorique((h) => (h.length > 1 ? h.slice(0, -1) : h))
-  }
-
   useEffect(() => {
     const clavier = (e: KeyboardEvent) => {
-      if ((e.ctrlKey || e.metaKey) && !e.shiftKey && e.key.toLowerCase() === 'z') {
-        e.preventDefault()
-        annuler()
-      }
+      if (!(e.ctrlKey || e.metaKey) || geste.current) return
+      const touche = e.key.toLowerCase()
+      if (touche === 'z' && !e.shiftKey) annuler()
+      else if (touche === 'y' || touche === 'z') retablir()
+      else return
+      e.preventDefault()
     }
     window.addEventListener('keydown', clavier)
     return () => window.removeEventListener('keydown', clavier)
-  }, [])
-
-  function enregistrer(nouveaux: readonly Trait[]) {
-    setHistorique((h) => [...h, nouveaux])
-  }
+  }, [annuler, retablir])
 
   function changerOutil(nouveau: Outil) {
     setOutil(nouveau)
@@ -296,8 +302,11 @@ export function Feuille({ donnees }: { donnees: Donnees }) {
           <button disabled={outil !== 'compas' || ouverture === null} onClick={() => setOuverture(null)}>
             Changer l’ouverture
           </button>
-          <button disabled={historique.length === 1} onClick={annuler}>
+          <button disabled={!dessin.peutAnnuler} onClick={annuler}>
             Annuler
+          </button>
+          <button disabled={!dessin.peutRetablir} onClick={retablir}>
+            Rétablir
           </button>
         </div>
         <div className="groupe">
@@ -327,8 +336,18 @@ export function Feuille({ donnees }: { donnees: Donnees }) {
       >
         {vue && (
           <>
+            <rect
+              className="papier"
+              x={vue.dx}
+              y={vue.dy}
+              width={donnees.largeur * vue.zoom}
+              height={donnees.hauteur * vue.zoom}
+            />
+            {/* La règle est dessinée sous les traits, pour ne jamais cacher celui que l'on trace. */}
+            {outil === 'regle' && regle && (regle.b ?? vise) && (
+              <Regle a={e(regle.a)} b={e(regle.b ?? vise!)} crayon={crayonRegle && e(crayonRegle)} />
+            )}
             <g transform={`translate(${vue.dx} ${vue.dy})`}>
-              <rect className="papier" width={donnees.largeur * vue.zoom} height={donnees.hauteur * vue.zoom} />
               <g className="donnees">
                 {donnees.traits.map((t, i) => (
                   <TraitCrayon key={i} trait={t} zoom={vue.zoom} />
@@ -341,6 +360,15 @@ export function Feuille({ donnees }: { donnees: Donnees }) {
                 ))}
               </g>
               {apercu && <TraitCrayon trait={apercu} zoom={vue.zoom} />}
+              <g className="reperes">
+                {reperes.map((r, i) =>
+                  r.type === 'trait' ? (
+                    <TraitCrayon key={i} trait={r.trait} zoom={vue.zoom} />
+                  ) : (
+                    <circle key={i} cx={r.point.x * vue.zoom} cy={r.point.y * vue.zoom} r={15} />
+                  ),
+                )}
+              </g>
             </g>
             {donnees.points.map(({ nom, position }) => (
               <g key={nom} className="point" transform={`translate(${e(position).x} ${e(position).y})`}>
@@ -351,9 +379,6 @@ export function Feuille({ donnees }: { donnees: Donnees }) {
               </g>
             ))}
 
-            {outil === 'regle' && regle && (regle.b ?? vise) && (
-              <Regle a={e(regle.a)} b={e(regle.b ?? vise!)} crayon={crayonRegle && e(crayonRegle)} />
-            )}
             {crayonRegle && <PointeCrayon position={e(crayonRegle)} crayon={crayon} />}
             {outil === 'compas' && pointe && mine && (
               <Compas pointe={e(pointe)} mine={e(mine)} crayon={crayon} />

@@ -37,6 +37,8 @@ function Branche({ tete, bout, classe }: { tete: Point; bout: Point; classe: str
 
 const LARGEUR_REGLE = 46
 const DEBORD = 70
+/** Jour (pixels) laissé entre la règle et le trait, pour que la mine et le trait restent visibles. */
+const JOUR = 3
 
 /** Règle non graduée (décision D13) posée contre a et b. Elle s'étend jusqu'au crayon. */
 export function Regle({ a, b, crayon }: { a: Point; b: Point; crayon: Point | null }) {
@@ -48,7 +50,7 @@ export function Regle({ a, b, crayon }: { a: Point; b: Point; crayon: Point | nu
   const fin = Math.max(longueur, avance) + DEBORD
   const angle = (Math.atan2(uy, ux) * 180) / Math.PI
   // La règle reste toujours sous le trait, quel que soit le sens de pose.
-  const dessous = ux >= 0 ? 0 : -LARGEUR_REGLE
+  const dessous = ux >= 0 ? JOUR : -LARGEUR_REGLE - JOUR
   return (
     <g
       className="instrument"
@@ -56,7 +58,6 @@ export function Regle({ a, b, crayon }: { a: Point; b: Point; crayon: Point | nu
       transform={`translate(${a.x} ${a.y}) rotate(${angle})`}
     >
       <rect className="regle" x={debut} y={dessous} width={fin - debut} height={LARGEUR_REGLE} />
-      <line className="bord" x1={debut} x2={fin} y1={0} y2={0} />
     </g>
   )
 }

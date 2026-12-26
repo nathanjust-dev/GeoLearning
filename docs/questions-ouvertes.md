@@ -1,15 +1,15 @@
 # Questions ouvertes
 
-## En attente de réponse (série 11, avant l'étape 4)
+## En attente de réponse (série 12, avant l'étape 5)
 
-1. Essai des gestes : le compas et la règle sont-ils agréables à utiliser ?
-2. Trait trop long : revenir en arrière avant de relâcher doit-il raccourcir le trait ?
-3. Bouton « Rétablir » : l'ajouter à côté d'« Annuler » ?
-4. Vérification d'une étape : automatique ou avec un bouton ?
+1. Essai du niveau : messages, indices et vérification conviennent-ils ?
+2. Calcul : calculatrice intégrée ou calculatrice de l'élève ?
+3. Arrondi : quelle précision pour un résultat saisi ?
+4. Équerre : quel geste pour la poser ?
 
 ## À traiter ensuite
 
-- Source à lire et à noter pour la construction de la médiatrice, avant de créer le niveau.
+- Source française à lire pour la médiatrice (voir [sources.md](sources.md)).
 - Accès professeur pour tout ouvrir.
 - Sources à trouver pour les pièces proposées sans référence (voir [pieces.md](pieces.md)).
 

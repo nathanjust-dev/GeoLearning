@@ -125,4 +125,19 @@ Exemple : Ø extérieur 205, épaisseur 5, hauteur 150.
 - **Compas** : un clic pose la pointe, un deuxième règle l'ouverture, puis clic maintenu en tournant pour tracer. Un simple clic déplace la pointe en gardant l'ouverture.
 - **Règle** : deux clics la posent, puis clic maintenu pour tracer. Un simple clic la repose ailleurs. Le crayon s'arrête sur les points proches situés contre la règle.
 - **Retour en arrière** : comme un vrai crayon, revenir sur ses pas n'efface pas ce qui est tracé.
-- **Vue** : molette pour zoomer, clic droit maintenu ou outil « Déplacer la feuille » pour se déplacer.
+- **Vue** : molette pour zoomer, clic droit maintenu ou outil « Déplacer » pour se déplacer.
+
+## Série 11 : étape 3 validée, avec une correction
+
+| N° | Sujet | Décision |
+|---|---|---|
+| D47 | Trait trop long | Comme un vrai crayon : revenir en arrière ne raccourcit pas le trait. |
+| D48 | Rétablir | Bouton « Rétablir » à côté d'« Annuler » (Ctrl + Y). |
+| D49 | Vérification | En apprentissage, l'élève demande la vérification avec un bouton « Vérifier ». |
+| D50 | Règle | Le trait doit rester visible pendant le tracé : la règle est dessinée sous les traits, avec un léger jour. |
+
+### Médiatrice : ce qui est accepté
+
+- Deux points construits à égale distance de A et de B, quelle que soit la méthode, puis la droite en trait fort traversant AB.
+- Précision exigée : 0,001 mm. L'accrochage la garantit, alors qu'un placement à l'œil la manque.
+- Les constructions doivent rester sur la feuille : si elles sont gommées, l'étape n'est plus validée.

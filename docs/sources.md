@@ -15,6 +15,14 @@ Les pièces et leurs sources sont dans [pieces.md](pieces.md). Chaque méthode u
 | [Concours général des métiers TCI 2018](https://sti.eduscol.education.fr/concours_examens/epreuve-ecrite-concours-general-des-metiers-tci-session-2018) | Éducation nationale | Flan d'une virole, trou de piquage, trémie | Présentation lue, pas le sujet |
 | [Bac Pro TCI, E22, juin 2014, corrigé](https://sti.eduscol.education.fr/sites/eduscol.education.fr.sti/files/concours-examens/9770/9770-e22-bac-pro-tci-juin-2014-antilles-partie-3-correction.pdf) | Éducation nationale | Trémie pliée, avec facteur K et rayon donnés dans l'énoncé | Questions 3 et 5 lues |
 
+## Méthodes utilisées
+
+| Niveau | Méthode | Source |
+|---|---|---|
+| Médiatrice | Arcs de même ouverture, plus grande que la moitié du segment, depuis chaque extrémité ; droite par les deux croisements | Extrait de [Mechanical drawing for industrial and high schools](https://upload.wikimedia.org/wikipedia/commons/7/77/Mechanical_drawing_for_industrial_and_high_schools_(IA_mechanicaldrawin00leed).pdf), **vu seulement dans un résultat de recherche** : le téléchargement a été refusé (trop de requêtes). Longfield, chapitre 2, § 21, **lu**, emploie deux arcs qui se croisent pour partager un arc de cercle en deux. |
+
+La justesse de la construction est aussi vérifiée par le calcul dans les tests. Une source française ouverte et lue reste à ajouter.
+
 ## Différences entre les sources
 
 **Longueur développée d'un cylindre**

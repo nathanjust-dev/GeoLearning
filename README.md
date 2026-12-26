@@ -2,7 +2,7 @@
 
 Application web pour apprendre le traçage en chaudronnerie : l'élève construit lui-même le développé d'une pièce, à la règle et au compas.
 
-**État : étape 3 sur 8.** Une feuille d'essai permet de tracer au compas et à la règle. Aucun niveau n'est encore jouable.
+**État : étape 4 sur 8.** Le premier niveau, la médiatrice, est jouable en mode apprentissage.
 
 ## Essayer sans rien installer
 
@@ -49,6 +49,7 @@ npm install
 - `src/` : le code de l'application
 - `src/geometrie/` : traits, intersections, fusion et gomme, avec leurs tests
 - `src/dessin/` : la feuille, les instruments, les gestes et le zoom
+- `src/niveaux/` : les exercices, leur vérification et leurs indices
 - [docs/decisions.md](docs/decisions.md) : les décisions prises
 - [docs/plan.md](docs/plan.md) : les étapes de développement
 - [docs/pieces.md](docs/pieces.md) : le catalogue des pièces
