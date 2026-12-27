@@ -141,3 +141,14 @@ Exemple : Ø extérieur 205, épaisseur 5, hauteur 150.
 - Deux points construits à égale distance de A et de B, quelle que soit la méthode, puis la droite en trait fort traversant AB.
 - Précision exigée : 0,001 mm. L'accrochage la garantit, alors qu'un placement à l'œil la manque.
 - Les constructions doivent rester sur la feuille : si elles sont gommées, l'étape n'est plus validée.
+
+## Série 12 : étape 4 validée
+
+| N° | Sujet | Décision |
+|---|---|---|
+| D51 | Suivi du projet | Le README décrit l'avancement et est mis à jour à chaque changement. `CLAUDE.md`, lu automatiquement par Claude Code, le charge au début de chaque session. |
+| D52 | Aspect des traits | Traits nets et précis, sans effet « main levée ». Remplace cet aspect de D10 ; les instruments visibles et le tracé au clic maintenu sont conservés. |
+| D53 | Style | L'interface sera revue entièrement plus tard (phase 3). |
+| D54 | Calculatrice | Intégrée, avec une touche π. L'élève écrit lui-même son calcul. |
+| D55 | Arrondi | Résultat demandé au dixième de millimètre. 628 est refusé pour 628,3, avec une explication. |
+| D56 | Équerre | On clique deux points d'une droite, puis l'équerre glisse le long de cette droite jusqu'au point choisi. |

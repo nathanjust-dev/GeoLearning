@@ -1,57 +1,60 @@
 # GeoLearning
 
-Application web pour apprendre le traçage en chaudronnerie : l'élève construit lui-même le développé d'une pièce, à la règle et au compas.
+Application web pour apprendre le traçage en chaudronnerie. L'élève reçoit une pièce cotée et construit lui-même son développé, à la règle et au compas. L'application vérifie, mais ne trace pas à sa place.
 
-**État : étape 4 sur 8.** Le premier niveau, la médiatrice, est jouable en mode apprentissage.
+Elle vise tous les niveaux, surtout sur ordinateur, et à terme les écoles ayant une filière chaudronnerie ou mécanique.
+
+## Où en est le projet
+
+_Section mise à jour à chaque changement._
+
+**Phase 2 (développement), étape 4 sur 8 validée. Étape 5 en cours.**
+
+### Fait
+
+- Phase 1 : fonctionnement défini et validé.
+- Étapes 1 et 2 : base du projet et calcul géométrique testé.
+- Étape 3 : feuille, compas, règle, deux crayons, gomme, annuler, rétablir, zoom.
+- Étape 4 : niveau de la médiatrice en mode apprentissage, avec vérification, indices et erreurs expliquées.
+
+### À faire ensuite
+
+- Étape 5 : calcul guidé, case de longueur, règle graduée, équerre.
+
+### Points signalés
+
+- Le style et l'interface seront revus en phase 3.
+- Aucun relecteur du métier n'est identifié : voir les points à confirmer dans [docs/questions-ouvertes.md](docs/questions-ouvertes.md).
+
+## Les documents
+
+| Fichier | Contenu |
+|---|---|
+| [docs/plan.md](docs/plan.md) | Les étapes de développement et leur état |
+| [docs/decisions.md](docs/decisions.md) | Toutes les décisions prises, numérotées |
+| [docs/questions-ouvertes.md](docs/questions-ouvertes.md) | Ce qui reste à trancher ou à confirmer |
+| [docs/pieces.md](docs/pieces.md) | Le catalogue des pièces |
+| [docs/sources.md](docs/sources.md) | Les sources et les méthodes utilisées |
+| [CLAUDE.md](CLAUDE.md) | Les consignes lues automatiquement par Claude Code à chaque session |
 
 ## Essayer sans rien installer
 
 L'application tient dans un seul fichier, `GeoLearning.html`, fourni à chaque étape. L'enregistrer dans ses documents, puis double-cliquer dessus : il s'ouvre dans le navigateur, même sans connexion.
 
-La suite de ce fichier concerne les personnes qui modifient le code.
+## Modifier le code
 
-## Installer (une seule fois)
-
-1. Installer [Node.js](https://nodejs.org) (version « LTS », 22.12 ou plus récente) et [Git](https://git-scm.com).
-2. Récupérer le projet et ses dépendances :
+Il faut [Node.js](https://nodejs.org) (version « LTS », 22.12 ou plus récente) et [Git](https://git-scm.com).
 
 ```bash
-git clone https://github.com/nathanjust-dev/GeoLearning.git
-cd GeoLearning
-git switch claude/practical-goldberg-1nxkco
 npm install
 ```
-
-## Lancer l'application
-
-```bash
-npm run dev
-```
-
-Ouvrir ensuite l'adresse affichée, en général <http://localhost:5173>. Pour arrêter : `Ctrl + C`.
-
-## Récupérer une nouvelle étape
-
-```bash
-git pull
-npm install
-```
-
-## Vérifier
 
 | Commande | Rôle |
 |---|---|
+| `npm run dev` | Lance l'application, en général sur <http://localhost:5173> |
 | `npm test` | Lance les tests automatiques |
 | `npm run build` | Vérifie le code et crée le fichier unique `dist/index.html`, à renommer `GeoLearning.html` pour le partager |
 
-## Où trouver quoi
-
-- `src/` : le code de l'application
 - `src/geometrie/` : traits, intersections, fusion et gomme, avec leurs tests
 - `src/dessin/` : la feuille, les instruments, les gestes et le zoom
 - `src/niveaux/` : les exercices, leur vérification et leurs indices
-- [docs/decisions.md](docs/decisions.md) : les décisions prises
-- [docs/plan.md](docs/plan.md) : les étapes de développement
-- [docs/pieces.md](docs/pieces.md) : le catalogue des pièces
-- [docs/sources.md](docs/sources.md) : les sources
-- [docs/questions-ouvertes.md](docs/questions-ouvertes.md) : ce qui reste à trancher
