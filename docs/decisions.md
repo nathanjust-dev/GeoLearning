@@ -211,3 +211,19 @@ Choix faits en réalisant ces demandes, à valider : la mesure s'affiche aussi a
 - **Calcul** : écrit par l'élève dans la case prévue. L'application place le résultat dans la case « Longueur » sans dire s'il est juste.
 - **Diagonales** : pas demandées ni jugées, puisqu'elles sont facultatives.
 - **Quitter un examen en cours** : une confirmation est demandée.
+
+## Série 16 : étape 7 validée
+
+| N° | Sujet | Décision |
+|---|---|---|
+| D70 | Niveau réussi | Quand un examen est entièrement juste. L'apprentissage n'est pas obligatoire. |
+| D71 | Déblocage | Tout reste ouvert tant que le parcours est court. Le déblocage par blocs (D19, D33) est préparé pour plus tard. |
+| D72 | Progression | On garde les niveaux réussis, le nombre d'essais et le meilleur bilan. Le dessin en cours n'est pas gardé. |
+| D73 | Branche principale | L'étape 7 est copiée sur `main`. |
+
+### Parcours : réalisé à l'étape 8, à valider par l'essai
+
+- **Menu** : premier écran, avec les niveaux rangés par blocs et un bouton par mode. « Menu » permet d'y revenir.
+- **Comptage** : un apprentissage compte une fois terminé, un examen une fois rendu. Un examen abandonné ne compte pas.
+- **Réussite** : elle reste acquise, même si un examen suivant est moins bon.
+- **Navigateur qui refuse d'enregistrer** : le menu le signale, et la progression tient jusqu'à la fermeture de la page.

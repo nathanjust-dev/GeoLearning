@@ -3,11 +3,14 @@ import { Feuille, type Donnees, type Etiquette } from '../dessin/Feuille'
 import { useDessin } from '../dessin/useDessin'
 import type { Trait } from '../geometrie/traits'
 import { ecrireDuree, type Critere } from './correction'
+import type { ProprietesExamen } from './types'
+
+const compter = (criteres: Critere[]) => criteres.filter((c) => c.etat === 'juste').length
 
 const ETATS = { juste: 'Juste', 'a-revoir': 'À revoir', 'non-evalue': 'Non évalué' }
 
 /** Déroulement commun à tous les examens : règles, tracé sans aide, puis correction complète. */
-export function Examen(props: {
+export function Examen(props: ProprietesExamen & {
   titre: string
   enonce: ReactNode
   donnees: Donnees
@@ -20,8 +23,6 @@ export function Examen(props: {
   explication: ReactNode
   outilsPieces?: boolean
   longueurProposee?: { texte: string }
-  /** Prévient l'application qu'un tracé serait perdu en changeant d'écran. */
-  signaler: (enCours: boolean) => void
   nouveau: () => void
 }) {
   const { signaler } = props
@@ -55,16 +56,18 @@ export function Examen(props: {
   }
 
   function rendre() {
+    const criteres = props.corriger(dessin.traits)
     setBilan({
-      criteres: props.corriger(dessin.traits),
+      criteres,
       duree: Date.now() - debut!,
       solution: props.solution(dessin.traits),
       noms: props.noms?.(dessin.traits),
     })
     signaler(false)
+    props.rendu({ justes: compter(criteres), total: criteres.length })
   }
 
-  const justes = bilan?.criteres.filter((c) => c.etat === 'juste').length
+  const justes = bilan ? compter(bilan.criteres) : 0
   return (
     <div className="niveau">
       <aside className="panneau">
@@ -97,7 +100,7 @@ export function Examen(props: {
             <h3>Bilan</h3>
             <p role="status">
               <strong>
-                {justes} {justes! > 1 ? 'critères justes' : 'critère juste'} sur {bilan.criteres.length}.
+                {justes} {justes > 1 ? 'critères justes' : 'critère juste'} sur {bilan.criteres.length}.
               </strong>{' '}
               Temps passé : {ecrireDuree(bilan.duree)}.
             </p>

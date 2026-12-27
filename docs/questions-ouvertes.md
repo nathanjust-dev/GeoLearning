@@ -1,12 +1,11 @@
 # Questions ouvertes
 
-## En attente de réponse (série 16, avant l'étape 8)
+## En attente de réponse (série 17, après l'étape 8)
 
-1. Essai de l'examen : règles, bilan et tracé superposé conviennent-ils ?
-2. Progression : quand un niveau est-il réussi (apprentissage, examen ou les deux) ?
-3. Déblocage : que faire tant que le parcours ne compte que deux niveaux ?
-4. Progression : que garder en mémoire dans le navigateur ?
-5. Branche principale : y copier l'étape 7 ?
+1. Essai du menu et de la progression : conviennent-ils ?
+2. Suite : revoir l'apparence (phase 3) ou ajouter des niveaux ?
+3. Ordinateur partagé : faut-il un bouton pour effacer la progression ?
+4. Branche principale : y copier l'étape 8 ?
 
 ## À traiter ensuite
 

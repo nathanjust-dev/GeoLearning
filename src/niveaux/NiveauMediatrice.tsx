@@ -1,11 +1,11 @@
-import { useMemo, useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
 import { Feuille } from '../dessin/Feuille'
 import { useDessin } from '../dessin/useDessin'
 import type { Trait } from '../geometrie/traits'
 import { DemonstrationMediatrice } from './DemonstrationMediatrice'
 import { Indices } from './Indices'
 import { creerMediatrice, segmentDeDepart } from './mediatrice'
-import { verifierExercice, type Bilan } from './types'
+import { verifierExercice, type Bilan, type ProprietesNiveau } from './types'
 
 interface Verification {
   bilan: Bilan
@@ -14,14 +14,16 @@ interface Verification {
   progres: boolean
 }
 
-export function NiveauMediatrice() {
+export function NiveauMediatrice({ termine }: ProprietesNiveau) {
   const [essai, setEssai] = useState(0)
-  return <Essai key={essai} essai={essai} recommencer={() => setEssai((n) => n + 1)} />
+  return <Essai key={essai} essai={essai} termine={termine} recommencer={() => setEssai((n) => n + 1)} />
 }
 
-function Essai({ essai, recommencer }: { essai: number; recommencer: () => void }) {
+function Essai({ essai, termine, recommencer }: ProprietesNiveau & { essai: number; recommencer: () => void }) {
   const exercice = useMemo(() => creerMediatrice(...segmentDeDepart(essai)), [essai])
   const dessin = useDessin()
+  /** Un essai ne compte qu'une fois dans la progression, même s'il est vérifié à nouveau. */
+  const compte = useRef(false)
   const [verification, setVerification] = useState<Verification | null>(null)
 
   const faites = verification?.bilan.faites ?? 0
@@ -34,6 +36,10 @@ function Essai({ essai, recommencer }: { essai: number; recommencer: () => void 
   function verifier() {
     const bilan = verifierExercice(exercice.etapes, dessin.traits)
     setVerification({ bilan, traits: dessin.traits, progres: bilan.faites > faites })
+    if (bilan.faites === exercice.etapes.length && !compte.current) {
+      compte.current = true
+      termine()
+    }
   }
 
   return (

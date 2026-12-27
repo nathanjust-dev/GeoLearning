@@ -8,7 +8,7 @@ Elle vise tous les niveaux, surtout sur ordinateur, et à terme les écoles ayan
 
 _Section mise à jour à chaque changement._
 
-**Phase 2 (développement), étape 7 sur 8 faite, à valider par l'essai du porteur du projet.**
+**Phase 2 (développement), étape 8 sur 8 faite, à valider par l'essai du porteur du projet.**
 
 ### Fait
 
@@ -19,16 +19,17 @@ _Section mise à jour à chaque changement._
 - Étape 5 : calcul guidé, calculatrice, case de longueur, règle graduée et équerre, sur un écran d'essai. Traits nets.
 - Étape 6 : virole droite en apprentissage, de la lecture des cotes au contour, puis avec de nouvelles cotes. Après essai : ligne de départ donnée, calcul dans la case réponse, compas en ouverture libre, mesure en direct.
 - Étape 7 : mode examen pour la médiatrice et la virole, avec bilan par critère et tracé correct superposé.
+- Étape 8 : menu du parcours et progression enregistrée dans le navigateur. Le déblocage par blocs est prêt, mais désactivé : tout est ouvert.
 
 ### À faire ensuite
 
-1. Recueillir l'avis sur l'étape 7 et les réponses à la série 16 ([questions ouvertes](docs/questions-ouvertes.md)).
-2. Après accord, étape 8 : le menu, le déblocage et la progression enregistrée.
+1. Recueillir l'avis sur l'étape 8 et les réponses à la série 17 ([questions ouvertes](docs/questions-ouvertes.md)).
+2. Après accord, la suite choisie à la série 17 : phase 3 (apparence) ou nouveaux niveaux.
 
 ### Points signalés
 
-- La branche principale `main` s'arrête à l'étape 6 : l'étape 7 est sur `claude/practical-goldberg-1nxkco`. Toute copie suivante demande l'accord du porteur du projet.
-- Les boutons de choix du mode et du niveau, en haut, sont provisoires.
+- La branche principale `main` s'arrête à l'étape 7 : l'étape 8 est sur `claude/practical-goldberg-1nxkco`. Toute copie suivante demande l'accord du porteur du projet.
+- La progression reste dans le navigateur utilisé. Elle est perdue si l'on efface ses données, et peut l'être si l'on renomme ou déplace le fichier.
 - Le style et l'interface seront revus en phase 3.
 - Aucun relecteur du métier n'est identifié : voir les points à confirmer dans [docs/questions-ouvertes.md](docs/questions-ouvertes.md).
 
@@ -61,6 +62,8 @@ npm install
 | `npm test` | Lance les tests automatiques |
 | `npm run build` | Vérifie le code et crée le fichier unique `dist/index.html`, à renommer `GeoLearning.html` pour le partager |
 
+- `src/parcours.ts` : la liste des blocs et des niveaux, et l'interrupteur du déblocage
+- `src/progression.ts` : la progression enregistrée et les règles de réussite
 - `src/geometrie/` : traits, intersections, fusion et gomme, avec leurs tests
 - `src/dessin/` : la feuille, les instruments, les gestes et le zoom
 - `src/calcul/` : la calculatrice, le contrôle des résultats et le calcul guidé

@@ -4,13 +4,14 @@ import { calculer, ecrireNombre, lireNombre } from '../calcul/calcul'
 import { TOLERANCE, feuilleVirole, viroleDeDepart } from './developpeVirole'
 import { Examen } from './Examen'
 import { calculVirole, corrigerVirole, nomsVirole, solutionVirole } from './correction'
+import type { ProprietesExamen } from './types'
 
-export function ExamenVirole({ signaler }: { signaler: (enCours: boolean) => void }) {
+export function ExamenVirole(props: ProprietesExamen) {
   const [essai, setEssai] = useState(1)
-  return <Epreuve key={essai} essai={essai} signaler={signaler} nouveau={() => setEssai((n) => n + 1)} />
+  return <Epreuve key={essai} {...props} essai={essai} nouveau={() => setEssai((n) => n + 1)} />
 }
 
-function Epreuve(props: { essai: number; signaler: (enCours: boolean) => void; nouveau: () => void }) {
+function Epreuve(props: ProprietesExamen & { essai: number; nouveau: () => void }) {
   const [{ virole, donnees, depart }] = useState(() => {
     const virole = viroleDeDepart(props.essai)
     return { virole, ...feuilleVirole(virole) }
@@ -67,6 +68,7 @@ function Epreuve(props: { essai: number; signaler: (enCours: boolean) => void; n
         <p key={ligne}>{ligne}</p>
       ))}
       signaler={props.signaler}
+      rendu={props.rendu}
       nouveau={props.nouveau}
     />
   )

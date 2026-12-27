@@ -2,13 +2,14 @@ import { useState } from 'react'
 import { Examen } from './Examen'
 import { corrigerMediatrice, solutionMediatrice } from './correction'
 import { creerMediatrice, segmentDeDepart } from './mediatrice'
+import type { ProprietesExamen } from './types'
 
-export function ExamenMediatrice({ signaler }: { signaler: (enCours: boolean) => void }) {
+export function ExamenMediatrice(props: ProprietesExamen) {
   const [essai, setEssai] = useState(1)
-  return <Epreuve key={essai} essai={essai} signaler={signaler} nouveau={() => setEssai((n) => n + 1)} />
+  return <Epreuve key={essai} {...props} essai={essai} nouveau={() => setEssai((n) => n + 1)} />
 }
 
-function Epreuve(props: { essai: number; signaler: (enCours: boolean) => void; nouveau: () => void }) {
+function Epreuve(props: ProprietesExamen & { essai: number; nouveau: () => void }) {
   const [{ a, b, donnees }] = useState(() => {
     const [a, b] = segmentDeDepart(props.essai)
     return { a, b, donnees: creerMediatrice(a, b).donnees }
@@ -32,6 +33,7 @@ function Epreuve(props: { essai: number; signaler: (enCours: boolean) => void; n
         </p>
       }
       signaler={props.signaler}
+      rendu={props.rendu}
       nouveau={props.nouveau}
     />
   )

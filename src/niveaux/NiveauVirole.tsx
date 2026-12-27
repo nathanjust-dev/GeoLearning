@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
 import { ecrireNombre } from '../calcul/calcul'
 import { CalculVirole, type Aide } from '../calcul/CalculVirole'
 import { LectureCotes } from '../calcul/LectureCotes'
@@ -19,7 +19,7 @@ import {
   type Mesures,
 } from './developpeVirole'
 import { Indices } from './Indices'
-import { verifierExercice, type Bilan } from './types'
+import { verifierExercice, type Bilan, type ProprietesNiveau } from './types'
 
 /** Étapes faites dans le panneau, avant de tracer. */
 const PREPARATION = ['Lire les cotes', 'Calculer la longueur']
@@ -34,17 +34,19 @@ interface Verification {
   progres: boolean
 }
 
-export function NiveauVirole() {
+export function NiveauVirole({ termine }: ProprietesNiveau) {
   const [essai, setEssai] = useState(0)
-  return <Essai key={essai} essai={essai} recommencer={() => setEssai((n) => n + 1)} />
+  return <Essai key={essai} essai={essai} termine={termine} recommencer={() => setEssai((n) => n + 1)} />
 }
 
-function Essai({ essai, recommencer }: { essai: number; recommencer: () => void }) {
+function Essai({ essai, termine, recommencer }: ProprietesNiveau & { essai: number; recommencer: () => void }) {
   const { virole, donnees, depart } = useMemo(() => {
     const virole = viroleDeDepart(essai)
     return { virole, ...feuilleVirole(virole) }
   }, [essai])
   const dessin = useDessin()
+  /** Un essai ne compte qu'une fois dans la progression, même s'il est vérifié à nouveau. */
+  const compte = useRef(false)
   const [longueurProposee, setLongueurProposee] = useState<{ texte: string }>()
   const [preparees, setPreparees] = useState(0)
   const [mesures, setMesures] = useState(SANS_MESURE)
@@ -67,6 +69,10 @@ function Essai({ essai, recommencer }: { essai: number; recommencer: () => void 
   function verifier(m = mesures) {
     const bilan = verifierExercice(etapesVirole(virole, depart, m), dessin.traits)
     setVerification({ bilan, traits: dessin.traits, mesures: m, progres: bilan.faites > tracees })
+    if (bilan.faites === etapes.length && !compte.current) {
+      compte.current = true
+      termine()
+    }
   }
 
   /** Le contrôle des diagonales est facultatif (décision D64). */

@@ -33,3 +33,15 @@ export function verifierExercice(etapes: readonly Etape[], traits: readonly Trai
   }
   return { faites: etapes.length, erreur: null }
 }
+
+export interface ProprietesNiveau {
+  /** Appelé une fois, quand toutes les étapes d'un essai sont réussies. */
+  termine: () => void
+}
+
+export interface ProprietesExamen {
+  /** Prévient l'application qu'un tracé serait perdu en changeant d'écran. */
+  signaler: (enCours: boolean) => void
+  /** Appelé quand l'élève rend son tracé. */
+  rendu: (bilan: { justes: number; total: number }) => void
+}

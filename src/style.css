@@ -387,10 +387,6 @@ nav {
   gap: 0.25rem;
 }
 
-nav:last-child {
-  margin-left: auto;
-}
-
 .reponse {
   display: flex;
   flex-wrap: wrap;
@@ -524,4 +520,52 @@ nav:last-child {
   stroke: #2e9e5b;
   stroke-width: 7;
   stroke-opacity: 0.45;
+}
+
+.menu {
+  flex: 1;
+  padding: 1rem;
+  overflow-y: auto;
+  border-top: 1px solid #c8c8c8;
+}
+
+.menu > * {
+  max-width: 46rem;
+}
+
+.menu h2 {
+  margin: 0;
+  font-size: 1.15rem;
+}
+
+.menu h3 {
+  margin: 1.5rem 0 0.5rem;
+  font-size: 1rem;
+}
+
+.menu ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.carte {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1.5rem;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.5rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid #c8c8c8;
+  border-radius: 4px;
+}
+
+.carte h4,
+.carte p {
+  margin: 0;
+}
+
+.suivi {
+  color: #56616b;
 }
