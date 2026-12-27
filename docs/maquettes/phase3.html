@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GeoLearning, maquettes de la phase 3</title>
+<style>
+:root{--titre:"Bahnschrift","DIN Alternate","Roboto Condensed",system-ui,sans-serif;--texte:"Segoe UI",system-ui,-apple-system,sans-serif}
+[data-teinte=bleu]{--fond:#0d2030;--plan:#132b3f;--haut:#1b3a53;--bord:#2b5069;--encre:#e9f3fa;--doux:#9dbacd;--vif:#f2a65a;--surVif:#2a1602;--trait:#8fd0f5}
+[data-teinte=acier]{--fond:#1b1c1f;--plan:#26282c;--haut:#32353a;--bord:#474b52;--encre:#f1f0ee;--doux:#b3b2b0;--vif:#ff8b4a;--surVif:#2b1000;--trait:#d9dde2}
+[data-teinte=vert]{--fond:#13211d;--plan:#1b2e28;--haut:#254037;--bord:#37594d;--encre:#edf5f0;--doux:#a3bfb3;--vif:#8bd8a8;--surVif:#08251a;--trait:#e6d9a8}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{display:flex;flex-direction:column;font:15px/1.45 var(--texte);background:var(--fond);color:var(--encre)}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+button:disabled{cursor:not-allowed}
+:focus-visible{outline:2px solid var(--vif);outline-offset:2px}
+h1,h2,h3,p,ul{margin:0;padding:0}ul{list-style:none}
+h1,h2,h3{font-family:var(--titre);font-weight:600;line-height:1.15;text-wrap:balance}
+svg{display:block}
+
+/* bandeau de comparaison, hors maquette */
+#choix{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center;padding:6px 12px;background:#fff;color:#222;font-size:13px;border-bottom:3px solid #222}
+#choix div{display:flex;gap:2px;align-items:center}#choix span{color:#555;margin-right:4px}
+#choix button{padding:3px 9px;border-radius:3px}#choix button:hover{background:#e6e6e6}#choix button[aria-pressed=true]{background:#222;color:#fff}
+#vue{flex:1;min-height:0;display:flex;flex-direction:column}
+
+/* --- menus --- */
+.menu{flex:1;min-height:0;overflow:auto;background:var(--fond)}
+.marque{font:600 21px var(--titre)}
+.sorte{fill:none;stroke-linecap:round}
+.c{stroke:var(--trait);stroke-opacity:.5;stroke-width:1}.r{stroke:var(--vif);stroke-width:2.4}.d{stroke:var(--encre);stroke-width:1.5}
+.agir{display:flex;flex-wrap:wrap;gap:8px}
+.agir button{padding:9px 18px;border-radius:4px;border:1px solid var(--bord);background:var(--haut)}
+.agir button:hover:enabled{border-color:var(--vif)}
+.agir .un{background:var(--vif);color:var(--surVif);border-color:var(--vif);font-weight:600}
+.agir button:disabled{opacity:.5}
+.jauge{height:4px;background:var(--haut);border-radius:2px;overflow:hidden}.jauge i{display:block;height:100%;background:var(--vif)}
+
+/* menu 1 : carte */
+.carte{display:flex;flex-direction:column;min-height:100%}
+.carte>header{display:flex;justify-content:space-between;align-items:baseline;padding:16px 28px}
+.zones{flex:1;display:grid;grid-template-columns:1.25fr 1fr;gap:20px;padding:0 28px 20px}
+.zone{background:var(--plan);border-radius:8px;padding:18px 20px}
+.zone h2{font-size:23px;margin-bottom:2px}.zone>p{color:var(--doux);margin-bottom:8px}
+.piste{padding:5px 0}.piste h3{font-size:14px;color:var(--doux);margin-bottom:7px}
+.piste ul{display:flex;flex-wrap:wrap;gap:12px 26px}
+.piste li{position:relative}.piste li+li::before{content:"";position:absolute;right:100%;top:50%;width:26px;border-top:2px solid var(--bord)}
+.noeud{position:relative;width:118px;height:78px;padding:7px;border-radius:8px;background:var(--fond);border:2px solid var(--bord);display:grid;place-items:center}
+.noeud svg{height:100%}.noeud:hover:enabled{border-color:var(--encre)}.noeud[aria-pressed=true]{border-color:var(--vif);background:var(--haut)}
+.noeud:disabled,.vig.ferme{opacity:.42}
+.etat{position:absolute;right:-8px;top:-8px;width:20px;height:20px;border-radius:50%;background:var(--vif);color:var(--surVif);display:grid;place-items:center}
+.fiche{position:sticky;bottom:0;display:flex;gap:22px;align-items:center;padding:14px 28px;background:var(--haut);border-top:1px solid var(--bord)}
+.fiche>svg{width:110px;height:78px}.fiche>div:nth-child(2){flex:1}.fiche h2{font-size:21px}.fiche p{color:var(--doux)}
+
+/* menu 2 : bibliothèque */
+.biblio{display:grid;grid-template-columns:250px 1fr;min-height:100%}
+.biblio nav{background:var(--plan);padding:18px 12px;display:flex;flex-direction:column;gap:3px}
+.biblio nav .marque{padding:0 10px 14px}.biblio nav h3{font-size:14px;color:var(--doux);padding:14px 10px 4px;display:flex;justify-content:space-between}
+.biblio nav button{display:flex;justify-content:space-between;text-align:left;padding:7px 10px;border-radius:4px}
+.biblio nav button:hover:enabled{background:var(--haut)}.biblio nav button[aria-pressed=true]{background:var(--haut);box-shadow:inset 3px 0 var(--vif)}
+.biblio nav button:disabled{opacity:.5}.biblio nav span:not(.marque){color:var(--doux)}
+.rayon{padding:26px 30px}.rayon h2{font-size:27px}.rayon>p{color:var(--doux);margin:4px 0 20px;max-width:60ch}
+.grille{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:18px}
+.vig{background:var(--plan);border:1px solid var(--bord);border-radius:8px;overflow:hidden;display:flex;flex-direction:column}
+.vig>svg{width:100%;height:190px;padding:12px;background:var(--fond)}
+.vig>div{padding:12px 14px 14px;display:flex;flex-direction:column;gap:9px;flex:1}.vig p{color:var(--doux);font-size:14px;flex:1}.vig h3{font-size:18px}
+.vig .agir button{padding:6px 11px;font-size:14px}
+
+/* menu 3 : grand écran */
+.grand{display:grid;grid-template-rows:auto 1fr;min-height:100%}
+.grand header{display:flex;gap:26px;align-items:center;padding:12px 28px;background:var(--plan)}
+.grand header button{padding:7px 2px;font:600 17px var(--titre);color:var(--doux);border-bottom:3px solid transparent}
+.grand header button[aria-pressed=true]{color:var(--encre);border-color:var(--vif)}
+.scene{display:grid;grid-template-columns:290px 1fr}
+.scene>ul{padding:16px 0 16px 28px;overflow:auto}.scene h3{font-size:14px;color:var(--doux);padding:12px 0 4px}
+.scene li button{width:100%;text-align:left;padding:6px 12px;border-radius:4px 0 0 4px;display:flex;justify-content:space-between}
+.scene li button:hover{background:var(--plan)}.scene li button[aria-pressed=true]{background:var(--haut);font-weight:600}
+.affiche{background:var(--haut);padding:26px 40px;display:flex;flex-direction:column;gap:12px}
+.affiche>svg{height:clamp(170px,42vh,420px);width:100%}.affiche h2{font-size:38px}.affiche p{color:var(--doux);max-width:56ch}
+.affiche .r{stroke-dasharray:140;animation:tracer 1.1s ease-out}@keyframes tracer{from{stroke-dashoffset:140}}
+@media (prefers-reduced-motion:reduce){.affiche .r{animation:none}}
+
+/* --- ateliers, en clair --- */
+.atelier{flex:1;min-height:0;display:flex;flex-direction:column;background:#eef0f2;color:#22282d;font-size:14px;--vif:#1f6fb2;--surVif:#fff;--bord:#c3c9ce}
+.titreA{display:flex;align-items:center;gap:12px;padding:4px 10px;background:#fff;border-bottom:1px solid var(--bord)}
+.titreA b{font-family:var(--titre)}.titreA .ic{width:28px;height:28px}
+.ruban{display:flex;align-items:stretch;background:#f8f9fa;border-bottom:1px solid var(--bord);padding:4px 6px;flex-wrap:wrap}
+.lot{display:flex;flex-direction:column;align-items:center;padding:0 9px;border-right:1px solid #d6dade}.lot:last-child{border:0}
+.lot>div{display:flex;gap:2px}.lot small{color:#5c666e;font-size:11.5px;margin-top:1px}
+.ic{position:relative;width:32px;height:32px;display:grid;place-items:center;border-radius:4px;border:1px solid transparent}
+.ic svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.ic:hover{background:#dfe9f2;border-color:#a9c6de}.ic[aria-pressed=true]{background:#cfe2f2;border-color:#1f6fb2;color:#0d4a7d}
+.ic::after{content:attr(aria-label);position:absolute;top:calc(100% + 6px);left:0;z-index:9;white-space:nowrap;background:#22282d;color:#fff;padding:4px 8px;border-radius:3px;font-size:12.5px;opacity:0;pointer-events:none}
+.ic:hover::after,.ic:focus-visible::after{opacity:1;transition:opacity .1s .35s}
+.onglets{display:flex;background:#e3e7ea;padding:0 6px}.onglets button{padding:5px 13px;border-bottom:2px solid transparent}.onglets button[aria-pressed=true]{background:#f8f9fa;border-color:#1f6fb2}
+.corps{flex:1;min-height:0;display:flex;position:relative}
+.volet{width:262px;background:#fff;border-right:1px solid var(--bord);display:flex;flex-direction:column;overflow:auto}
+.volet.droite{border:0;border-left:1px solid var(--bord)}
+.volet h3{font-size:14.5px;padding:9px 12px 5px}
+.volet .onglets{background:#eef0f2}.volet .onglets .ic{width:34px;border-radius:0}
+.arbre{padding:0 6px 8px;user-select:none}
+.arbre li{display:flex;align-items:center;gap:7px;padding:2px 5px;border-radius:3px;cursor:default}
+.arbre li svg{width:17px;height:17px;flex:none;fill:none;stroke:#4c5a65;stroke-width:1.7;stroke-linecap:round}
+.arbre li span{flex:1;white-space:nowrap}.arbre li:hover{background:#edf3f8}.arbre li.choisi{background:#cfe2f2}
+.arbre li.apres{color:#99a2a9}.arbre li.apres svg{opacity:.4}.arbre li.cache span{text-decoration:line-through;color:#77828a}
+.arbre .oeil{padding:0 3px;border-radius:3px;font-size:12px;color:#51606b;visibility:hidden}.arbre li:hover .oeil,.arbre li.cache .oeil,.arbre .oeil:focus-visible{visibility:visible}
+.reprise{height:13px;margin:0 2px;display:grid;align-items:center;cursor:ns-resize;touch-action:none}
+.reprise::before{content:"";height:4px;border-radius:2px;background:#1f6fb2}.reprise:hover::before{height:6px}
+.consigne{padding:4px 12px 14px;display:flex;flex-direction:column;gap:9px}.consigne ol{margin:0;padding-left:20px;color:#5c666e}.consigne li[aria-current]{color:#22282d;font-weight:600}
+.consigne .agir button{padding:6px 12px;background:#fff}.consigne .agir .un{background:#1f6fb2}
+.champ{display:flex;gap:6px;align-items:center}.champ input{font:inherit;width:100%;padding:5px 8px;border:1px solid #9aa5ad;border-radius:3px}
+.zoneF{flex:1;min-width:0;position:relative;background:#dfe3e6;display:grid;place-items:center;padding:12px;overflow:hidden}
+.zoneF>svg{width:100%;height:100%;max-height:100%}
+.flotte{position:absolute;top:10px;left:50%;transform:translateX(-50%);display:flex;background:#ffffffd9;border-radius:5px;padding:2px}
+.trace{stroke:#33393e;fill:none;stroke-width:1.1}.trace.fort{stroke-width:3;stroke:#000}.trace.choisi{stroke:#1f6fb2;stroke-width:4}.trace.sur{stroke:#e07b1a}
+.piece{stroke:#1d4e79;fill:none;stroke-width:1.3}.cote{stroke:#56616b;stroke-width:.8;fill:none}.zoneF text{font:13px var(--texte);fill:#22282d}
+.etatA{display:flex;gap:20px;justify-content:space-between;padding:3px 12px;background:#fff;border-top:1px solid var(--bord);font-size:13px;color:#46525b}.etatA b{font-variant-numeric:tabular-nums;color:#22282d}
+.pose{position:absolute;background:#fff;border:1px solid var(--bord);border-radius:6px;box-shadow:0 3px 12px #0002}
+.pose.g{left:12px;top:12px;width:238px;max-height:calc(100% - 24px);overflow:auto}
+.pose.b{left:50%;bottom:14px;transform:translateX(-50%);display:flex;gap:16px;align-items:center;padding:9px 14px;width:min(720px,calc(100% - 40px))}.pose.b p{flex:1}
+.pose summary{padding:8px 12px;font:600 14.5px var(--titre);cursor:pointer}
+.pose .agir{flex-wrap:nowrap}.pose .agir button{padding:6px 12px;background:#fff}.pose .agir .un{background:#1f6fb2}
+@media (max-width:900px){.zones,.biblio,.scene{grid-template-columns:1fr}.volet.droite{display:none}}
+</style>
+</head>
+<body data-teinte="bleu">
+<div id="choix"></div>
+<div id="vue"></div>
+<script>
+// Maquettes à comparer : rien n'est enregistré, et les outils ne tracent pas.
+const G=(...t)=>t.join('');
+const g={ // d : donnée, c : construction, r : résultat
+ mediatrice:'<path class="d" d="M20 40H80"/><path class="c" d="M42 14a40 40 0 0 1 14 14M42 66a40 40 0 0 0 14-14M58 14a40 40 0 0 0-14 14M58 66a40 40 0 0 1-14-14"/><path class="r" d="M50 8V72"/>',
+ perpendiculaire:'<path class="d" d="M10 62H90"/><path class="c" d="M28 62a22 22 0 0 1 44 0M40 26a38 38 0 0 1 18 8M60 26a38 38 0 0 0-18 8"/><path class="r" d="M50 10V62"/>',
+ parallele:'<path class="d" d="M10 62H90"/><path class="c" d="M18 40a26 26 0 0 1 24-8M58 32a26 26 0 0 1 24 8M30 62V34M70 62V34"/><path class="r" d="M8 32H92"/>',
+ bissectrice:'<path class="d" d="M12 66H88M12 66L66 12"/><path class="c" d="M50 66a38 38 0 0 0-11-27M68 50a30 30 0 0 0-6-20M52 44a30 30 0 0 0 20-4"/><path class="r" d="M12 66L84 36"/>',
+ angle:'<path class="d" d="M12 66H88"/><path class="c" d="M56 66a44 44 0 0 0-16-34M46 24a20 20 0 0 1 8 16"/><path class="r" d="M12 66L54 22"/>',
+ soixante:'<path class="d" d="M18 66H84"/><path class="c" d="M66 66a48 48 0 0 0-30-44M18 66a48 48 0 0 1 30-44"/><path class="r" d="M18 66L42 24L66 66"/>',
+ segment:'<path class="d" d="M12 62H88"/><path class="c" d="M12 62L74 16M27 51L32 62M42 40L52 62M58 28L70 62M74 16L88 62"/><path class="r" d="M32 56V68M51 56V68M70 56V68"/>',
+ cercle:'<path class="c" d="M50 8V72M18 40H82M34 12L66 68M66 12L34 68"/><circle class="d" cx="50" cy="40" r="32"/><path class="r" d="M50 8L78 24V56L50 72L22 56V24Z"/>',
+ tangente:'<circle class="d" cx="34" cy="44" r="20"/><path class="c" d="M34 44L88 26M58 16a28 28 0 0 1 6 40"/><path class="r" d="M22 26L90 26"/>',
+ centre:'<path class="d" d="M16 52a36 36 0 0 1 68 0"/><path class="c" d="M16 52L50 28L84 52M26 28L48 66M74 28L52 66"/><path class="r" d="M46 60l8 8M54 60l-8 8"/>',
+ raccord:'<path class="d" d="M14 12V40M44 68H88"/><path class="c" d="M44 40H14M44 40V68"/><path class="r" d="M14 40a28 28 0 0 0 30 28"/>',
+ cordes:'<circle class="c" cx="50" cy="40" r="32"/><path class="d" d="M50 8A32 32 0 0 1 82 40"/><path class="r" d="M50 8L66 12L78 24L82 40"/>',
+ virole:'<path class="d" d="M8 22a14 6 0 0 1 28 0v36a14 6 0 0 1-28 0zM8 22a14 6 0 0 0 28 0"/><path class="r" d="M46 24H94V60H46Z"/>',
+ biais:'<path class="d" d="M8 20L36 34V58a14 6 0 0 1-28 0z"/><path class="c" d="M58 60V28M70 60V42M82 60V28"/><path class="r" d="M46 60V22C56 22 60 44 70 44S84 22 94 22V60Z"/>',
+ cone:'<path class="d" d="M8 60L22 16L36 60a14 5 0 0 1-28 0"/><path class="c" d="M70 14L58 60M70 14V64M70 14L82 60"/><path class="r" d="M70 14L46 52A46 46 0 0 0 94 52Z"/>',
+ carre:'<path class="d" d="M8 60H36L30 24H14Z"/><path class="c" d="M50 60L62 24L68 60L74 22L84 60"/><path class="r" d="M46 60L56 26Q72 16 88 28L92 60Z"/>',
+ vues:'<path class="d" d="M14 14H44V38H14ZM14 48H44V68H14Z"/><path class="c" d="M44 14H60M44 38H60M44 68H92"/><path class="r" d="M60 14L88 38H60Z"/>'};
+const dessin=k=>`<svg class="sorte" viewBox="0 0 100 80" aria-hidden="true">${g[k]}</svg>`;
+const N=(id,nom,texte,app=0,ex='')=>({id,nom,texte,app,ex});
+const MODULES=[
+ {nom:'Géométrie de base',intro:'Les constructions à la règle et au compas. À réussir avant toute pièce.',sous:[
+  {nom:'Droites',niveaux:[N('mediatrice','Médiatrice','Trouver un milieu et un angle droit.',1,'3 sur 3'),N('perpendiculaire','Perpendiculaire','Élever une perpendiculaire en un point.',1),N('parallele','Parallèle','Mener une parallèle par un point.')]},
+  {nom:'Angles',niveaux:[N('bissectrice','Bissectrice','Partager un angle en deux.'),N('angle','Report d’angle','Recopier un angle au compas.'),N('soixante','Angle de 60°','Construire un angle remarquable.')]},
+  {nom:'Divisions',niveaux:[N('segment','Segment en parties égales','Diviser une longueur sans calcul.'),N('cercle','Cercle en 6 et 12','Préparer les génératrices.'),N('cordes','Report de cordes','Comprendre pourquoi on calcule π × D.')]},
+  {nom:'Cercles et raccordements',niveaux:[N('tangente','Tangente','Mener une tangente à un cercle.'),N('centre','Centre d’un arc','Retrouver un centre perdu.'),N('raccord','Raccordement','Relier deux droites par un arc.')]}]},
+ {nom:'Pièces',ferme:true,intro:'S’ouvre quand la géométrie de base est réussie.',sous:[
+  {nom:'Vues et vraie grandeur',niveaux:[N('vues','Vraie grandeur','Trouver la longueur réelle d’une arête.')]},
+  {nom:'Lignes parallèles',niveaux:[N('virole','Virole droite','Calculer, puis tracer le rectangle.'),N('biais','Virole en biais','Développer une coupe inclinée.')]},
+  {nom:'Lignes rayonnantes',niveaux:[N('cone','Cône droit','Développer un secteur.')]},
+  {nom:'Triangulation',niveaux:[N('carre','Carré-rond','Passer d’un carré à un rond.')]}]}];
+const tous=MODULES.flatMap(m=>m.sous.flatMap(s=>s.niveaux.map(n=>({...n,m,s}))));
+const faits=s=>s.niveaux.filter(n=>n.ex).length;
+let e={ecran:'menu1',teinte:'bleu',niv:'perpendiculaire',sous:0,mod:0,outil:'compas',crayon:'fin',choisi:null,reprise:7,caches:new Set,onglet:0,volet:0};
+const actions=(n,m)=>`<div class="agir"><button class="un" data-va="atelier1" ${m.ferme?'disabled':''}>Apprendre</button><button data-va="atelier1" ${m.ferme||!n.app?'disabled title="Terminez d’abord l’apprentissage"':''}>Examen</button></div>`;
+const suivi=(n,m)=>m.ferme?'Réussissez d’abord la géométrie de base.':n.ex?`Réussi. Meilleur bilan : ${n.ex}.`:n.app?'Apprentissage terminé, examen ouvert.':'Pas encore essayé.';
+const coche='<svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M2 6.5L5 9.5L10 3"/></svg>';
+const niv=()=>tous.find(n=>n.id===e.niv);
+
+const menus={
+menu1(){const n=niv();return `<div class="menu carte"><header><span class="marque">GeoLearning</span><span>1 niveau réussi sur ${tous.length}</span></header><div class="zones">${MODULES.map(m=>`<section class="zone"><h2>${m.nom}</h2><p>${m.intro}</p>${m.sous.map(s=>`<div class="piste"><h3>${s.nom}</h3><ul>${s.niveaux.map(x=>`<li><button class="noeud" data-niv="${x.id}" aria-label="${x.nom}" title="${x.nom}" aria-pressed="${x.id===e.niv}" ${m.ferme?'disabled':''}>${dessin(x.id)}${x.ex?`<span class="etat">${coche}</span>`:''}</button></li>`).join('')}</ul></div>`).join('')}</section>`).join('')}</div><div class="fiche">${dessin(n.id)}<div><h2>${n.nom}</h2><p>${n.texte} ${suivi(n,n.m)}</p></div>${actions(n,n.m)}</div></div>`},
+menu2(){const m=MODULES[e.mod],s=m.sous[e.sous];return `<div class="menu biblio"><nav aria-label="Modules"><span class="marque">GeoLearning</span>${MODULES.map((m,i)=>`<h3>${m.nom}<span>${m.ferme?'fermé':''}</span></h3>${m.sous.map((s,j)=>`<button data-sous="${i},${j}" aria-pressed="${i===e.mod&&j===e.sous}">${s.nom}<span>${faits(s)}/${s.niveaux.length}</span></button>`).join('')}`).join('')}</nav><section class="rayon"><h2>${s.nom}</h2><p>${m.intro}</p><div class="grille">${s.niveaux.map(n=>`<article class="vig ${m.ferme?'ferme':''}">${dessin(n.id)}<div><h3>${n.nom}</h3><p>${n.texte} ${suivi(n,m)}</p>${actions(n,m)}</div></article>`).join('')}</div></section></div>`},
+menu3(){const m=MODULES[e.mod];let n=niv();if(n.m!==m)n={...m.sous[0].niveaux[0],m};const f=m.sous.reduce((t,s)=>t+faits(s),0),t=m.sous.reduce((t,s)=>t+s.niveaux.length,0);return `<div class="menu grand"><header><span class="marque">GeoLearning</span>${MODULES.map((x,i)=>`<button data-mod="${i}" aria-pressed="${i===e.mod}">${x.nom}</button>`).join('')}</header><div class="scene"><ul>${m.sous.map(s=>`<li><h3>${s.nom}</h3></li>${s.niveaux.map(x=>`<li><button data-niv="${x.id}" aria-pressed="${x.id===n.id}">${x.nom}${x.ex?coche:''}</button></li>`).join('')}`).join('')}</ul><section class="affiche">${dessin(n.id)}<h2>${n.nom}</h2><p>${n.texte} ${suivi(n,m)}</p>${actions(n,m)}<div class="jauge"><i style="width:${100*f/t}%"></i></div><p>${f} sur ${t} dans ce module</p></section></div></div>`}};
+
+const I={compas:'M12 3v3M12 6L6 21M12 6l6 15M8.5 15q3.5 2.6 7 0',regle:'M2 16L16 2l6 6L8 22zM6 12l2 2M9 9l3 3M12 6l2 2',equerre:'M4 3v17h17zM8 12.5V16h3.5',fin:'M4 20L20 4',fort:'M4 20L20 4',gomme:'M8 20l-5-5L14 4l6 6L10 20zM8 9.5l6 6M10 20h10',main:'M12 2v20M2 12h20M12 2l-3 3M12 2l3 3M12 22l-3-3M12 22l3-3M2 12l3-3M2 12l3 3M22 12l-3-3M22 12l-3 3',annuler:'M8 4L3 9l5 5M3 9h11a6 6 0 0 1 0 12h-3',retablir:'M16 4l5 5-5 5M21 9H10a6 6 0 0 0 0 12h3',plus:'M10 3a7 7 0 1 0 .01 0M15 15l6 6M10 7v6M7 10h6',moins:'M10 3a7 7 0 1 0 .01 0M15 15l6 6M7 10h6',tout:'M3 8V3h5M16 3h5v5M21 16v5h-5M8 21H3v-5M8 8h8v8H8z',mesure:'M3 7v10M21 7v10M3 12h18M3 12l3-2M3 12l3 2M21 12l-3-2M21 12l-3 2',calcul:'M5 3h14v18H5zM8 6h8v4H8zM8 14h.01M12 14h.01M16 14h.01M8 18h.01M12 18h.01M16 18h.01',verifier:'M4 13l5 5L20 6',indice:'M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 11v1.5h7V14A6 6 0 0 0 12 3',menu:'M3 11L12 4l9 7M6 10v10h12V10',arbre:'M5 4v14h4M5 11h4M12 11h8M12 18h8M9 4h11',consigne:'M5 3h14v18H5zM8 8h8M8 12h8M8 16h5',point:'M12 5v14M5 12h14',arc:'M4 18A15 15 0 0 1 20 8',trait:'M4 12h16',cadre:'M4 7h16v10H4z'};
+const pic=k=>`<svg viewBox="0 0 24 24" ${k==='fort'?'style="stroke-width:4"':''}><path d="${I[k]}"/></svg>`;
+const ic=(k,nom,att='')=>`<button class="ic" aria-label="${nom}" ${att}>${pic(k)}</button>`;
+const ou=(k,nom)=>ic(k,nom,`data-outil="${k}" aria-pressed="${e.outil===k}"`),cr=(k,nom)=>ic(k,nom,`data-crayon="${k}" aria-pressed="${e.crayon===k}"`);
+const lots={Tracer:()=>G(ou('compas','Compas (C)'),ou('regle','Règle graduée (R)'),ou('equerre','Équerre (E)'),ou('gomme','Gomme (G)')),Crayon:()=>G(cr('fin','Trait fin, construction (1)'),cr('fort','Trait fort, contour (2)')),Mesurer:()=>G(ou('mesure','Longueur à reporter (L)'),ou('calcul','Calculatrice (K)')),Historique:()=>G(ic('annuler','Annuler (Ctrl + Z)'),ic('retablir','Rétablir (Ctrl + Y)')),Vue:()=>G(ou('main','Déplacer la feuille'),ic('plus','Zoom avant'),ic('moins','Zoom arrière'),ic('tout','Tout voir (F)')),Exercice:()=>G(ic('verifier','Vérifier (Entrée)'),ic('indice','Demander un indice'))};
+const ruban=(noms,titres)=>`<div class="ruban">${noms.map(n=>`<div class="lot"><div>${lots[n]()}</div>${titres?`<small>${n}</small>`:''}</div>`).join('')}</div>`;
+const titreA=()=>`<div class="titreA">${ic('menu','Retour au menu','data-va="menu1"')}<b>Virole droite</b><span>Apprentissage</span></div>`;
+// Tracé de la virole : chaque ligne de l'arbre correspond à un trait de la feuille.
+const T=[['point','Repère B','M770 392v16'],['trait','Perpendiculaire en A','M330 410V240'],['trait','Perpendiculaire en B','M770 410V240'],['arc','Arc depuis A, 105 mm','M322 295.3a105 105 0 0 1 24 1.2'],['arc','Arc depuis B, 105 mm','M754 296.5a105 105 0 0 1 24-1.2'],['trait','Droite CD','M322 295H778'],['cadre','Contour','M330 400H770V295H330Z']];
+const arbre=()=>`<ul class="arbre"><li>${pic('consigne')}<span>Énoncé : vues cotées</span></li><li>${pic('trait')}<span>Ligne de départ, A</span></li>${T.map(([k,n],i)=>`${i===e.reprise?barre():''}<li data-t="${i}" class="${i>=e.reprise?'apres':''} ${e.caches.has(i)?'cache':''} ${e.choisi===i?'choisi':''}">${pic(k)}<span>${n}</span><button class="oeil" data-oeil="${i}">${e.caches.has(i)?'montrer':'cacher'}</button></li>`).join('')}${e.reprise===T.length?barre():''}</ul>`;
+const barre=()=>`<li class="reprise" style="display:grid;padding:0" role="slider" tabindex="0" aria-label="Barre de reprise" aria-valuemin="0" aria-valuemax="${T.length}" aria-valuenow="${e.reprise}" title="Glissez-moi vers le haut pour reprendre à une étape antérieure"></li>`;
+const consigne=()=>`<div class="consigne"><ol><li>Lire les cotes</li><li>Calculer la longueur</li><li>Reporter la longueur</li><li>Élever les perpendiculaires</li><li>Reporter la hauteur</li><li aria-current="step">Repasser le contour</li></ol><p>Repassez les quatre côtés en trait fort, d’un coin à l’autre.</p><label>Longueur (mm)<span class="champ"><input value="439,8"></span></label><div class="agir"><button class="un">Vérifier</button><button>Indice</button></div></div>`;
+const feuille=()=>`<svg viewBox="0 0 820 480"><path fill="#fff" d="M0 0H820V480H0z"/><path class="piece" d="M57.5 90H202.5V195H57.5zM57.5 330a72.5 72.5 0 1 0 145 0a72.5 72.5 0 1 0-145 0M62.5 330a67.5 67.5 0 1 0 135 0a67.5 67.5 0 1 0-135 0"/><path class="cote" d="M57.5 84V56M202.5 84V56M57.5 62H202.5M54 90H34M54 195H34M40 90V195M130 245V415M45 330H215"/><text x="130" y="50" text-anchor="middle">Ø 145</text><text transform="translate(32 143) rotate(-90)" text-anchor="middle">105</text><text x="210" y="218">ép. 5</text><path class="piece" d="M300 400H800"/><text x="312" y="420">A</text>${T.map(([, ,d],i)=>i<e.reprise&&!e.caches.has(i)?`<path class="trace ${i===6?'fort':''} ${e.choisi===i?'choisi':''}" data-trait="${i}" d="${d}"/>`:'').join('')}</svg>`;
+const etat=()=>`<div class="etatA"><span>${e.reprise<T.length?'Reprise à une étape antérieure : les traits suivants sont en attente.':'Compas : cliquez pour poser la pointe.'}</span><span>x <b>330,0</b>  y <b>295,0</b>   Longueur <b>439,8 mm</b></span></div>`;
+const ateliers={
+atelier1(){const o=[['Tracer','Crayon','Historique'],['Mesurer','Historique'],['Exercice','Historique']];return `<div class="atelier">${titreA()}<div class="onglets">${['Tracé','Mesure et calcul','Exercice'].map((n,i)=>`<button data-onglet="${i}" aria-pressed="${e.onglet===i}">${n}</button>`).join('')}</div>${ruban(o[e.onglet],1)}<div class="corps"><aside class="volet"><div class="onglets">${ic('arbre','Arbre de construction',`data-volet="0" aria-pressed="${!e.volet}"`)}${ic('consigne','Consigne',`data-volet="1" aria-pressed="${!!e.volet}"`)}</div>${e.volet?'<h3>Consigne</h3>'+consigne():'<h3>Arbre de construction</h3>'+arbre()}</aside><div class="zoneF">${feuille()}<div class="flotte">${lots.Vue()}</div></div></div>${etat()}</div>`},
+atelier2(){return `<div class="atelier">${titreA()}${ruban(['Tracer','Crayon','Mesurer','Historique','Vue','Exercice'],1)}<div class="corps"><aside class="volet"><h3>Arbre de construction</h3>${arbre()}</aside><div class="zoneF">${feuille()}</div><aside class="volet droite"><h3>Consigne</h3>${consigne()}</aside></div>${etat()}</div>`},
+atelier3(){return `<div class="atelier"><div class="titreA" style="padding:0 4px">${ic('menu','Retour au menu','data-va="menu1"')}<b>Virole droite</b><div style="flex:1">${ruban(['Tracer','Crayon','Mesurer','Historique','Vue'],0).replace('class="ruban"','class="ruban" style="border:0;background:none"')}</div></div><div class="corps"><div class="zoneF">${feuille().replace("<svg ",'<svg preserveAspectRatio="xMaxYMid" ')}<details class="pose g" open><summary>Arbre de construction</summary>${arbre()}</details><div class="pose b"><p><b>6 sur 6.</b> Repassez les quatre côtés en trait fort, d’un coin à l’autre.</p><div class="agir"><button>Indice</button><button class="un">Vérifier</button></div></div></div></div>${etat()}</div>`}};
+
+const V=document.getElementById('vue'),C=document.getElementById('choix');
+const NOMS={menu1:'1 Carte',menu2:'2 Bibliothèque',menu3:'3 Grand écran',atelier1:'1 À onglets',atelier2:'2 Trois volets',atelier3:'3 Grande feuille'};
+const bt=(l,at,v)=>l.map(k=>`<button data-${at}="${k}" aria-pressed="${v===k}">${at==='va'?NOMS[k]:{bleu:'Bleu de traçage',acier:'Acier',vert:'Vert machine'}[k]}</button>`).join('');
+function rendre(){document.body.dataset.teinte=e.teinte;C.innerHTML=`<b>Maquettes</b><div><span>Menu</span>${bt(['menu1','menu2','menu3'],'va',e.ecran)}</div><div><span>Construction</span>${bt(['atelier1','atelier2','atelier3'],'va',e.ecran)}</div><div><span>Couleurs du menu</span>${bt(['bleu','acier','vert'],'teinte',e.teinte)}</div>`;V.innerHTML=(menus[e.ecran]||ateliers[e.ecran])()}
+document.addEventListener('click',v=>{const b=v.target.closest('button'),d=b?.dataset;
+ if(d?.oeil!==undefined){const i=+d.oeil;e.caches.has(i)?e.caches.delete(i):e.caches.add(i)}
+ else if(d?.va)e.ecran=d.va;else if(d?.teinte)e.teinte=d.teinte;else if(d?.niv)e.niv=d.niv;else if(d?.mod)e.mod=+d.mod;
+ else if(d?.sous)[e.mod,e.sous]=d.sous.split(',').map(Number);else if(d?.outil)e.outil=d.outil;else if(d?.crayon)e.crayon=d.crayon;else if(d?.onglet)e.onglet=+d.onglet;else if(d?.volet)e.volet=+d.volet;
+ else{const t=v.target.closest('[data-t],[data-trait]');if(!t)return;const i=+(t.dataset.t??t.dataset.trait);e.choisi=e.choisi===i?null:i}
+ rendre()});
+document.addEventListener('mouseover',v=>{const t=v.target.closest('.arbre [data-t]');document.querySelectorAll('.trace').forEach(x=>x.classList.toggle('sur',!!t&&x.dataset.trait===t.dataset.t))});
+document.addEventListener('pointerdown',v=>{if(!v.target.closest('.reprise'))return;v.preventDefault();
+ const bouger=m=>{const n=[...document.querySelectorAll('.arbre [data-t]')].filter(l=>{const r=l.getBoundingClientRect();return m.clientY>r.top+r.height/2}).length;if(n!==e.reprise){e.reprise=n;rendre()}};
+ const fin=()=>{removeEventListener('pointermove',bouger);removeEventListener('pointerup',fin)};addEventListener('pointermove',bouger);addEventListener('pointerup',fin)});
+document.addEventListener('keydown',v=>{if(!v.target.closest?.('.reprise'))return;const p={ArrowUp:-1,ArrowDown:1}[v.key];if(!p)return;v.preventDefault();e.reprise=Math.max(0,Math.min(T.length,e.reprise+p));rendre();document.querySelector('.reprise').focus()});
+rendre();
+</script>
+</body>
+</html>

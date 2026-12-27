@@ -11,4 +11,11 @@ Chaque étape se termine par un arrêt : bilan, essai, questions. La suivante ne
 | 5. Outils des pièces | Calcul guidé, case de longueur, règle graduée, équerre | Validée |
 | 6. Virole droite | Première pièce en apprentissage, puis avec de nouvelles cotes | Validée |
 | 7. Mode examen | Bilan et développé correct superposé, pour les deux niveaux | Validée |
-| 8. Parcours | Menu, déblocage, progression enregistrée | Faite, à valider par l'essai |
+| 8. Parcours | Menu, déblocage, progression enregistrée | Validée, corrigée (examen et pièces fermés au départ) |
+
+## Phase 3 : interface et expérience de l'élève
+
+| Étape | Contenu | État |
+|---|---|---|
+| Maquettes | Trois menus sombres et trois écrans de construction clairs à comparer : [maquettes/phase3.html](maquettes/phase3.html) | Faites, choix attendu |
+| Suite | Découpage à proposer après les réponses à la série 18 | À faire |

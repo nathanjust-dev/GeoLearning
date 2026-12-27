@@ -7,6 +7,7 @@ import {
   blocOuvert,
   decoder,
   estReussi,
+  examenOuvert,
   suiviDe,
   type Progression,
 } from './progression'
@@ -19,6 +20,10 @@ describe('progression', () => {
     expect(estReussi(suiviDe(ajouterApprentissage({}, 'n'), 'n'))).toBe(false)
     expect(estReussi(suiviDe(examens(3), 'n'))).toBe(false)
     expect(estReussi(suiviDe(examens(3, 4), 'n'))).toBe(true)
+  })
+  test('l’examen attend un apprentissage terminé', () => {
+    expect(examenOuvert(VIDE)).toBe(false)
+    expect(examenOuvert(suiviDe(ajouterApprentissage({}, 'n'), 'n'))).toBe(true)
   })
   test('le meilleur bilan est gardé, un niveau réussi le reste', () => {
     expect(suiviDe(examens(2, 4, 1), 'n')).toEqual({ apprentissages: 0, examens: 3, meilleur: { justes: 4, total: 4 } })

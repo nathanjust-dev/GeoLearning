@@ -8,7 +8,7 @@ Elle vise tous les niveaux, surtout sur ordinateur, et à terme les écoles ayan
 
 _Section mise à jour à chaque changement._
 
-**Phase 2 (développement), étape 8 sur 8 faite, à valider par l'essai du porteur du projet.**
+**Phase 3 (interface) commencée : maquettes faites, en attente du choix du porteur du projet.** Les huit étapes de la phase 2 sont faites.
 
 ### Fait
 
@@ -19,18 +19,19 @@ _Section mise à jour à chaque changement._
 - Étape 5 : calcul guidé, calculatrice, case de longueur, règle graduée et équerre, sur un écran d'essai. Traits nets.
 - Étape 6 : virole droite en apprentissage, de la lecture des cotes au contour, puis avec de nouvelles cotes. Après essai : ligne de départ donnée, calcul dans la case réponse, compas en ouverture libre, mesure en direct.
 - Étape 7 : mode examen pour la médiatrice et la virole, avec bilan par critère et tracé correct superposé.
-- Étape 8 : menu du parcours et progression enregistrée dans le navigateur. Le déblocage par blocs est prêt, mais désactivé : tout est ouvert.
+- Étape 8 : menu du parcours et progression enregistrée dans le navigateur. L'examen s'ouvre après l'apprentissage, et les pièces après la géométrie de base. Bouton pour effacer la progression.
+- Phase 3 : maquettes à comparer dans `docs/maquettes/phase3.html`. L'application elle-même n'a pas encore changé d'apparence.
 
 ### À faire ensuite
 
-1. Recueillir l'avis sur l'étape 8 et les réponses à la série 17 ([questions ouvertes](docs/questions-ouvertes.md)).
-2. Après accord, la suite choisie à la série 17 : phase 3 (apparence) ou nouveaux niveaux.
+1. Recueillir les choix sur les maquettes et les réponses à la série 18 ([questions ouvertes](docs/questions-ouvertes.md)).
+2. Proposer le découpage de la phase 3, puis réaliser l'interface après accord.
 
 ### Points signalés
 
-- La branche principale `main` s'arrête à l'étape 7 : l'étape 8 est sur `claude/practical-goldberg-1nxkco`. Toute copie suivante demande l'accord du porteur du projet.
+- La branche principale `main` s'arrête à l'étape 8 : les corrections suivantes et les maquettes sont sur `claude/practical-goldberg-1nxkco`. Toute copie suivante demande l'accord du porteur du projet.
 - La progression reste dans le navigateur utilisé. Elle est perdue si l'on efface ses données, et peut l'être si l'on renomme ou déplace le fichier.
-- Le style et l'interface seront revus en phase 3.
+- L'interface de l'application reste provisoire tant que les maquettes ne sont pas choisies.
 - Aucun relecteur du métier n'est identifié : voir les points à confirmer dans [docs/questions-ouvertes.md](docs/questions-ouvertes.md).
 
 ## Les documents

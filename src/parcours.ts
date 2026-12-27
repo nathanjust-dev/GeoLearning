@@ -50,5 +50,5 @@ export const PARCOURS: Bloc[] = [
   },
 ]
 
-/** Tout reste ouvert tant que le parcours compte trop peu de niveaux (décision D71). */
-export const DEBLOCAGE_ACTIF: boolean = false
+/** La géométrie de base doit être réussie avant toute pièce (décision D75). */
+export const DEBLOCAGE_ACTIF: boolean = true

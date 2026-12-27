@@ -24,6 +24,9 @@ export const suiviDe = (p: Progression, id: string): Suivi => (Object.hasOwn(p, 
 /** Un niveau est réussi quand un examen est entièrement juste (décision D70). */
 export const estReussi = ({ meilleur }: Suivi) => meilleur !== null && meilleur.justes === meilleur.total
 
+/** L'examen s'ouvre une fois l'apprentissage mené jusqu'au bout (décision D74). */
+export const examenOuvert = ({ apprentissages }: Suivi) => apprentissages > 0
+
 export function ajouterApprentissage(p: Progression, id: string): Progression {
   const s = suiviDe(p, id)
   return { ...p, [id]: { ...s, apprentissages: s.apprentissages + 1 } }
@@ -100,5 +103,15 @@ export function useProgression() {
     },
     [etat],
   )
-  return { ...etat, modifier }
+  /** Efface la progression de ce navigateur, par exemple avant de laisser l'ordinateur (décision D76). */
+  const effacer = useCallback(() => {
+    let disponible = true
+    try {
+      localStorage.removeItem(CLE)
+    } catch {
+      disponible = false
+    }
+    setEtat({ progression: {}, disponible })
+  }, [])
+  return { ...etat, modifier, effacer }
 }

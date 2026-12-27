@@ -1,11 +1,28 @@
 # Questions ouvertes
 
-## En attente de réponse (série 17, après l'étape 8)
+## En attente de réponse (série 18, phase 3)
 
-1. Essai du menu et de la progression : conviennent-ils ?
-2. Suite : revoir l'apparence (phase 3) ou ajouter des niveaux ?
-3. Ordinateur partagé : faut-il un bouton pour effacer la progression ?
-4. Branche principale : y copier l'étape 8 ?
+Le menu :
+
+1. Maquette du menu : carte, bibliothèque ou grand écran ?
+2. Couleurs du menu : bleu de traçage, acier ou vert machine ?
+3. Sous-modules proposés dans la maquette : lesquels garder, ajouter ou retirer ?
+4. Pour ouvrir les pièces : toute la géométrie de base, ou seulement les niveaux indispensables ?
+5. Accès professeur : comment tout ouvrir ?
+6. Style jeu : jusqu'où aller (coches, étoiles, sons) ?
+
+La construction :
+
+7. Maquette de la construction : à onglets, trois volets ou grande feuille ?
+8. Arbre : reprendre à une étape antérieure, ou modifier un tracé avec recalcul des suivants ?
+9. Geste : clic maintenu, clic puis clic, ou les deux ?
+10. Souris et clavier : quels raccourcis ?
+11. Arbre en examen : quels noms donner aux traits, pour ne pas aider l'élève ?
+
+Le chantier :
+
+12. Taille des écrans utilisés ?
+13. Ordre : l'interface d'abord, ou les nouveaux niveaux ?
 
 ## À traiter ensuite
 

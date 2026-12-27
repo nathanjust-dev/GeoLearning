@@ -1,10 +1,11 @@
 import { DEBLOCAGE_ACTIF, PARCOURS, type Niveau } from './parcours'
-import { blocOuvert, estReussi, suiviDe, type Progression, type Suivi } from './progression'
+import { blocOuvert, estReussi, examenOuvert, suiviDe, type Progression, type Suivi } from './progression'
 
 export function Menu(props: {
   progression: Progression
   enregistrable: boolean
   ouvrir: (niveau: Niveau, examen: boolean) => void
+  effacer: () => void
 }) {
   const { progression } = props
   const niveaux = PARCOURS.flatMap((b) => b.niveaux)
@@ -37,6 +38,9 @@ export function Menu(props: {
                     </h4>
                     <p>{n.description}</p>
                     <p className="suivi">{resumer(suiviDe(progression, n.id))}</p>
+                    {ouvert && !examenOuvert(suiviDe(progression, n.id)) && (
+                      <p className="suivi">L’examen s’ouvre quand l’apprentissage est terminé.</p>
+                    )}
                   </div>
                   <div className="groupe">
                     <button
@@ -47,7 +51,7 @@ export function Menu(props: {
                       Apprentissage
                     </button>
                     <button
-                      disabled={!ouvert}
+                      disabled={!ouvert || !examenOuvert(suiviDe(progression, n.id))}
                       aria-label={`Examen, ${n.nom}`}
                       onClick={() => props.ouvrir(n, true)}
                     >
@@ -60,6 +64,11 @@ export function Menu(props: {
           </section>
         )
       })}
+      {Object.keys(progression).length > 0 && (
+        <p>
+          <button onClick={props.effacer}>Effacer la progression</button>
+        </p>
+      )}
     </div>
   )
 }

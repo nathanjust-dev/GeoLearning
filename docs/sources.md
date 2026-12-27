@@ -55,3 +55,12 @@ Titres et auteurs issus de résultats de recherche : ne pas s'y référer pour u
 | [Cours en ligne de traçage](https://travail-industrie.com/nos-formations/formation-chaudronnier-metier-tracage-formage/module/2/chapitre/1) | travail-industrie.com | Méthodes et fibre neutre, à recouper |
 
 Reste à trouver : le référentiel complet du CAP.
+
+## Interface (phase 3)
+
+Aide en ligne de SolidWorks, consultée **par des résumés de recherche seulement**, pages non lues en entier. Elle sert à comprendre l'organisation du logiciel, pas à en copier les visuels.
+
+- [Vue d'ensemble de l'interface](https://help.solidworks.com/2016/english/solidworks/sldworks/c_user_interface_overview.htm)
+- [Barre d'outils à onglets](https://help.solidworks.com/2021/english/solidworks/sldworks/c_commandmanager.htm)
+- [Arbre de construction](https://help.solidworks.com/2026/English/SolidWorks/sldworks/c_featuremanager_design_tree_overview.htm)
+- [Barre de reprise](https://help.solidworks.com/2019/English/SolidWorks/sldworks/c_rollback_bar.htm) : revenir à un état antérieur, y ajouter ou modifier des éléments

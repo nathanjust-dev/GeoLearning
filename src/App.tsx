@@ -1,11 +1,11 @@
 import { useCallback, useRef, useState } from 'react'
 import { Menu } from './Menu'
 import type { Niveau } from './parcours'
-import { ajouterApprentissage, ajouterExamen, useProgression } from './progression'
+import { ajouterApprentissage, ajouterExamen, examenOuvert, suiviDe, useProgression } from './progression'
 
 export function App() {
   const [ecran, setEcran] = useState<{ niveau: Niveau; examen: boolean } | null>(null)
-  const { progression, disponible, modifier } = useProgression()
+  const { progression, disponible, modifier, effacer } = useProgression()
   const examenEnCours = useRef(false)
   const signaler = useCallback((enCours: boolean) => {
     examenEnCours.current = enCours
@@ -30,6 +30,12 @@ export function App() {
                 <button
                   key={String(examen)}
                   aria-pressed={ecran.examen === examen}
+                  disabled={examen && !examenOuvert(suiviDe(progression, ecran.niveau.id))}
+                  title={
+                    examen && !examenOuvert(suiviDe(progression, ecran.niveau.id))
+                      ? 'Terminez d’abord l’apprentissage'
+                      : undefined
+                  }
                   onClick={() => aller({ ...ecran, examen })}
                 >
                   {examen ? 'Examen' : 'Apprentissage'}
@@ -44,6 +50,9 @@ export function App() {
           progression={progression}
           enregistrable={disponible}
           ouvrir={(niveau, examen) => aller({ niveau, examen })}
+          effacer={() => {
+            if (window.confirm('Effacer toute la progression de cet ordinateur ? C’est définitif.')) effacer()
+          }}
         />
       ) : ecran.examen ? (
         <ecran.niveau.Examen

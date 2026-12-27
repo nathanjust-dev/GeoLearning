@@ -227,3 +227,17 @@ Choix faits en réalisant ces demandes, à valider : la mesure s'affiche aussi a
 - **Comptage** : un apprentissage compte une fois terminé, un examen une fois rendu. Un examen abandonné ne compte pas.
 - **Réussite** : elle reste acquise, même si un examen suivant est moins bon.
 - **Navigateur qui refuse d'enregistrer** : le menu le signale, et la progression tient jusqu'à la fermeture de la page.
+
+## Série 17 : étape 8 validée avec corrections, phase 3 ouverte
+
+| N° | Sujet | Décision |
+|---|---|---|
+| D74 | Examen | Il ne s'ouvre qu'une fois l'apprentissage du niveau terminé. Remplace la seconde phrase de D70. |
+| D75 | Ordre des modules | La géométrie de base doit être faite avant toute pièce. Le déblocage est activé. Remplace D71. |
+| D76 | Effacer la progression | Un bouton du menu l'efface, après confirmation. |
+| D77 | Branche principale | L'étape 8 est copiée sur `main`. |
+| D78 | Interface de construction | Proche d'un logiciel comme SolidWorks : barre d'outils en haut avec tous les outils, petites icônes au lieu de gros boutons, arbre de construction sur le côté pour revenir sur un tracé et en créer de nouveaux. |
+| D79 | Thème | Sombre pour le menu, clair pendant la construction. |
+| D80 | Menu | Style application ou jeu : un module « Géométrie de base », puis un module « Pièces », chacun avec des sous-modules. |
+
+Les icônes et les visuels restent originaux : on s'inspire de l'organisation de SolidWorks, sans reprendre ses icônes ni son nom.
