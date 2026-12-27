@@ -13,18 +13,27 @@ Les pièces et leurs sources sont dans [pieces.md](pieces.md). Chaque méthode u
 | [Concours général des métiers TCI 2021](https://sti.eduscol.education.fr/sites/eduscol.education.fr.sti/files/concours-examens/16254/16254-cgm-tci-2021-ecrite-dossier-questionnaires-et-ressources.pdf) | Éducation nationale | Développé d'un tronc de cône calculé à la fibre neutre ; résultats attendus à ± 1 mm et ± 1° | Question 24 lue |
 | [Concours général des métiers TCI 2018](https://sti.eduscol.education.fr/concours_examens/epreuve-ecrite-concours-general-des-metiers-tci-session-2018) | Éducation nationale | Flan d'une virole, trou de piquage, trémie | Présentation lue, pas le sujet |
 | [Bac Pro TCI, E22, juin 2014, corrigé](https://sti.eduscol.education.fr/sites/eduscol.education.fr.sti/files/concours-examens/9770/9770-e22-bac-pro-tci-juin-2014-antilles-partie-3-correction.pdf) | Éducation nationale | Trémie pliée, avec facteur K et rayon donnés dans l'énoncé | Questions 3 et 5 lues |
+| [Pattern Development: Sheet Metal Level 1](https://opentextbc.ca/patterndevelopment/) (BCcampus, 2021, en anglais) | B. Coey | Tracés de base puis développés, pour la tôlerie | Chapitres « Bisect a Line », « Create a Perpendicular Line » et « Create a Parallel Line » lus ; les autres restent à lire |
+| [The Elements of Euclid](https://en.wikisource.org/wiki/The_Elements_of_Euclid_for_the_Use_of_Schools_and_Colleges/Book_I), livre I (en anglais) | Euclide, éd. Todhunter | Propositions 11, 23 et 31 : perpendiculaire, report d'angle, parallèle | Géométrie pure, sans pratique d'atelier |
 
 ## Méthodes utilisées
 
 | Niveau | Méthode | Source |
 |---|---|---|
-| Médiatrice | Arcs de même ouverture, plus grande que la moitié du segment, depuis chaque extrémité ; droite par les deux croisements | Extrait de [Mechanical drawing for industrial and high schools](https://upload.wikimedia.org/wikipedia/commons/7/77/Mechanical_drawing_for_industrial_and_high_schools_(IA_mechanicaldrawin00leed).pdf), **vu seulement dans un résultat de recherche** : le téléchargement a été refusé (trop de requêtes). Longfield, chapitre 2, § 21, **lu**, emploie deux arcs qui se croisent pour partager un arc de cercle en deux. |
+| Médiatrice | Arcs de même ouverture, plus grande que la moitié du segment, depuis chaque extrémité ; droite par les deux croisements | Coey, « Bisect a Line », **lu** : même méthode, avec une ouverture d'environ les trois quarts du segment. |
+| Perpendiculaire en un point | Deux points de la droite à égale distance de P, puis un point à égale distance des deux | Euclide, I.11, **lu**. Coey, « Create a Perpendicular Line », **lu**, donne une autre méthode au bout d'une droite (deux fois 60°, puis bissection) : elle est acceptée et testée. |
+| Parallèle par un point | Trois arcs de même rayon, qui donnent un losange | Déduite d'Euclide, I.31 (angles alternes égaux) avec I.23 (report par un triangle de mêmes côtés), **lus**. **Aucune source lue ne montre ce tracé en losange tel quel** : justesse vérifiée par le calcul, usage à confirmer par un professeur. |
 | Virole droite, calcul | Longueur développée = π × diamètre de fibre neutre, prise au milieu de l'épaisseur | Principe du calcul à la fibre neutre : Concours général TCI 2021, question 24, **lue**. Calcul π × D puis report : Wikilivres, **lu**. La position au milieu de l'épaisseur est la décision D8, **à confirmer par un professeur**. |
 | Virole droite, tracé | Rectangle : longueur développée, perpendiculaires, hauteur, contrôle par les diagonales | Déroulé validé par le porteur du projet (D31). **Aucune source lue** ne décrit encore ce contrôle par les diagonales : à trouver ou à confirmer par un professeur. |
 
 La justesse de la construction est aussi vérifiée par le calcul dans les tests. Une source française ouverte et lue reste à ajouter.
 
 ## Différences entre les sources
+
+**Parallèle**
+
+- Coey : reporter la distance voulue par au moins deux arcs depuis la droite, puis tracer la droite qui les touche. Rapide en atelier, mais le contact se juge à l'œil.
+- Euclide : reporter un angle au point donné. Exact, mais demande de savoir reporter un angle.
 
 **Longueur développée d'un cylindre**
 
@@ -48,7 +57,6 @@ Titres et auteurs issus de résultats de recherche : ne pas s'y référer pour u
 | [Le dessin pour l'apprenti chaudronnier, tôlier, ferblantier](https://www.eyrolles.com/Livre/9782212129038) (Eyrolles) | J. Fourquet | Tracés géométriques, projections, développements |
 | [Le traçage en structures métalliques](https://www.unitheque.com/UploadFile/DocumentPDF/L/E/9782713519239-tracage-structures-metalliques.pdf) (Educalivre, 1999) | F. Lelong, F. Cossiaux | Traçage scolaire |
 | [Traçage des constructions métalliques et de chaudronnerie](https://bibliotheques-numeriques.defense.gouv.fr/impression/document/dd1d3511-0ee1-49c4-bac1-a89f4aeb1142) | C. Bottiau | Ouvrage spécialisé |
-| [Pattern Development: Sheet Metal Level 1](https://opentextbc.ca/patterndevelopment/about) (BCcampus, 2021, annoncé CC BY 4.0) | B. Coey | Lignes parallèles, lignes rayonnantes, triangulation |
 | Technique et pratique du traçage des métaux en feuille (Tridon-Gallot, 1956) | A. Létalnet | Cité par Wikilivres |
 | [Triangulation Applied to Sheet Metal Pattern Cutting](https://books.google.com/books/about/Triangulation_Applied_to_Sheet_Metal_Pat.html?id=ed9IAAAAMAAJ) (1917, en anglais) | F. S. Kidder | Triangulation, pièces déportées |
 | [Sheet-metal pattern drafting and shop problems](https://upload.wikimedia.org/wikipedia/commons/f/f0/Sheet-metal_pattern_drafting_and_shop_problems,_(IA_sheetmetalpatter00daug).pdf) (en anglais) | À vérifier | Coudes, transitions ; téléchargement refusé, trop de requêtes |
@@ -64,3 +72,4 @@ Aide en ligne de SolidWorks, consultée **par des résumés de recherche seuleme
 - [Barre d'outils à onglets](https://help.solidworks.com/2021/english/solidworks/sldworks/c_commandmanager.htm)
 - [Arbre de construction](https://help.solidworks.com/2026/English/SolidWorks/sldworks/c_featuremanager_design_tree_overview.htm)
 - [Barre de reprise](https://help.solidworks.com/2019/English/SolidWorks/sldworks/c_rollback_bar.htm) : revenir à un état antérieur, y ajouter ou modifier des éléments
+- Outils de croquis, arc par le centre, ajuster et cotation : résumés de recherche seulement. Les pages d'aide sont bloquées par le réseau de la session.

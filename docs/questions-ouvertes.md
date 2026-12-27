@@ -1,20 +1,22 @@
 # Questions ouvertes
 
-## En attente de réponse (série 19, après l'étape 9)
+## En attente de réponse (série 20, après l'étape 10)
 
-1. Essai de l'interface : menu, icônes, arbre et tracé en deux clics conviennent-ils ?
-2. Images du menu : la demande était-elle bien de cacher les traits de construction ?
-3. Niveaux de géométrie indispensables pour ouvrir les pièces : lesquels ?
-4. Code professeur : lequel ? (provisoire : `ATELIER`)
-5. Branche principale : y copier l'étape 9 ?
+1. Essai des outils : aspect, clics et cadenas conviennent-ils ?
+2. Gomme : la garder à côté d'« Ajuster », ou la retirer ?
+3. Pendant le développement : ouvrir tous les niveaux, ou garder les pièces fermées ?
+4. Méthode montrée pour la parallèle : losange, ou deux perpendiculaires ?
+5. Branche principale : y copier l'étape 10 ?
 
 ## À traiter ensuite
 
-- Source française à lire pour la médiatrice (voir [sources.md](sources.md)).
+- Source française à lire pour la médiatrice, la perpendiculaire et la parallèle (voir [sources.md](sources.md)).
 - Sources à trouver pour les pièces proposées sans référence (voir [pieces.md](pieces.md)).
 
 ## À confirmer par un professeur ou un chaudronnier
 
+- Parallèle : méthode réellement enseignée et utilisée en atelier. Le manuel de BCcampus reporte la distance par deux arcs et trace la droite qui les touche.
+- Liste des niveaux de géométrie indispensables (D101).
 - Pratique réelle en atelier pour reporter π × diamètre.
 - Position de la fibre neutre à retenir en cintrage et en pliage.
 - Ordre et niveau de difficulté des pièces du catalogue.

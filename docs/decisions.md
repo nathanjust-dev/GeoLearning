@@ -271,3 +271,27 @@ Les icônes et les visuels restent originaux : on s'inspire de l'organisation de
 - **Clic sur le cercle du compas** : il commence un arc, sauf sur un point construit, où il déplace la pointe.
 - **Géométrie de base** : l'arbre n'affiche pas les rayons, puisqu'on y construit sans mesurer (D13).
 - **Calculatrice** : elle reste dans le volet de droite, au moment du calcul, et non dans la barre d'outils.
+
+## Série 19 : étape 9 validée, outils à refaire
+
+| N° | Sujet | Décision |
+|---|---|---|
+| D95 | Outils | Aspect technique, inspiré des fonctions de SolidWorks : outils Droite, Cercle et Arc à la place du compas, de la règle, de l'équerre et du crayon dessinés, jugés enfantins. Remplace les instruments visibles de D10, D43, D50, D52 et D56. |
+| D96 | Accrochage | Le curseur dit pourquoi il s'accroche : « Point », « Sur le trait », « Aligné », « À 90° ». Choix fait en réalisant D95, à valider. |
+| D97 | Longueur imposée | Un cadenas impose la longueur de la case au trait ou au rayon suivant. En géométrie de base, il garde seulement un rayon, comme un compas resté ouvert (D11, D13). À valider. |
+| D98 | Ajuster | Retire la partie d'un trait comprise entre deux croisements. La gomme est conservée. À valider. |
+| D99 | Accès professeur | Retiré pour l'instant. Suspend D85. |
+| D100 | Images du menu | Traits de construction cachés : confirmé (D83). |
+| D101 | Niveaux indispensables | Médiatrice, perpendiculaire, parallèle, segment en parties égales, cercle en 6 et 12. À confirmer par un professeur. Précise D84. |
+| D102 | Branche principale | L'étape 9 est copiée sur `main`. |
+
+### Outils et droites : réalisé à l'étape 10, à valider par l'essai
+
+- **Droite** : un clic au départ, un clic à l'arrivée. Pour dépasser un point sans dévier, on le survole puis on continue.
+- **Cercle** : centre, puis un point du cercle. **Arc** : centre, début, fin ; un tour complet donne le cercle entier. Revenir en arrière raccourcit le trait tant qu'il n'est pas terminé, ce qui remplace D47.
+- **Clic maintenu** : il marche toujours (D89).
+- **Trait d'équerre** (pièces seulement, D14) : on désigne le trait de référence, puis on trace. Rien n'est tracé à la place de l'élève.
+- **Longueur imposée à une droite** : un petit trait fin marque le bout, pour créer le croisement (D45).
+- **Mesurer** : deux points, une cote. En géométrie de base, l'écartement est pris sans afficher de valeur.
+- **Aucun outil « parallèle »** : comme la perpendiculaire en géométrie de base, elle se construit (D9).
+- **Perpendiculaire et parallèle** : toute méthode exacte est acceptée (D22), pas seulement celle des indices.

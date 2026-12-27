@@ -15,8 +15,9 @@ import {
   type Depart,
   type Rectangle,
 } from './developpeVirole'
+import { droitesPlacees, type ExerciceDroite } from './droites'
 import { creerMediatrice, droitesExactes } from './mediatrice'
-import type { Resultat } from './types'
+import type { Etape, Resultat } from './types'
 
 /**
  * Bilan d'examen par critère, sans note tant qu'aucun barème n'est défini (décision D26).
@@ -145,27 +146,48 @@ export function calculVirole(v: Virole): string[] {
 
 const mm = (n: number) => `${ecrireNombre(n, 1)}\u00a0mm`
 
-// --- Médiatrice -----------------------------------------------------------------------
+// --- Droites à construire -------------------------------------------------------------
 
-export function corrigerMediatrice(traits: readonly Trait[], a: Point, b: Point): Critere[] {
-  const [, points, droite] = creerMediatrice(a, b).etapes
-  const construction = points!.verifier(traits)
-  const resultat = droite!.verifier(traits)
-  const { exacts } = droitesExactes(traits, a, b)
-  const place = exacts.length > 0
+/** Bilan commun : la construction, la place de la droite, puis son tracé en trait fort. */
+function bilanDroite(
+  traits: readonly Trait[],
+  etapes: readonly Etape[],
+  place: boolean,
+  messages: { construction: string; position: string; trace: string },
+): Critere[] {
+  const constructions = etapes.slice(0, -1).map((e) => e.verifier(traits))
+  const construction = constructions.find((r) => !r.juste) ?? { juste: true as const }
+  const resultat = etapes.at(-1)!.verifier(traits)
   return [
-    selon('Construction', construction, 'Deux points sont construits à égale distance de A et de B.'),
+    selon('Construction', construction, messages.construction),
     place
-      ? juste('Position de la droite', 'La droite passe exactement par la médiatrice.')
+      ? juste('Position de la droite', messages.position)
       : !traits.some((t) => t.type === 'segment')
         ? aRevoir('Position de la droite', 'Aucune droite n’est tracée.')
         : construction.juste
           ? selon('Position de la droite', resultat, '')
-          : nonEvalue('Position de la droite', 'Elle ne peut pas être jugée tant que les deux points ne sont pas construits.'),
+          : nonEvalue('Position de la droite', 'Elle ne peut pas être jugée tant que la construction n’est pas complète.'),
     place
-      ? selon('Tracé final', resultat, 'La médiatrice est en trait fort et traverse AB.')
+      ? selon('Tracé final', resultat, messages.trace)
       : nonEvalue('Tracé final', 'Il ne peut pas être jugé tant que la droite n’est pas bien placée.'),
   ]
+}
+
+export function corrigerMediatrice(traits: readonly Trait[], a: Point, b: Point): Critere[] {
+  return bilanDroite(traits, creerMediatrice(a, b).etapes, droitesExactes(traits, a, b).exacts.length > 0, {
+    construction: 'Deux points sont construits à égale distance de A et de B.',
+    position: 'La droite passe exactement par la médiatrice.',
+    trace: 'La médiatrice est en trait fort et traverse AB.',
+  })
+}
+
+/** Perpendiculaire ou parallèle passant par P. */
+export function corrigerDroite(traits: readonly Trait[], exercice: ExerciceDroite): Critere[] {
+  return bilanDroite(traits, exercice.etapes, droitesPlacees(traits, exercice.solution).length > 0, {
+    construction: 'Un second point de la droite est construit exactement.',
+    position: 'La droite est exactement à sa place.',
+    trace: 'La droite est en trait fort et passe par P.',
+  })
 }
 
 export function solutionMediatrice(a: Point, b: Point): Trait[] {

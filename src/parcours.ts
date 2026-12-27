@@ -3,6 +3,7 @@ import { ExamenMediatrice } from './niveaux/ExamenMediatrice'
 import { ExamenVirole } from './niveaux/ExamenVirole'
 import { NiveauMediatrice } from './niveaux/NiveauMediatrice'
 import { NiveauVirole } from './niveaux/NiveauVirole'
+import { ExamenParallele, ExamenPerpendiculaire, NiveauParallele, NiveauPerpendiculaire } from './niveaux/NiveauxDroites'
 import type { ProprietesExamen, ProprietesNiveau } from './niveaux/types'
 import type { NomVignette } from './Vignette'
 
@@ -53,8 +54,24 @@ export const PARCOURS: Module[] = [
             Apprentissage: NiveauMediatrice,
             Examen: ExamenMediatrice,
           },
-          { id: 'perpendiculaire', nom: 'Perpendiculaire', description: 'Élever une perpendiculaire en un point.', vignette: 'perpendiculaire' },
-          { id: 'parallele', nom: 'Parallèle', description: 'Mener une parallèle par un point.', vignette: 'parallele' },
+          {
+            id: 'perpendiculaire',
+            nom: 'Perpendiculaire',
+            description: 'Élever une perpendiculaire en un point.',
+            vignette: 'perpendiculaire',
+            indispensable: true,
+            Apprentissage: NiveauPerpendiculaire,
+            Examen: ExamenPerpendiculaire,
+          },
+          {
+            id: 'parallele',
+            nom: 'Parallèle',
+            description: 'Mener une parallèle par un point.',
+            vignette: 'parallele',
+            indispensable: true,
+            Apprentissage: NiveauParallele,
+            Examen: ExamenParallele,
+          },
         ],
       },
       {

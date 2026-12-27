@@ -8,7 +8,7 @@ Elle vise tous les niveaux, surtout sur ordinateur, et à terme les écoles ayan
 
 _Section mise à jour à chaque changement._
 
-**Phase 3, étape 9 (nouvelle interface) faite, à valider par l'essai du porteur du projet.** Les huit étapes de la phase 2 sont faites.
+**Phase 3, étape 10 (outils de croquis, perpendiculaire et parallèle) faite, à valider par l'essai du porteur du projet.** Étape 9 validée, sauf l'aspect des instruments, refait à l'étape 10.
 
 ### Fait
 
@@ -21,18 +21,20 @@ _Section mise à jour à chaque changement._
 - Étape 7 : mode examen pour la médiatrice et la virole, avec bilan par critère et tracé correct superposé.
 - Étape 8 : menu du parcours et progression enregistrée dans le navigateur. L'examen s'ouvre après l'apprentissage, et les pièces après la géométrie de base. Bouton pour effacer la progression.
 - Phase 3, maquettes : six écrans comparés (`docs/maquettes/phase3.html`), choix faits.
-- Étape 9 : menu sombre en bibliothèque, écran de construction clair à trois volets, barre d'icônes, arbre de construction avec barre de reprise, tracé en deux clics, raccourcis, clic droit, accès professeur. Les niveaux à venir sont annoncés « Bientôt ».
+- Étape 9 : menu sombre en bibliothèque, écran de construction clair à trois volets, barre d'icônes, arbre de construction avec barre de reprise, tracé en deux clics, raccourcis, clic droit. Les niveaux à venir sont annoncés « Bientôt ».
+- Étape 10, outils : droite, cercle, arc, trait d'équerre, mesurer, longueur imposée et ajuster remplacent le compas, la règle, l'équerre et le crayon dessinés.
+- Étape 10, niveaux : perpendiculaire en un point et parallèle passant par un point, en apprentissage et en examen.
 
 ### À faire ensuite
 
-1. Recueillir l'avis sur l'étape 9 et les réponses à la série 19 ([questions ouvertes](docs/questions-ouvertes.md)).
-2. Après accord, étape 10 : perpendiculaire et parallèle, après lecture d'une source pour chacune.
+1. Recueillir l'avis sur l'étape 10 et les réponses à la série 20 ([questions ouvertes](docs/questions-ouvertes.md)).
+2. Après accord, étape 11 : bissectrice, report d'angle, angle de 60°.
 
 ### Points signalés
 
-- La branche principale `main` s'arrête à l'étape 8 : les corrections suivantes, les maquettes et l'étape 9 sont sur `claude/practical-goldberg-1nxkco`. Toute copie suivante demande l'accord du porteur du projet.
+- La branche principale `main` s'arrête à l'étape 9 : l'étape 10 est sur `claude/practical-goldberg-1nxkco`. Toute copie suivante demande l'accord du porteur du projet.
 - La progression reste dans le navigateur utilisé. Elle est perdue si l'on efface ses données, et peut l'être si l'on renomme ou déplace le fichier.
-- Le code professeur (`CODE_PROFESSEUR` dans `src/parcours.ts`) est provisoire et lisible dans le fichier : ce n'est pas une vraie sécurité.
+- Les pièces s'ouvrent après les examens de médiatrice, perpendiculaire et parallèle, y compris pour qui avait déjà ouvert la virole.
 - Aucun relecteur du métier n'est identifié : voir les points à confirmer dans [docs/questions-ouvertes.md](docs/questions-ouvertes.md).
 
 ## Les documents
@@ -64,10 +66,10 @@ npm install
 | `npm test` | Lance les tests automatiques |
 | `npm run build` | Vérifie le code et crée le fichier unique `dist/index.html`, à renommer `GeoLearning.html` pour le partager |
 
-- `src/parcours.ts` : la liste des modules, des sous-modules et des niveaux, et le code professeur
+- `src/parcours.ts` : la liste des modules, des sous-modules et des niveaux
 - `src/progression.ts` : la progression enregistrée et les règles de réussite
-- `src/geometrie/` : traits, intersections, fusion et gomme, avec leurs tests
+- `src/geometrie/` : traits, intersections, fusion, gomme et ajustement, avec leurs tests
 - `src/Menu.tsx`, `src/Vignette.tsx` : le menu et ses images
-- `src/dessin/` : l'écran de construction, l'arbre, les instruments, les gestes et le zoom
+- `src/dessin/` : l'écran de construction, l'arbre, les outils de croquis et le zoom
 - `src/calcul/` : la calculatrice, le contrôle des résultats et le calcul guidé
 - `src/niveaux/` : les exercices, leur vérification, leurs indices et la correction d'examen
