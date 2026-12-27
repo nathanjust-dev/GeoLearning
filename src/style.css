@@ -406,14 +406,24 @@ nav {
   gap: 0.25rem;
 }
 
-.calculatrice {
-  margin-top: 1rem;
-  padding-top: 0.75rem;
-  border-top: 1px solid #c8c8c8;
+.champ-calcul .reponse input {
+  flex: 1;
+  width: auto;
+  min-width: 0;
 }
 
-.calculatrice input {
-  width: 100%;
+.champ-calcul .resultat {
+  margin: 0.35rem 0;
+  font-weight: 600;
+}
+
+.mesure {
+  margin: 0;
+  padding: 0.3rem 1rem;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  background: #eef2f6;
+  border-top: 1px solid #c8c8c8;
 }
 
 .touches {

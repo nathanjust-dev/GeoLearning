@@ -1,4 +1,5 @@
 import { useState, type FormEvent, type ReactNode } from 'react'
+import { ChampCalcul } from './ChampCalcul'
 import { controler, type Controle } from './calcul'
 import { diametreMoyen, erreursDiametre, erreursLongueur, longueurDeveloppee, type Virole } from './virole'
 
@@ -72,7 +73,10 @@ export function CalculVirole({
       key="l"
       titre="Longueur développée"
       controle={(s) => controler(s, longueurDeveloppee(virole), erreursLongueur(virole))}
-      reussi={termine ?? avancer}
+      reussi={() => {
+        avancer()
+        termine?.()
+      }}
     >
       {aide === 'expliquee' && (
         <>
@@ -85,8 +89,8 @@ export function CalculVirole({
       )}
     </Question>,
     <p key="fin" className="reussite">
-      <strong>C’est juste.</strong> Écrivez maintenant cette longueur dans la case « Longueur » au-dessus
-      de la feuille, puis reportez-la à la règle ou au compas.
+      <strong>C’est juste.</strong> La longueur est maintenant dans la case « Longueur », au-dessus de la
+      feuille. Reportez-la à la règle ou au compas.
     </p>,
   ]
   return <section className="calcul-guide">{contenu[etape]}</section>
@@ -110,19 +114,14 @@ function Question(props: {
     <form onSubmit={valider}>
       <h3>{props.titre}</h3>
       {props.children}
-      <div className="reponse">
-        <input
-          aria-label={props.titre}
-          inputMode="decimal"
-          value={saisie}
-          onChange={(e) => {
-            setSaisie(e.target.value)
-            setErreur(null)
-          }}
-        />
-        mm
-        <button className="principal">Valider</button>
-      </div>
+      <ChampCalcul
+        nom={props.titre}
+        valeur={saisie}
+        changer={(texte) => {
+          setSaisie(texte)
+          setErreur(null)
+        }}
+      />
       <div role="status">{erreur && <p className="erreur">{erreur}</p>}</div>
     </form>
   )

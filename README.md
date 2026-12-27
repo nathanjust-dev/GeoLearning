@@ -8,7 +8,7 @@ Elle vise tous les niveaux, surtout sur ordinateur, et à terme les écoles ayan
 
 _Section mise à jour à chaque changement._
 
-**Phase 2 (développement), étape 6 sur 8 faite, à valider par l'essai du porteur du projet.**
+**Phase 2 (développement), étape 6 sur 8 corrigée après un premier essai, à valider par le porteur du projet.**
 
 ### Fait
 
@@ -17,7 +17,7 @@ _Section mise à jour à chaque changement._
 - Étape 3 : feuille, compas, règle, deux crayons, gomme, annuler, rétablir, zoom.
 - Étape 4 : niveau de la médiatrice en mode apprentissage, avec vérification, indices et erreurs expliquées.
 - Étape 5 : calcul guidé, calculatrice, case de longueur, règle graduée et équerre, sur un écran d'essai. Traits nets.
-- Étape 6 : virole droite en apprentissage, de la lecture des cotes au contour, puis avec de nouvelles cotes.
+- Étape 6 : virole droite en apprentissage, de la lecture des cotes au contour, puis avec de nouvelles cotes. Après essai : ligne de départ donnée, calcul dans la case réponse, compas en ouverture libre, mesure en direct.
 
 ### À faire ensuite
 

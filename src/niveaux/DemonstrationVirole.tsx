@@ -59,7 +59,7 @@ function longueur(t: number) {
   return (
     <>
       <Regle a={A} b={B} crayon={null} graduation={{ zoom: 1, repere: distance(A, B) }} />
-      <Traits traits={[...(k > 0 ? [segment(A, crayon)] : []), ...(t > 0.85 ? [base[1]!] : [])]} />
+      <Traits traits={[base[0]!, ...(t > 0.8 ? [base[1]!] : [])]} />
       <PointeCrayon position={crayon} crayon="fin" />
     </>
   )

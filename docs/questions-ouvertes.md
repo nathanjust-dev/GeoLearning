@@ -1,12 +1,14 @@
 # Questions ouvertes
 
-## En attente de réponse (série 14, avant l'étape 7)
+## En attente de réponse (série 15, avant l'étape 7)
 
-1. Essai de la virole : étapes, messages et indices conviennent-ils ?
-2. Branche principale : y copier l'étape 6 ?
+1. Essai des corrections de la virole : conviennent-elles ?
+2. Contrôle des diagonales : obligatoire, facultatif ou retiré ? Le porteur du projet ne le juge pas utile.
 3. Examen : l'élève voit-il la liste des étapes ?
-4. Examen : combien de temps, et peut-il reprendre après la correction ?
-5. Écran « Essai des outils des pièces » : le garder ou le retirer ?
+4. Examen : temps limité ou seulement affiché ?
+5. Examen : la mesure en direct reste-t-elle affichée ?
+6. Écran « Essai des outils des pièces » : le garder ou le retirer ?
+7. Branche principale : y copier l'étape 6 ?
 
 ## À traiter ensuite
 

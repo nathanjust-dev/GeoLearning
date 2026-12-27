@@ -57,7 +57,8 @@ export function calculer(expression: string): number | null {
 export type Controle = { juste: true } | { juste: false; message: string }
 
 /**
- * Contrôle un résultat demandé au dixième de millimètre (décision D55). Les erreurs connues
+ * Contrôle un résultat demandé au dixième de millimètre (décision D55). L'élève peut écrire le
+ * nombre ou le calcul lui-même, par exemple « π × 200 » (décision D61). Les erreurs connues
  * sont expliquées ; sinon l'application dit qu'elle ne reconnaît pas la cause (décision D24).
  */
 export function controler(
@@ -65,8 +66,10 @@ export function controler(
   attendu: number,
   erreurs: readonly { valeur: number; message: string }[] = [],
 ): Controle {
-  const n = lireNombre(saisie)
-  if (n === null) return { juste: false, message: 'Écrivez un nombre en millimètres, par exemple 152,4.' }
+  const n = lireNombre(saisie) ?? calculer(saisie)
+  if (n === null) {
+    return { juste: false, message: 'Écrivez un nombre ou un calcul complet, par exemple 152,4 ou 3 × 50,8.' }
+  }
   const ecart = Math.abs(n - attendu)
   if (ecart <= 0.05 + 1e-9) return { juste: true }
   if (ecart <= 1) {

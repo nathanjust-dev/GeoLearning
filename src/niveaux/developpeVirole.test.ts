@@ -6,15 +6,15 @@ import { analyser, etapesVirole, feuilleVirole, viroleDeDepart, type Mesures } f
 import { verifierExercice } from './types'
 
 const V: Virole = { diametreExterieur: 205, epaisseur: 5, hauteur: 150 }
-const A = feuilleVirole(V).a
+const DEPART = feuilleVirole(V).depart
+const A = DEPART.a
 const RIEN: Mesures = { ac: '', bd: '' }
 
-/** Refait le tracé d'un élève, avec une droite de départ inclinée de `angle`. */
-function tracer(v: Virole, a: Point, { longueur = 0, angle = 0, h1 = v.hauteur, h2 = v.hauteur, sens = 1 } = {}) {
+/** Refait le tracé d'un élève à partir de la ligne donnée. */
+function tracer(v: Virole, a: Point, { longueur = 0, h1 = v.hauteur, h2 = v.hauteur, sens = 1 } = {}) {
   const l = longueur || Math.round(longueurDeveloppee(v) * 10) / 10
-  const vise = { x: a.x + 100 * Math.cos(angle), y: a.y + 100 * Math.sin(angle) }
+  const vise = { x: a.x + 100, y: a.y }
   const b = pointSurRegle(l, a, vise)
-  const base = segment(a, pointSurRegle(l + 10, a, vise))
   const marque = petitTrait(b, a, vise, 6, 'fin')
   const lever = (p: Point, h: number): [Point, Segment_] => {
     const [pied, haut] = perpendiculaire(a, b, p)
@@ -30,7 +30,7 @@ function tracer(v: Virole, a: Point, { longueur = 0, angle = 0, h1 = v.hauteur, 
   const contour = (crayon: Crayon) => [segment(a, b, crayon), segment(b, c, crayon), segment(c, d, crayon), segment(d, a, crayon)]
   return {
     b, c, d,
-    base: [base, marque] as Trait[],
+    base: [marque] as Trait[],
     montants: [mA, mB] as Trait[],
     hauteurs: [arcVers(a, d), arcVers(b, c)] as Trait[],
     haut: segment(d, c) as Trait,
@@ -40,7 +40,8 @@ function tracer(v: Virole, a: Point, { longueur = 0, angle = 0, h1 = v.hauteur, 
 }
 type Segment_ = ReturnType<typeof segment>
 
-const bilan = (traits: Trait[], mesures = RIEN, v = V, a = A) => verifierExercice(etapesVirole(v, a, mesures), traits)
+const bilan = (traits: Trait[], mesures = RIEN, v = V, depart = DEPART) =>
+  verifierExercice(etapesVirole(v, depart, mesures), traits)
 const attendre = (traits: Trait[], faites: number, message: RegExp, mesures = RIEN) => {
   const r = bilan(traits, mesures)
   expect(r.erreur?.message).toMatch(message)
@@ -58,8 +59,7 @@ describe('virole : tracés acceptés', () => {
     expect(bilan([...rectangle, ...t.diagonales, ...t.contour])).toEqual({ faites: 5, erreur: null })
   })
   test('longueur reportée au compas', () => {
-    const [base] = t.base
-    expect(bilan([base!, arc(A, 628.3, -0.02, 0.04)]).faites).toBe(1)
+    expect(bilan([arc(A, 628.3, -0.02, 0.04)]).faites).toBe(1)
   })
   test('diagonales mesurées à la règle', () => {
     const m = String(Math.round(Math.hypot(628.3, 150))).replace('.', ',')
@@ -72,15 +72,17 @@ describe('virole : tracés acceptés', () => {
     const c = [cercle({ x: 100, y: 100 }, 40), segment({ x: 20, y: 20 }, { x: 300, y: 90 })]
     expect(bilan([...c, ...rectangle, ...t.diagonales, ...t.contour]).faites).toBe(5)
   })
-  test('300 viroles, droite inclinée, des deux côtés ; dans la feuille à plat', () => {
+  test('300 viroles, des deux côtés de la ligne, dans la feuille', () => {
     for (let i = 1; i <= 300; i++) {
       const v = viroleDeDepart(i)
-      const { a, donnees } = feuilleVirole(v)
-      const angle = (Math.random() - 0.5) * 0.4
+      const { depart, donnees } = feuilleVirole(v)
+      const { a, ligne } = depart
+      expect(ligne.a.y).toBe(ligne.b.y)
+      expect(ligne.b.x - a.x).toBeGreaterThan(longueurDeveloppee(v) + 20)
       for (const sens of [1, -1]) {
-        const x = tracer(v, a, { angle, sens })
+        const x = tracer(v, a, { sens })
         const traits = [...x.base, ...x.montants, ...x.hauteurs, x.haut, ...x.diagonales, ...x.contour]
-        expect(bilan(traits, RIEN, v, a)).toEqual({ faites: 5, erreur: null })
+        expect(bilan(traits, RIEN, v, depart)).toEqual({ faites: 5, erreur: null })
       }
       const plat = tracer(v, a)
       for (const p of [a, plat.b, plat.c, plat.d]) {
@@ -97,12 +99,11 @@ describe('virole : tracés acceptés', () => {
 
 describe('virole : erreurs expliquées', () => {
   const avec = (o: Parameters<typeof tracer>[2]) => tracer(V, A, o)
-  test('feuille vide', () => attendre([], 0, /Aucune droite/))
-  test('droite loin de A', () => attendre([segment({ x: 300, y: 50 }, { x: 900, y: 50 })], 0, /ne part de A/))
-  test('droite à côté de A', () =>
-    attendre([segment({ x: A.x, y: A.y + 2 }, { x: A.x + 700, y: A.y + 2 })], 0, /tout près de A/))
-  test('droite trop courte', () => attendre([segment(A, { x: A.x + 300, y: A.y })], 0, /plus courte/))
-  test('bout de trait non marqué', () => attendre([segment(A, { x: A.x + 628.3, y: A.y })], 0, /ne compte pas/))
+  test('feuille vide', () => attendre([], 0, /Aucun point/))
+  test('traits à côté de la ligne', () =>
+    attendre([segment({ x: 300, y: 50 }, { x: 900, y: 50 })], 0, /ne croisent pas/))
+  test('ligne repassée, sans point marqué', () =>
+    attendre([segment(A, { x: A.x + 628.3, y: A.y })], 0, /ne marque pas un point/))
   test('diamètre extérieur', () => attendre(avec({ longueur: 644 }).base, 0, /644 mm.*diamètre extérieur/))
   test('diamètre intérieur', () => attendre(avec({ longueur: 612.6 }).base, 0, /diamètre intérieur/))
   test('longueur sans cause connue', () => attendre(avec({ longueur: 600 }).base, 0, /trop près.*600 mm/))
@@ -111,7 +112,7 @@ describe('virole : erreurs expliquées', () => {
   test('le petit trait qui marque B ne compte pas comme perpendiculaire', () => {
     for (const taille of [16, 30]) {
       const marque = petitTrait(t.b, A, t.b, taille, 'fin')
-      attendre([t.base[0]!, marque, t.montants[0]!], 1, taille < 20 ? /Et en B/ : /en B est bien trop courte/)
+      attendre([marque, t.montants[0]!], 1, taille < 20 ? /Et en B/ : /en B est bien trop courte/)
     }
   })
   test('penchée', () => {
@@ -153,7 +154,8 @@ describe('virole : erreurs expliquées', () => {
     attendre([...fini, ...t.contour.slice(1), trop], 4, /AB dépasse/)
   })
   test('constructions gommées : l’étape n’est plus validée', () => {
-    expect(bilan([...t.montants, ...t.hauteurs, t.haut]).faites).toBe(0)
+    expect(bilan([...t.base, ...t.montants, t.haut]).faites).toBe(2)
+    expect(bilan([t.haut]).faites).toBe(0)
   })
 })
 
@@ -161,5 +163,5 @@ test('énoncé : première virole fixe, cotes tirées dans les plages, A connu',
   expect(viroleDeDepart(0)).toEqual(V)
   expect(viroleDeDepart(1, () => 0)).toEqual({ diametreExterieur: 120, epaisseur: 2, hauteur: 80 })
   expect(viroleDeDepart(1, () => 0.999)).toEqual({ diametreExterieur: 250, epaisseur: 6, hauteur: 200 })
-  expect(analyser([], V, A).bases).toEqual([])
+  expect(analyser([], V, DEPART).bases).toEqual([])
 })

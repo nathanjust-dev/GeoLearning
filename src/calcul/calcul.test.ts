@@ -42,6 +42,11 @@ describe('virole Ø 205, épaisseur 5', () => {
   test('le dixième suffit, plus précis est accepté', () => {
     for (const s of ['628,3', '628.32', '628,3185']) expect(longueur(s)).toEqual({ juste: true })
   })
+  test('le calcul peut être écrit à la place du résultat', () => {
+    for (const s of ['π × 200', 'π×(205−5)', '2 × 314,159']) expect(longueur(s)).toEqual({ juste: true })
+    expect(message('π × 205')).toMatch(/diamètre extérieur/)
+    expect(message('π ×')).toMatch(/calcul complet/)
+  })
   test('arrondi au millimètre ou π = 3,14 : refusé avec explication', () => {
     expect(message('628')).toMatch(/dixième/)
     expect(message('628,4')).toMatch(/dixième/)

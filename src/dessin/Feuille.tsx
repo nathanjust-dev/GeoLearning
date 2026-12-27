@@ -80,6 +80,7 @@ export function Feuille({
   reperes = AUCUN_REPERE,
   etiquettes = AUCUNE_ETIQUETTE,
   outilsPieces = false,
+  longueurProposee,
 }: {
   donnees: Donnees
   dessin: Dessin
@@ -87,6 +88,8 @@ export function Feuille({
   etiquettes?: readonly Etiquette[]
   /** Règle graduée, équerre et case de longueur, réservées aux pièces (décisions D13 et D14). */
   outilsPieces?: boolean
+  /** Résultat de calcul validé : il se place seul dans la case de longueur (décision D61). */
+  longueurProposee?: string
 }) {
   const { traits, enregistrer, annuler, retablir } = dessin
   const zone = useRef<SVGSVGElement>(null)
@@ -152,6 +155,10 @@ export function Feuille({
     return () => window.removeEventListener('keydown', clavier)
   }, [annuler, retablir])
 
+  useEffect(() => {
+    if (longueurProposee) setSaisie(longueurProposee)
+  }, [longueurProposee])
+
   function changerOutil(nouveau: Outil) {
     setOutil(nouveau)
     setRegle(null)
@@ -163,9 +170,18 @@ export function Feuille({
   const nombre = lireNombre(saisie)
   const longueur = nombre !== null && nombre > 0 ? nombre : null
 
+  /** Compas bloqué sur la valeur de la case. Un second clic le libère (décision D62). */
+  const compasRegle = outil === 'compas' && longueur !== null && ouverture === longueur
+
   function reglerCompas() {
+    if (compasRegle) return libererCompas()
     changerOutil('compas')
     setOuverture(longueur)
+  }
+
+  function libererCompas() {
+    setOuverture(null)
+    setPointe(null)
   }
 
   function basculerRepere() {
@@ -375,6 +391,18 @@ export function Feuille({
   }
   const e = (p: Point) => versEcran(vue!, p)
 
+  // Mesure en direct (décision D63), réservée aux pièces : la géométrie de base se fait sans mesurer.
+  let mesure: { nom: string; valeur: number } | null = null
+  if (outil === 'compas' && pointe && vise) {
+    mesure = { nom: 'Ouverture du compas', valeur: ouverture ?? distance(pointe, vise) }
+  } else if (outil === 'compas' && ouverture !== null) {
+    mesure = { nom: 'Ouverture du compas', valeur: ouverture }
+  } else if (outil === 'regle' && regle && vise) {
+    mesure = { nom: 'Depuis le zéro de la règle', valeur: distance(regle.a, positionCrayon ?? vise) }
+  } else if (outil === 'equerre' && bord && positionCrayon) {
+    mesure = { nom: 'Depuis le pied de l’équerre', valeur: distance(bord.a, positionCrayon) }
+  }
+
   return (
     <div className="atelier">
       <div className="outils" role="toolbar" aria-label="Outils">
@@ -403,8 +431,8 @@ export function Feuille({
               Changer de droite
             </button>
           ) : (
-            <button disabled={outil !== 'compas' || ouverture === null} onClick={() => setOuverture(null)}>
-              Changer l’ouverture
+            <button disabled={outil !== 'compas' || ouverture === null} onClick={libererCompas}>
+              Ouverture libre
             </button>
           )}
           <button disabled={!dessin.peutAnnuler} onClick={annuler}>
@@ -437,7 +465,7 @@ export function Feuille({
                 }}
               />
             </label>
-            <button disabled={longueur === null} onClick={reglerCompas}>
+            <button disabled={longueur === null} aria-pressed={compasRegle} onClick={reglerCompas}>
               Régler le compas
             </button>
             <button
@@ -561,8 +589,24 @@ export function Feuille({
           </>
         )}
       </svg>
+      {outilsPieces && (
+        <p className="mesure" data-testid="mesure">
+          {mesure ? (
+            <>
+              {mesure.nom} : <strong>{ecrireMesure(mesure.valeur)}</strong>
+            </>
+          ) : (
+            'Mesure : posez le compas ou la règle'
+          )}
+        </p>
+      )}
     </div>
   )
+}
+
+/** Toujours un chiffre après la virgule, pour que l'affichage ne saute pas. */
+function ecrireMesure(mm: number): string {
+  return `${mm.toLocaleString('fr-FR', { minimumFractionDigits: 1, maximumFractionDigits: 1, useGrouping: false })}\u00a0mm`
 }
 
 /** Droite sur laquelle glisse l'équerre, prolongée en pointillé. */
@@ -597,10 +641,10 @@ function consigne(etat: {
       if (!pointe) {
         return ouverture === null
           ? 'Cliquez pour poser la pointe du compas.'
-          : 'L’ouverture est réglée. Cliquez pour poser la pointe du compas.'
+          : 'L’ouverture est bloquée. Cliquez pour poser la pointe, ou « Ouverture libre » pour la changer.'
       }
       if (ouverture === null) return 'Cliquez un deuxième point pour régler l’ouverture.'
-      return 'Maintenez le clic et tournez pour tracer. Un simple clic déplace la pointe, l’ouverture reste réglée.'
+      return 'Maintenez le clic et tournez pour tracer. Un simple clic déplace la pointe. « Ouverture libre » change l’écartement.'
     case 'equerre':
       if (!equerre) return 'Cliquez un premier point de la droite sur laquelle poser l’équerre.'
       if (!equerre.b) return 'Cliquez un deuxième point de cette droite.'

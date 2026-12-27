@@ -1,12 +1,11 @@
 import { useMemo, useState } from 'react'
 import { ecrireNombre } from '../calcul/calcul'
-import { Calculatrice } from '../calcul/Calculatrice'
 import { CalculVirole, type Aide } from '../calcul/CalculVirole'
 import { LectureCotes } from '../calcul/LectureCotes'
 import { longueurDeveloppee, type Virole } from '../calcul/virole'
 import { Feuille, type Etiquette } from '../dessin/Feuille'
 import { useDessin } from '../dessin/useDessin'
-import type { Point, Trait } from '../geometrie/traits'
+import type { Trait } from '../geometrie/traits'
 import { DemonstrationVirole } from './DemonstrationVirole'
 import {
   TOLERANCE,
@@ -14,6 +13,7 @@ import {
   etapesVirole,
   feuilleVirole,
   viroleDeDepart,
+  type Depart,
   type Mesures,
 } from './developpeVirole'
 import { Indices } from './Indices'
@@ -37,7 +37,7 @@ export function NiveauVirole() {
 }
 
 function Essai({ essai, recommencer }: { essai: number; recommencer: () => void }) {
-  const { virole, donnees, a } = useMemo(() => {
+  const { virole, donnees, depart } = useMemo(() => {
     const virole = viroleDeDepart(essai)
     return { virole, ...feuilleVirole(virole) }
   }, [essai])
@@ -46,7 +46,7 @@ function Essai({ essai, recommencer }: { essai: number; recommencer: () => void 
   const [mesures, setMesures] = useState(SANS_MESURE)
   const [verification, setVerification] = useState<Verification | null>(null)
 
-  const etapes = etapesVirole(virole, a, mesures)
+  const etapes = etapesVirole(virole, depart, mesures)
   const pret = preparees === PREPARATION.length
   const tracees = verification?.bilan.faites ?? 0
   const faites = preparees + tracees
@@ -56,8 +56,8 @@ function Essai({ essai, recommencer }: { essai: number; recommencer: () => void 
     verification?.traits === dessin.traits && verification.mesures === mesures ? verification : null
   const erreur = actuelle && !actuelle.progres ? actuelle.bilan.erreur : null
   const etiquettes = useMemo(
-    () => nommer(dessin.traits, virole, a, tracees),
-    [dessin.traits, virole, a, tracees],
+    () => nommer(dessin.traits, virole, depart, tracees),
+    [dessin.traits, virole, depart, tracees],
   )
 
   function verifier() {
@@ -131,7 +131,7 @@ function Essai({ essai, recommencer }: { essai: number; recommencer: () => void 
 
         <div role="status">
           {pret && !verification && (
-            <p className="reussite">Calcul juste. Passez au tracé, à partir du point A.</p>
+            <p className="reussite">Calcul juste. La longueur est déjà dans la case « Longueur ». Passez au tracé, à partir du point A.</p>
           )}
           {actuelle?.progres && !reussi && (
             <p className="reussite">
@@ -157,7 +157,6 @@ function Essai({ essai, recommencer }: { essai: number; recommencer: () => void 
           </button>
         )}
 
-        {preparees === 1 && <Calculatrice />}
         {!pret && (
           <Indices
             key={preparees}
@@ -182,6 +181,7 @@ function Essai({ essai, recommencer }: { essai: number; recommencer: () => void 
         reperes={erreur?.reperes}
         etiquettes={etiquettes}
         outilsPieces
+        longueurProposee={pret ? ecrireNombre(longueurDeveloppee(virole), 1) : undefined}
       />
     </div>
   )
@@ -208,12 +208,13 @@ const AIDES_PREPARATION = [
 ]
 
 /** Noms des points déjà validés, écrits à l'extérieur du rectangle. */
-function nommer(traits: readonly Trait[], virole: Virole, a: Point, tracees: number): Etiquette[] {
+function nommer(traits: readonly Trait[], virole: Virole, depart: Depart, tracees: number): Etiquette[] {
   if (tracees < 1) return []
-  const { bases, rectangles } = analyser(traits, virole, a)
+  const { bases, rectangles } = analyser(traits, virole, depart)
   const r = tracees >= 3 ? rectangles[0] : undefined
   const b = (r ?? bases[0])?.b
   if (!b) return []
+  const { a } = depart
   const l = Math.hypot(b.x - a.x, b.y - a.y)
   const u = { x: (b.x - a.x) / l, y: (b.y - a.y) / l }
   const noms = [{ nom: 'B', position: b, vers: u }]

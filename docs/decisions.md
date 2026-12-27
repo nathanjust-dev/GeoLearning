@@ -172,9 +172,20 @@ Exemple : Ø extérieur 205, épaisseur 5, hauteur 150.
 ### Virole droite : réalisé à l'étape 6, à valider par l'essai
 
 - **Étapes** : lire les cotes, calculer la longueur, la reporter, élever les perpendiculaires, reporter la hauteur et fermer, contrôler les diagonales, repasser le contour.
-- **Départ** : seul le point A est donné. L'élève trace sa droite dans la direction qu'il veut.
+- **Départ** : seul le point A était donné. Remplacé par D60.
 - **Tolérance** : ± 1 mm sur les cotes (D21). Les traits doivent passer exactement par les points construits (D22).
-- **Diagonales** : deux arcs de même ouverture, ou deux longueurs lues à la règle, justes à ± 1 mm.
+- **Diagonales** : deux arcs de même ouverture, ou deux longueurs mesurées, justes à ± 1 mm.
 - **Contour** : un trait fort qui dépasse un coin de plus de 1 mm est refusé.
 - **Aide au calcul** (D16) : formule expliquée au premier essai, à compléter au deuxième, sans aide ensuite.
 - **Nouvelles cotes** : Ø extérieur 120 à 250, épaisseur 2 à 6, hauteur 80 à 200. Plages provisoires, à confirmer par le métier.
+
+## Série 14 : retours sur l'étape 6
+
+| N° | Sujet | Décision |
+|---|---|---|
+| D60 | Ligne de départ | Une ligne horizontale passant par A est donnée, pour que la figure ne soit pas de travers. L'élève y marque B. Remplace le tracé de la droite à l'étape 4 du déroulé (D31). |
+| D61 | Calcul | On calcule et on valide dans la même case, sans copier-coller. Le résultat validé se place seul dans la case « Longueur ». Précise D3 et D54. |
+| D62 | Compas | Après une cote saisie, on peut revenir en ouverture libre : bouton « Ouverture libre », ou second clic sur « Régler le compas ». |
+| D63 | Mesure en direct | La longueur mesurée par le compas ou la règle s'affiche en bas à droite de la feuille. |
+
+Choix faits en réalisant ces demandes, à valider : la mesure s'affiche aussi avec l'équerre, et elle est absente de la médiatrice, qui se construit sans mesurer (D13).

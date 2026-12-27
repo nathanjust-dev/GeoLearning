@@ -1,7 +1,7 @@
 import { useState } from 'react'
-import { Calculatrice } from '../calcul/Calculatrice'
 import { CalculVirole, type Aide } from '../calcul/CalculVirole'
-import type { Virole } from '../calcul/virole'
+import { ecrireNombre } from '../calcul/calcul'
+import { longueurDeveloppee, type Virole } from '../calcul/virole'
 import { Feuille, type Donnees } from '../dessin/Feuille'
 import { useDessin } from '../dessin/useDessin'
 import { segment } from '../geometrie/traits'
@@ -24,6 +24,7 @@ const AIDES: { aide: Aide; nom: string }[] = [
 
 export function EssaiOutils() {
   const dessin = useDessin()
+  const [longueur, setLongueur] = useState<string>()
   const [aide, setAide] = useState<Aide>('expliquee')
   return (
     <div className="niveau">
@@ -45,10 +46,14 @@ export function EssaiOutils() {
             </select>
           </label>
         </p>
-        <CalculVirole key={aide} virole={VIROLE} aide={aide} />
-        <Calculatrice />
+        <CalculVirole
+          key={aide}
+          virole={VIROLE}
+          aide={aide}
+          termine={() => setLongueur(ecrireNombre(longueurDeveloppee(VIROLE), 1))}
+        />
       </aside>
-      <Feuille donnees={FEUILLE} dessin={dessin} outilsPieces />
+      <Feuille donnees={FEUILLE} dessin={dessin} outilsPieces longueurProposee={longueur} />
     </div>
   )
 }
