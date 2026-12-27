@@ -1,0 +1,139 @@
+import { useState, type ReactNode } from 'react'
+import { Feuille, type Donnees, type Etiquette } from '../dessin/Feuille'
+import { useDessin } from '../dessin/useDessin'
+import type { Trait } from '../geometrie/traits'
+import { ecrireDuree, type Critere } from './correction'
+
+const ETATS = { juste: 'Juste', 'a-revoir': 'À revoir', 'non-evalue': 'Non évalué' }
+
+/** Déroulement commun à tous les examens : règles, tracé sans aide, puis correction complète. */
+export function Examen(props: {
+  titre: string
+  enonce: ReactNode
+  donnees: Donnees
+  corriger: (traits: readonly Trait[]) => Critere[]
+  solution: (traits: readonly Trait[]) => Trait[]
+  /** Noms à écrire sur la figure corrigée. */
+  noms?: (traits: readonly Trait[]) => Etiquette[]
+  /** Réponses demandées à côté du tracé, comme un calcul. */
+  reponses?: ReactNode
+  explication: ReactNode
+  outilsPieces?: boolean
+  longueurProposee?: { texte: string }
+  /** Prévient l'application qu'un tracé serait perdu en changeant d'écran. */
+  signaler: (enCours: boolean) => void
+  nouveau: () => void
+}) {
+  const { signaler } = props
+  const dessin = useDessin()
+  const [debut, setDebut] = useState<number | null>(null)
+  const [bilan, setBilan] = useState<{ criteres: Critere[]; duree: number; solution: Trait[]; noms?: Etiquette[] } | null>(null)
+  const [confirmer, setConfirmer] = useState(false)
+  const [superposer, setSuperposer] = useState(true)
+
+  if (debut === null) {
+    return (
+      <div className="accueil-examen">
+        <h2>Examen : {props.titre}</h2>
+        <ul>
+          <li>Vous tracez sans aide : ni indice, ni vérification.</li>
+          <li>« Annuler » et la gomme restent disponibles.</li>
+          <li>Le temps n’est pas limité. Il est affiché dans le bilan.</li>
+          <li>La correction arrive à la fin, quand vous rendez votre tracé.</li>
+        </ul>
+        <button
+          className="principal"
+          onClick={() => {
+            setDebut(Date.now())
+            signaler(true)
+          }}
+        >
+          Commencer l’examen
+        </button>
+      </div>
+    )
+  }
+
+  function rendre() {
+    setBilan({
+      criteres: props.corriger(dessin.traits),
+      duree: Date.now() - debut!,
+      solution: props.solution(dessin.traits),
+      noms: props.noms?.(dessin.traits),
+    })
+    signaler(false)
+  }
+
+  const justes = bilan?.criteres.filter((c) => c.etat === 'juste').length
+  return (
+    <div className="niveau">
+      <aside className="panneau">
+        <h2>Examen : {props.titre}</h2>
+        {props.enonce}
+
+        {!bilan && (
+          <>
+            {props.reponses}
+            <div className="rendre">
+              {confirmer ? (
+                <>
+                  <p>Rendre votre tracé ? Vous ne pourrez plus le modifier.</p>
+                  <button className="principal" onClick={rendre}>
+                    Rendre et corriger
+                  </button>{' '}
+                  <button onClick={() => setConfirmer(false)}>Continuer le tracé</button>
+                </>
+              ) : (
+                <button className="principal" onClick={() => setConfirmer(true)}>
+                  Terminer l’examen
+                </button>
+              )}
+            </div>
+          </>
+        )}
+
+        {bilan && (
+          <section className="bilan">
+            <h3>Bilan</h3>
+            <p role="status">
+              <strong>
+                {justes} {justes! > 1 ? 'critères justes' : 'critère juste'} sur {bilan.criteres.length}.
+              </strong>{' '}
+              Temps passé : {ecrireDuree(bilan.duree)}.
+            </p>
+            <ul>
+              {bilan.criteres.map((c) => (
+                <li key={c.nom} className={`critere critere-${c.etat}`}>
+                  <strong>
+                    {c.nom} : {ETATS[c.etat].toLowerCase()}
+                  </strong>
+                  <p>{c.message}</p>
+                </li>
+              ))}
+            </ul>
+            <h3>Correction</h3>
+            {props.explication}
+            <label className="case">
+              <input type="checkbox" checked={superposer} onChange={(e) => setSuperposer(e.target.checked)} />
+              Afficher le tracé correct, en vert
+            </label>
+            <button className="principal" onClick={props.nouveau}>
+              Nouvel examen
+            </button>
+          </section>
+        )}
+      </aside>
+
+      <Feuille
+        donnees={props.donnees}
+        dessin={dessin}
+        outilsPieces={props.outilsPieces}
+        longueurProposee={props.longueurProposee}
+        verrouillee={bilan !== null}
+        correction={bilan && superposer ? bilan.solution : undefined}
+        etiquettes={bilan?.noms}
+        reperes={bilan?.criteres.flatMap((c) => c.reperes)}
+      />
+    </div>
+  )
+}

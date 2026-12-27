@@ -8,7 +8,7 @@ Elle vise tous les niveaux, surtout sur ordinateur, et à terme les écoles ayan
 
 _Section mise à jour à chaque changement._
 
-**Phase 2 (développement), étape 6 sur 8 corrigée après un premier essai, à valider par le porteur du projet.**
+**Phase 2 (développement), étape 7 sur 8 faite, à valider par l'essai du porteur du projet.**
 
 ### Fait
 
@@ -18,16 +18,17 @@ _Section mise à jour à chaque changement._
 - Étape 4 : niveau de la médiatrice en mode apprentissage, avec vérification, indices et erreurs expliquées.
 - Étape 5 : calcul guidé, calculatrice, case de longueur, règle graduée et équerre, sur un écran d'essai. Traits nets.
 - Étape 6 : virole droite en apprentissage, de la lecture des cotes au contour, puis avec de nouvelles cotes. Après essai : ligne de départ donnée, calcul dans la case réponse, compas en ouverture libre, mesure en direct.
+- Étape 7 : mode examen pour la médiatrice et la virole, avec bilan par critère et tracé correct superposé.
 
 ### À faire ensuite
 
-1. Recueillir l'avis sur l'étape 6 et les réponses à la série 14 ([questions ouvertes](docs/questions-ouvertes.md)).
-2. Après accord, étape 7 : le mode examen, pour la médiatrice et la virole.
+1. Recueillir l'avis sur l'étape 7 et les réponses à la série 16 ([questions ouvertes](docs/questions-ouvertes.md)).
+2. Après accord, étape 8 : le menu, le déblocage et la progression enregistrée.
 
 ### Points signalés
 
-- La branche principale `main` s'arrête à l'étape 5 : l'étape 6 est sur `claude/practical-goldberg-1nxkco`. Toute copie suivante demande l'accord du porteur du projet.
-- L'écran « Essai des outils des pièces » et les trois boutons en haut sont provisoires.
+- La branche principale `main` s'arrête à l'étape 6 : l'étape 7 est sur `claude/practical-goldberg-1nxkco`. Toute copie suivante demande l'accord du porteur du projet.
+- Les boutons de choix du mode et du niveau, en haut, sont provisoires.
 - Le style et l'interface seront revus en phase 3.
 - Aucun relecteur du métier n'est identifié : voir les points à confirmer dans [docs/questions-ouvertes.md](docs/questions-ouvertes.md).
 
@@ -63,4 +64,4 @@ npm install
 - `src/geometrie/` : traits, intersections, fusion et gomme, avec leurs tests
 - `src/dessin/` : la feuille, les instruments, les gestes et le zoom
 - `src/calcul/` : la calculatrice, le contrôle des résultats et le calcul guidé
-- `src/niveaux/` : les exercices, leur vérification et leurs indices
+- `src/niveaux/` : les exercices, leur vérification, leurs indices et la correction d'examen

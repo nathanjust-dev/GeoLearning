@@ -13,7 +13,7 @@ const NOMS: Record<string, string> = { '⌫': 'Effacer un caractère', C: 'Tout 
  * Case réponse et calculatrice réunies (décision D61) : l'élève écrit son calcul, le résultat
  * s'affiche aussitôt, et c'est ce résultat qui est vérifié. Rien à recopier.
  */
-export function ChampCalcul(props: { nom: string; valeur: string; changer: (texte: string) => void }) {
+export function ChampCalcul(props: { nom: string; valeur: string; changer: (texte: string) => void; bouton?: string }) {
   const { nom, valeur, changer } = props
   const champ = useRef<HTMLInputElement>(null)
   const resultat = lireNombre(valeur) === null ? calculer(valeur) : null
@@ -38,7 +38,7 @@ export function ChampCalcul(props: { nom: string; valeur: string; changer: (text
           value={valeur}
           onChange={(e) => changer(e.target.value)}
         />
-        <button className="principal">Valider</button>
+        <button className="principal">{props.bouton ?? 'Valider'}</button>
       </div>
       <p className="resultat" aria-live="polite">
         {resultat === null ? '\u00a0' : `= ${ecrireNombre(resultat, 4)} mm`}

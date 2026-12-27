@@ -129,15 +129,7 @@ function verifierDroite(traits: readonly Trait[], a: Point, b: Point): Resultat 
     return faux('Vos deux points sont justes, mais aucune droite n’est encore tracée à la règle.')
   }
 
-  const milieu = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }
-  const ab = distance(a, b)
-  const [ux, uy] = [(b.x - a.x) / ab, (b.y - a.y) / ab]
-  /** Position le long de AB (0 = sur la médiatrice) et de part et d'autre de AB. */
-  const ecart = (p: Point) => (p.x - milieu.x) * ux + (p.y - milieu.y) * uy
-  const cote = (p: Point) => (p.y - milieu.y) * ux - (p.x - milieu.x) * uy
-  const traverse = (s: Segment) => Math.min(cote(s.a), cote(s.b)) < -1 && Math.max(cote(s.a), cote(s.b)) > 1
-
-  const exacts = segments.filter((s) => Math.abs(ecart(s.a)) <= PRECISION && Math.abs(ecart(s.b)) <= PRECISION)
+  const { exacts, traverse } = droitesExactes(traits, a, b)
   if (exacts.some((s) => s.crayon === 'fort' && traverse(s))) return JUSTE
   if (exacts.some(traverse)) {
     return faux(
@@ -170,6 +162,21 @@ function verifierDroite(traits: readonly Trait[], a: Point, b: Point): Resultat 
     'Cette droite n’est pas la médiatrice. Je ne reconnais pas la cause de l’erreur : comparez sa position avec les points que vous avez construits.',
     surTraits(segments),
   )
+}
+
+/** Traits droits posés exactement sur la médiatrice, et test « ce trait traverse AB ». */
+export function droitesExactes(traits: readonly Trait[], a: Point, b: Point) {
+  const milieu = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }
+  const ab = distance(a, b)
+  const [ux, uy] = [(b.x - a.x) / ab, (b.y - a.y) / ab]
+  /** Position le long de AB (0 = sur la médiatrice) et de part et d'autre de AB. */
+  const ecart = (p: Point) => (p.x - milieu.x) * ux + (p.y - milieu.y) * uy
+  const cote = (p: Point) => (p.y - milieu.y) * ux - (p.x - milieu.x) * uy
+  const traverse = (s: Segment) => Math.min(cote(s.a), cote(s.b)) < -1 && Math.max(cote(s.a), cote(s.b)) > 1
+  const exacts = traits.filter(
+    (s): s is Segment => s.type === 'segment' && Math.abs(ecart(s.a)) <= PRECISION && Math.abs(ecart(s.b)) <= PRECISION,
+  )
+  return { exacts, traverse }
 }
 
 function ecartDroite(p: Point, s: Segment): number {

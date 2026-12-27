@@ -72,6 +72,7 @@ const OUTILS: { outil: Outil; nom: string }[] = [
 ]
 
 const AUCUN_REPERE: readonly Repere[] = []
+const AUCUN_TRAIT: readonly Trait[] = []
 const AUCUNE_ETIQUETTE: readonly Etiquette[] = []
 
 export function Feuille({
@@ -81,6 +82,8 @@ export function Feuille({
   etiquettes = AUCUNE_ETIQUETTE,
   outilsPieces = false,
   longueurProposee,
+  verrouillee = false,
+  correction = AUCUN_TRAIT,
 }: {
   donnees: Donnees
   dessin: Dessin
@@ -89,13 +92,18 @@ export function Feuille({
   /** Règle graduée, équerre et case de longueur, réservées aux pièces (décisions D13 et D14). */
   outilsPieces?: boolean
   /** Résultat de calcul validé : il se place seul dans la case de longueur (décision D61). */
-  longueurProposee?: string
+  longueurProposee?: { texte: string }
+  /** Après un examen : on peut encore zoomer et se déplacer, mais plus dessiner. */
+  verrouillee?: boolean
+  /** Tracé correct, affiché sous celui de l'élève (décision D26). */
+  correction?: readonly Trait[]
 }) {
   const { traits, enregistrer, annuler, retablir } = dessin
   const zone = useRef<SVGSVGElement>(null)
   const [taille, setTaille] = useState({ largeur: 0, hauteur: 0 })
   const [vue, setVue] = useState<Vue | null>(null)
-  const [outil, setOutil] = useState<Outil>('compas')
+  const [outilChoisi, setOutil] = useState<Outil>('compas')
+  const outil = verrouillee ? 'main' : outilChoisi
   const [crayon, setCrayon] = useState<Crayon>('fin')
   const [souris, setSouris] = useState<Point | null>(null)
 
@@ -143,7 +151,7 @@ export function Feuille({
 
   useEffect(() => {
     const clavier = (e: KeyboardEvent) => {
-      if (!(e.ctrlKey || e.metaKey) || geste.current) return
+      if (!(e.ctrlKey || e.metaKey) || geste.current || verrouillee) return
       if (e.target instanceof HTMLInputElement) return
       const touche = e.key.toLowerCase()
       if (touche === 'z' && !e.shiftKey) annuler()
@@ -153,10 +161,10 @@ export function Feuille({
     }
     window.addEventListener('keydown', clavier)
     return () => window.removeEventListener('keydown', clavier)
-  }, [annuler, retablir])
+  }, [annuler, retablir, verrouillee])
 
   useEffect(() => {
-    if (longueurProposee) setSaisie(longueurProposee)
+    if (longueurProposee) setSaisie(longueurProposee.texte)
   }, [longueurProposee])
 
   function changerOutil(nouveau: Outil) {
@@ -406,42 +414,46 @@ export function Feuille({
   return (
     <div className="atelier">
       <div className="outils" role="toolbar" aria-label="Outils">
-        <div className="groupe">
-          {OUTILS.filter((o) => outilsPieces || o.outil !== 'equerre').map((o) => (
-            <button
-              key={o.outil}
-              aria-pressed={outil === o.outil}
-              onClick={() => changerOutil(o.outil)}
-            >
-              {o.nom}
-            </button>
-          ))}
-        </div>
-        <div className="groupe">
-          <button aria-pressed={crayon === 'fin'} onClick={() => setCrayon('fin')}>
-            Trait fin
-          </button>
-          <button aria-pressed={crayon === 'fort'} onClick={() => setCrayon('fort')}>
-            Trait fort
-          </button>
-        </div>
-        <div className="groupe">
-          {outil === 'equerre' ? (
-            <button disabled={!equerre} onClick={() => setEquerre(null)}>
-              Changer de droite
-            </button>
-          ) : (
-            <button disabled={outil !== 'compas' || ouverture === null} onClick={libererCompas}>
-              Ouverture libre
-            </button>
-          )}
-          <button disabled={!dessin.peutAnnuler} onClick={annuler}>
-            Annuler
-          </button>
-          <button disabled={!dessin.peutRetablir} onClick={retablir}>
-            Rétablir
-          </button>
-        </div>
+        {!verrouillee && (
+          <>
+            <div className="groupe">
+              {OUTILS.filter((o) => outilsPieces || o.outil !== 'equerre').map((o) => (
+                <button
+                  key={o.outil}
+                  aria-pressed={outil === o.outil}
+                  onClick={() => changerOutil(o.outil)}
+                >
+                  {o.nom}
+                </button>
+              ))}
+            </div>
+            <div className="groupe">
+              <button aria-pressed={crayon === 'fin'} onClick={() => setCrayon('fin')}>
+                Trait fin
+              </button>
+              <button aria-pressed={crayon === 'fort'} onClick={() => setCrayon('fort')}>
+                Trait fort
+              </button>
+            </div>
+            <div className="groupe">
+              {outil === 'equerre' ? (
+                <button disabled={!equerre} onClick={() => setEquerre(null)}>
+                  Changer de droite
+                </button>
+              ) : (
+                <button disabled={outil !== 'compas' || ouverture === null} onClick={libererCompas}>
+                  Ouverture libre
+                </button>
+              )}
+              <button disabled={!dessin.peutAnnuler} onClick={annuler}>
+                Annuler
+              </button>
+              <button disabled={!dessin.peutRetablir} onClick={retablir}>
+                Rétablir
+              </button>
+            </div>
+          </>
+        )}
         <div className="groupe">
           <button aria-label="Zoom arrière" onClick={() => setVue((v) => v && zoomer(v, milieu(taille), 1 / 1.4))}>
             −
@@ -451,7 +463,7 @@ export function Feuille({
           </button>
           <button onClick={() => setVue(toutVoir(donnees, taille))}>Tout voir</button>
         </div>
-        {outilsPieces && (
+        {outilsPieces && !verrouillee && (
           <div className="groupe">
             <label className="longueur">
               Longueur (mm)
@@ -533,6 +545,11 @@ export function Feuille({
                 ))}
                 {donnees.cotes?.map((c) => <Cotation key={c.texte} cote={c} zoom={vue.zoom} />)}
               </g>
+              <g className="correction" data-testid="correction">
+                {correction.map((t, i) => (
+                  <TraitCrayon key={i} trait={t} zoom={vue.zoom} />
+                ))}
+              </g>
               {/* Pendant un geste, le dessin affiché suit la gomme. */}
               <g data-testid="traits">
                 {(gommage ?? traits).map((t, i) => (
@@ -589,7 +606,7 @@ export function Feuille({
           </>
         )}
       </svg>
-      {outilsPieces && (
+      {outilsPieces && !verrouillee && (
         <p className="mesure" data-testid="mesure">
           {mesure ? (
             <>

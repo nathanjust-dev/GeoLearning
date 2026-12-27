@@ -9,6 +9,6 @@ Chaque étape se termine par un arrêt : bilan, essai, questions. La suivante ne
 | 3. Feuille et gestes | Compas et règle visibles, tracé au clic maintenu, accrochage, deux crayons, gomme, annuler, zoom | Validée |
 | 4. Médiatrice | Premier niveau en apprentissage : vérification, indices, erreurs expliquées | Validée |
 | 5. Outils des pièces | Calcul guidé, case de longueur, règle graduée, équerre | Validée |
-| 6. Virole droite | Première pièce en apprentissage, puis avec de nouvelles cotes | Corrigée après un premier essai, à valider |
-| 7. Mode examen | Bilan et développé correct superposé, pour les deux niveaux | À faire |
+| 6. Virole droite | Première pièce en apprentissage, puis avec de nouvelles cotes | Validée |
+| 7. Mode examen | Bilan et développé correct superposé, pour les deux niveaux | Faite, à valider par l'essai |
 | 8. Parcours | Menu, déblocage, progression enregistrée | À faire |

@@ -10,8 +10,10 @@ import { DemonstrationVirole } from './DemonstrationVirole'
 import {
   TOLERANCE,
   analyser,
+  cibleDe,
   etapesVirole,
   feuilleVirole,
+  nommerCoins,
   viroleDeDepart,
   type Depart,
   type Mesures,
@@ -21,8 +23,9 @@ import { verifierExercice, type Bilan } from './types'
 
 /** Étapes faites dans le panneau, avant de tracer. */
 const PREPARATION = ['Lire les cotes', 'Calculer la longueur']
+const ETAPE_DIAGONALES = 5
 const AIDES: Aide[] = ['expliquee', 'a-completer', 'seul']
-const SANS_MESURE: Mesures = { ac: '', bd: '' }
+const SANS_MESURE: Mesures = { ac: '', bd: '', passe: false }
 
 interface Verification {
   bilan: Bilan
@@ -42,6 +45,7 @@ function Essai({ essai, recommencer }: { essai: number; recommencer: () => void 
     return { virole, ...feuilleVirole(virole) }
   }, [essai])
   const dessin = useDessin()
+  const [longueurProposee, setLongueurProposee] = useState<{ texte: string }>()
   const [preparees, setPreparees] = useState(0)
   const [mesures, setMesures] = useState(SANS_MESURE)
   const [verification, setVerification] = useState<Verification | null>(null)
@@ -60,9 +64,16 @@ function Essai({ essai, recommencer }: { essai: number; recommencer: () => void 
     [dessin.traits, virole, depart, tracees],
   )
 
-  function verifier() {
-    const bilan = verifierExercice(etapes, dessin.traits)
-    setVerification({ bilan, traits: dessin.traits, mesures, progres: bilan.faites > tracees })
+  function verifier(m = mesures) {
+    const bilan = verifierExercice(etapesVirole(virole, depart, m), dessin.traits)
+    setVerification({ bilan, traits: dessin.traits, mesures: m, progres: bilan.faites > tracees })
+  }
+
+  /** Le contrôle des diagonales est facultatif (décision D64). */
+  function passerDiagonales() {
+    const m = { ...mesures, passe: true }
+    setMesures(m)
+    verifier(m)
   }
 
   return (
@@ -78,7 +89,9 @@ function Essai({ essai, recommencer }: { essai: number; recommencer: () => void 
           {[...PREPARATION, ...etapes.map((e) => e.titre)].map((titre, i) => (
             <li key={titre} aria-current={i === faites ? 'step' : undefined}>
               {titre}
-              {i < faites && <span className="fait"> : réussi</span>}
+              {i < faites && (
+                <span className="fait"> : {i === ETAPE_DIAGONALES && mesures.passe ? 'passé' : 'réussi'}</span>
+              )}
             </li>
           ))}
         </ol>
@@ -88,7 +101,10 @@ function Essai({ essai, recommencer }: { essai: number; recommencer: () => void 
           <CalculVirole
             virole={virole}
             aide={AIDES[Math.min(essai, AIDES.length - 1)]!}
-            termine={() => setPreparees(2)}
+            termine={() => {
+              setPreparees(2)
+              setLongueurProposee({ texte: ecrireNombre(longueurDeveloppee(virole), 1) })
+            }}
           />
         )}
         {pret && !reussi && (
@@ -101,7 +117,13 @@ function Essai({ essai, recommencer }: { essai: number; recommencer: () => void 
         {etape && (
           <>
             <p className="objectif">{etape.consigne}</p>
-            {tracees === 3 && (
+            {faites === ETAPE_DIAGONALES && (
+              <p>
+                Ici, l’équerre donne un angle droit exact. Sur une vraie tôle, elle peut bouger : deux
+                diagonales inégales révèlent un tracé qui n’est pas d’équerre.
+              </p>
+            )}
+            {faites === ETAPE_DIAGONALES && (
               <div className="champs">
                 <label>
                   <span>AC (si mesurée)</span>
@@ -123,9 +145,10 @@ function Essai({ essai, recommencer }: { essai: number; recommencer: () => void 
                 </label>
               </div>
             )}
-            <button className="principal" onClick={verifier}>
+            <button className="principal" onClick={() => verifier()}>
               Vérifier
-            </button>
+            </button>{' '}
+            {faites === ETAPE_DIAGONALES && <button onClick={passerDiagonales}>Passer ce contrôle</button>}
           </>
         )}
 
@@ -135,7 +158,7 @@ function Essai({ essai, recommencer }: { essai: number; recommencer: () => void 
           )}
           {actuelle?.progres && !reussi && (
             <p className="reussite">
-              {tracees === 4
+              {tracees === 4 && !mesures.passe
                 ? 'Les diagonales sont égales : le rectangle est bien d’équerre. Passez à la suite.'
                 : 'Étape réussie. Passez à la suivante.'}
             </p>
@@ -181,7 +204,7 @@ function Essai({ essai, recommencer }: { essai: number; recommencer: () => void 
         reperes={erreur?.reperes}
         etiquettes={etiquettes}
         outilsPieces
-        longueurProposee={pret ? ecrireNombre(longueurDeveloppee(virole), 1) : undefined}
+        longueurProposee={longueurProposee}
       />
     </div>
   )
@@ -210,17 +233,9 @@ const AIDES_PREPARATION = [
 /** Noms des points déjà validés, écrits à l'extérieur du rectangle. */
 function nommer(traits: readonly Trait[], virole: Virole, depart: Depart, tracees: number): Etiquette[] {
   if (tracees < 1) return []
-  const { bases, rectangles } = analyser(traits, virole, depart)
+  const { bases, rectangles } = analyser(traits, cibleDe(virole), depart)
   const r = tracees >= 3 ? rectangles[0] : undefined
   const b = (r ?? bases[0])?.b
   if (!b) return []
-  const { a } = depart
-  const l = Math.hypot(b.x - a.x, b.y - a.y)
-  const u = { x: (b.x - a.x) / l, y: (b.y - a.y) / l }
-  const noms = [{ nom: 'B', position: b, vers: u }]
-  if (r) {
-    noms.push({ nom: 'C', position: r.c, vers: u })
-    noms.push({ nom: 'D', position: r.d, vers: { x: -u.x, y: -u.y } })
-  }
-  return noms
+  return nommerCoins(depart.a, b, r)
 }

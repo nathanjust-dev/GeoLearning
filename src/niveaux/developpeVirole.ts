@@ -1,6 +1,6 @@
 import { ecrireNombre, lireNombre } from '../calcul/calcul'
 import { erreursLongueur, longueurDeveloppee, type Virole } from '../calcul/virole'
-import type { Donnees, Repere } from '../dessin/Feuille'
+import type { Donnees, Etiquette, Repere } from '../dessin/Feuille'
 import { intersections } from '../geometrie/intersections'
 import {
   TOUR,
@@ -132,7 +132,7 @@ const atteint = (s: Segment, p: Point) => {
 const proche = (x: number, y: number) => Math.abs(x - y) <= TOLERANCE
 
 /** Points marqués par l'élève sur la ligne de départ, A excepté. */
-function pointsSurLigne(traits: readonly Trait[], { a, ligne }: Depart): Point[] {
+export function pointsSurLigne(traits: readonly Trait[], { a, ligne }: Depart): Point[] {
   const points: Point[] = []
   for (const p of traits.flatMap((t) => intersections(ligne, t))) {
     if (distance(p, a) > TOLERANCE && !points.some((q) => confondus(p, q))) points.push(p)
@@ -223,11 +223,47 @@ export interface Trace {
   rectangles: Rectangle[]
 }
 
+/** Dimensions recherchées dans le dessin. */
+export interface Cible {
+  longueur: number
+  hauteur: number
+}
+
+export const cibleDe = (v: Virole): Cible => ({ longueur: longueurDeveloppee(v), hauteur: v.hauteur })
+
 /** Ce que l'on reconnaît dans le dessin, quel que soit l'ordre des traits (décision D22). */
-export function analyser(traits: readonly Trait[], v: Virole, depart: Depart): Trace {
-  const bases = trouverBases(traits, depart, longueurDeveloppee(v))
-  const montants = trouverMontants(traits, bases, v.hauteur)
-  return { bases, montants, rectangles: trouverRectangles(traits, montants, v.hauteur) }
+export function analyser(traits: readonly Trait[], cible: Cible, depart: Depart): Trace {
+  const bases = trouverBases(traits, depart, cible.longueur)
+  const montants = trouverMontants(traits, bases, cible.hauteur)
+  return { bases, montants, rectangles: trouverRectangles(traits, montants, cible.hauteur) }
+}
+
+/**
+ * Tous les rectangles construits sur la ligne de départ, quelles que soient leurs dimensions.
+ * L'examen juge ainsi la construction à part des cotes (décision D26).
+ */
+export function tousLesRectangles(traits: readonly Trait[], depart: Depart): Rectangle[] {
+  const { a, ligne } = depart
+  const depuisA = traits.filter((s): s is Segment => estSegment(s) && passePar(s, a) && !memeDroite(s, ligne))
+  const valeurs = (points: Point[]) =>
+    points.map((p) => distance(a, p)).filter((d, i, tous) => d > TOLERANCE && tous.findIndex((e) => Math.abs(d - e) <= PRECISION) === i)
+  const hauteurs = valeurs(marques(traits, depuisA))
+  return valeurs(pointsSurLigne(traits, depart)).flatMap((longueur) =>
+    hauteurs.flatMap((hauteur) => analyser(traits, { longueur, hauteur }, depart).rectangles),
+  )
+}
+
+const memeDroite = (s: Segment, t: Segment) => passePar(t, s.a) && passePar(t, s.b)
+
+/** Noms des coins construits, écrits à l'extérieur du rectangle. A est déjà nommé sur la feuille. */
+export function nommerCoins(a: Point, b: Point, r?: Rectangle): Etiquette[] {
+  const u = direction(a, b)
+  const noms = [{ nom: 'B', position: b, vers: u }]
+  if (r) {
+    noms.push({ nom: 'C', position: r.c, vers: u })
+    noms.push({ nom: 'D', position: r.d, vers: { x: -u.x, y: -u.y } })
+  }
+  return noms
 }
 
 // --- Étapes ---------------------------------------------------------------------------
@@ -236,9 +272,12 @@ export function analyser(traits: readonly Trait[], v: Virole, depart: Depart): T
 export interface Mesures {
   ac: string
   bd: string
+  /** L'élève a choisi de passer ce contrôle, qui est facultatif (décision D64). */
+  passe: boolean
 }
 
 export function etapesVirole(v: Virole, depart: Depart, mesures: Mesures): Etape[] {
+  const cible = cibleDe(v)
   return [
     {
       titre: 'Reporter la longueur',
@@ -251,7 +290,7 @@ export function etapesVirole(v: Virole, depart: Depart, mesures: Mesures): Etape
     {
       titre: 'Élever les perpendiculaires',
       consigne: 'Tracez une perpendiculaire à AB en A et une autre en B, du même côté.',
-      verifier: (traits) => verifierPerpendiculaires(traits, v, depart),
+      verifier: (traits) => verifierPerpendiculaires(traits, cible, depart),
       question: 'Quel instrument donne un angle droit quand on l’appuie sur une droite ?',
       methode:
         'Prenez l’équerre. Cliquez A puis B : elle s’appuie sur cette droite. Cliquez A pour la placer, puis longez-la en maintenant le clic. Faites de même en B, plus haut que la hauteur de la virole.',
@@ -259,15 +298,15 @@ export function etapesVirole(v: Virole, depart: Depart, mesures: Mesures): Etape
     {
       titre: 'Reporter la hauteur et fermer',
       consigne: 'Reportez la hauteur sur les deux perpendiculaires, puis tracez le quatrième côté.',
-      verifier: (traits) => verifierFermeture(traits, v, depart),
+      verifier: (traits) => verifierFermeture(traits, cible, depart),
       question: 'Sur quelle vue la hauteur est-elle en vraie grandeur, et avec quoi peut-on la reporter ?',
       methode:
         'Réglez le compas sur la hauteur, avec la case ou en la prenant sur la vue de face. Pointe en A, tracez un petit arc sur la perpendiculaire. Recommencez en B sans changer l’ouverture. Joignez les deux croisements à la règle.',
     },
     {
-      titre: 'Contrôler les diagonales',
+      titre: 'Contrôler les diagonales (facultatif)',
       consigne: 'Comparez les diagonales AC et BD. La mesure du compas ou de la règle s’affiche en bas à droite de la feuille.',
-      verifier: (traits) => verifierDiagonales(traits, v, depart, mesures),
+      verifier: (traits) => verifierDiagonales(traits, cible, depart, mesures),
       question: 'Si le tracé penche un peu, les deux diagonales restent-elles égales ?',
       methode:
         'Pour mesurer : prenez le compas, cliquez « Ouverture libre », puis A. Allez sur C sans cliquer : la longueur s’affiche en bas à droite. Faites de même de B vers D et écrivez les deux longueurs. Sans mesurer : ouvrez le compas de A à C, tracez un petit arc, puis portez la même ouverture de B vers D.',
@@ -275,7 +314,7 @@ export function etapesVirole(v: Virole, depart: Depart, mesures: Mesures): Etape
     {
       titre: 'Repasser le contour',
       consigne: 'Repassez les quatre côtés du développé en trait fort, d’un coin à l’autre.',
-      verifier: (traits) => verifierContour(traits, v, depart),
+      verifier: (traits) => verifierContour(traits, cible, depart),
       question: 'Comment distinguer, sur la tôle, la ligne à couper des traits de construction ?',
       methode:
         'Choisissez « Trait fort ». Pour chaque côté, posez la règle contre les deux coins et tracez de l’un à l’autre. Le crayon s’arrête sur les coins.',
@@ -283,10 +322,10 @@ export function etapesVirole(v: Virole, depart: Depart, mesures: Mesures): Etape
   ]
 }
 
-function verifierLongueur(traits: readonly Trait[], v: Virole, depart: Depart): Resultat {
+export function verifierLongueur(traits: readonly Trait[], v: Virole, depart: Depart): Resultat {
   const longueur = longueurDeveloppee(v)
   const { a, ligne } = depart
-  if (analyser(traits, v, depart).bases.length > 0) return JUSTE
+  if (analyser(traits, cibleDe(v), depart).bases.length > 0) return JUSTE
 
   const point = pointsSurLigne(traits, depart).sort(
     (p, q) => Math.abs(distance(a, p) - longueur) - Math.abs(distance(a, q) - longueur),
@@ -316,12 +355,12 @@ function verifierLongueur(traits: readonly Trait[], v: Virole, depart: Depart): 
   return faux('Vos traits ne croisent pas la ligne de départ : le point B n’est pas encore marqué.', surTraits([...traits]))
 }
 
-function verifierPerpendiculaires(traits: readonly Trait[], v: Virole, depart: Depart): Resultat {
-  const { bases, montants } = analyser(traits, v, depart)
+export function verifierPerpendiculaires(traits: readonly Trait[], cible: Cible, depart: Depart): Resultat {
+  const { bases, montants } = analyser(traits, cible, depart)
   if (montants.length > 0) return JUSTE
   const base = bases[0]!
   const [n1, n2] = deuxCotes(base) as [Point, Point]
-  const de = (p: Point) => [n1, n2].map((n) => perpendiculaires(traits, p, n, v.hauteur).length > 0)
+  const de = (p: Point) => [n1, n2].map((n) => perpendiculaires(traits, p, n, cible.hauteur).length > 0)
   const [enA, enB] = [de(base.a), de(base.b)]
   const fait = (cotes: boolean[]) => cotes.some(Boolean)
 
@@ -335,7 +374,7 @@ function verifierPerpendiculaires(traits: readonly Trait[], v: Virole, depart: D
     )
     const issus = autres.filter((s) => passePar(s, pied) && atteint(s, pied) && distance(s.a, s.b) >= 20)
     const droit = (s: Segment) =>
-      [n1, n2].some((n) => distanceDroite(plus(pied, n, v.hauteur), s.a, s.b) <= TOLERANCE)
+      [n1, n2].some((n) => distanceDroite(plus(pied, n, cible.hauteur), s.a, s.b) <= TOLERANCE)
     const courts = issus.filter(droit)
     const penches = issus.filter((s) => !droit(s))
     if (penches.length > 0) {
@@ -359,8 +398,8 @@ function verifierPerpendiculaires(traits: readonly Trait[], v: Virole, depart: D
   return faux(`La perpendiculaire en ${faite} est juste. Et en ${manque} ?`, surPoints([fait(enA) ? base.b : base.a]))
 }
 
-function verifierFermeture(traits: readonly Trait[], v: Virole, depart: Depart): Resultat {
-  const { montants, rectangles } = analyser(traits, v, depart)
+export function verifierFermeture(traits: readonly Trait[], cible: Cible, depart: Depart): Resultat {
+  const { montants, rectangles } = analyser(traits, cible, depart)
   if (rectangles.length > 0) return JUSTE
   const m = montants[0]!
   const cotes = [
@@ -371,19 +410,19 @@ function verifierFermeture(traits: readonly Trait[], v: Virole, depart: Depart):
     return {
       ...c,
       points,
-      justes: points.filter((p) => proche(distance(c.pied, p), v.hauteur)),
+      justes: points.filter((p) => proche(distance(c.pied, p), cible.hauteur)),
       hauteur: Math.max(...c.traits.flatMap((s) => [produit(c.pied, s.a, m.n), produit(c.pied, s.b, m.n)])),
     }
   })
 
-  const court = cotes.find((c) => c.hauteur < v.hauteur - TOLERANCE)
+  const court = cotes.find((c) => c.hauteur < cible.hauteur - TOLERANCE)
   if (court) {
     return faux(`La perpendiculaire en ${court.nom} est plus courte que la hauteur de la virole. Prolongez-la.`, surTraits(court.traits))
   }
   const mauvais = cotes.find((c) => c.justes.length === 0 && c.points.length > 0)
   if (mauvais) {
     const p = mauvais.points.reduce((q, r) =>
-      Math.abs(distance(mauvais.pied, r) - v.hauteur) < Math.abs(distance(mauvais.pied, q) - v.hauteur) ? r : q,
+      Math.abs(distance(mauvais.pied, r) - cible.hauteur) < Math.abs(distance(mauvais.pied, q) - cible.hauteur) ? r : q,
     )
     return faux(
       `Ce point est à ${ecrireNombre(distance(mauvais.pied, p), 1)} mm de ${mauvais.nom}. Relisez la hauteur sur la vue de face.`,
@@ -413,8 +452,9 @@ function verifierFermeture(traits: readonly Trait[], v: Virole, depart: Depart):
   return faux('Les deux hauteurs sont justes. Il reste à fermer le rectangle, d’un point à l’autre.', surPoints([d[0]!, c[0]!]))
 }
 
-function verifierDiagonales(traits: readonly Trait[], v: Virole, depart: Depart, mesures: Mesures): Resultat {
-  const { rectangles } = analyser(traits, v, depart)
+function verifierDiagonales(traits: readonly Trait[], cible: Cible, depart: Depart, mesures: Mesures): Resultat {
+  if (mesures.passe) return JUSTE
+  const { rectangles } = analyser(traits, cible, depart)
   if (rectangles.some((r) => comparaisonAuCompas(traits, r) === 'faite')) return JUSTE
   const r = rectangles[0]!
 
@@ -461,13 +501,14 @@ function passeSous(t: Arc, p: Point): boolean {
   return angle <= t.etendue + marge || angle >= TOUR - marge
 }
 
-function verifierContour(traits: readonly Trait[], v: Virole, depart: Depart): Resultat {
-  const { rectangles } = analyser(traits, v, depart)
-  const essais = rectangles.map((r) => contour(traits, r))
+function verifierContour(traits: readonly Trait[], cible: Cible, depart: Depart): Resultat {
+  const { rectangles } = analyser(traits, cible, depart)
+  const essais = rectangles.map((r) => jugerContour(traits, r).resultat)
   return essais.find((e) => e.juste) ?? essais[0]!
 }
 
-function contour(traits: readonly Trait[], r: Rectangle): Resultat {
+/** Contour en trait fort d'un rectangle, avec le nombre de côtés repassés en entier. */
+export function jugerContour(traits: readonly Trait[], r: Rectangle): { resultat: Resultat; faits: number } {
   const cotes: [string, Point, Point][] = [
     ['AB', r.a, r.b],
     ['BC', r.b, r.c],
@@ -477,6 +518,7 @@ function contour(traits: readonly Trait[], r: Rectangle): Resultat {
   const forts = traits.filter((t): t is Segment => estSegment(t) && t.crayon === 'fort')
   const manquants: string[] = []
   const reperes: Repere[] = []
+  const trop: { nom: string; trait: Segment }[] = []
   for (const [nom, p, q] of cotes) {
     const surLigne = forts.filter((s) => passePar(s, p) && passePar(s, q))
     const u = direction(p, q)
@@ -490,18 +532,26 @@ function contour(traits: readonly Trait[], r: Rectangle): Resultat {
       manquants.push(nom)
       reperes.push(...surPoints([p, q]))
     } else if (bornes(entier)[0] < -TOLERANCE || bornes(entier)[1] > longueur + TOLERANCE) {
-      return faux(
-        `Le trait fort du côté ${nom} dépasse les coins : on couperait trop loin. Annulez-le, puis arrêtez-vous sur le coin.`,
-        surTraits([entier]),
-      )
+      trop.push({ nom, trait: entier })
     }
   }
-  if (manquants.length === 0) return JUSTE
-  if (manquants.length === 4) {
-    return faux('Le contour n’est pas encore en trait fort. Choisissez « Trait fort », puis repassez les quatre côtés.')
+  return { resultat: conclure(), faits: 4 - manquants.length }
+
+  function conclure(): Resultat {
+    const t = trop[0]
+    if (t) {
+      return faux(
+        `Le trait fort du côté ${t.nom} dépasse les coins : on couperait trop loin. Il faut s’arrêter sur le coin.`,
+        surTraits([t.trait]),
+      )
+    }
+    if (manquants.length === 0) return JUSTE
+    if (manquants.length === 4) {
+      return faux('Le contour n’est pas encore en trait fort. Choisissez « Trait fort », puis repassez les quatre côtés.')
+    }
+    return faux(
+      `Il manque du trait fort sur ${manquants.length === 1 ? 'le côté' : 'les côtés'} ${manquants.join(', ')}. Chaque trait doit aller d’un coin à l’autre.`,
+      reperes,
+    )
   }
-  return faux(
-    `Il manque du trait fort sur ${manquants.length === 1 ? 'le côté' : 'les côtés'} ${manquants.join(', ')}. Chaque trait doit aller d’un coin à l’autre.`,
-    reperes,
-  )
 }

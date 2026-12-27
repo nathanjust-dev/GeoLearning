@@ -1,14 +1,12 @@
 # Questions ouvertes
 
-## En attente de réponse (série 15, avant l'étape 7)
+## En attente de réponse (série 16, avant l'étape 8)
 
-1. Essai des corrections de la virole : conviennent-elles ?
-2. Contrôle des diagonales : obligatoire, facultatif ou retiré ? Le porteur du projet ne le juge pas utile.
-3. Examen : l'élève voit-il la liste des étapes ?
-4. Examen : temps limité ou seulement affiché ?
-5. Examen : la mesure en direct reste-t-elle affichée ?
-6. Écran « Essai des outils des pièces » : le garder ou le retirer ?
-7. Branche principale : y copier l'étape 6 ?
+1. Essai de l'examen : règles, bilan et tracé superposé conviennent-ils ?
+2. Progression : quand un niveau est-il réussi (apprentissage, examen ou les deux) ?
+3. Déblocage : que faire tant que le parcours ne compte que deux niveaux ?
+4. Progression : que garder en mémoire dans le navigateur ?
+5. Branche principale : y copier l'étape 7 ?
 
 ## À traiter ensuite
 

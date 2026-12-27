@@ -189,3 +189,25 @@ Exemple : Ø extérieur 205, épaisseur 5, hauteur 150.
 | D63 | Mesure en direct | La longueur mesurée par le compas ou la règle s'affiche en bas à droite de la feuille. |
 
 Choix faits en réalisant ces demandes, à valider : la mesure s'affiche aussi avec l'équerre, et elle est absente de la médiatrice, qui se construit sans mesurer (D13).
+
+## Série 15 : étape 6 validée
+
+| N° | Sujet | Décision |
+|---|---|---|
+| D64 | Diagonales | Contrôle facultatif, avec une phrase qui explique son intérêt en atelier. Complète D59. |
+| D65 | Examen : étapes | L'élève ne voit pas la liste des étapes, seulement l'énoncé et la feuille. |
+| D66 | Examen : temps | Pas de limite. Le temps passé est affiché dans le bilan. |
+| D67 | Examen : mesure | La mesure en direct reste affichée pour les pièces. |
+| D68 | Écran d'essai | L'écran « Essai des outils des pièces » est retiré. |
+| D69 | Branche principale | L'étape 6 est copiée sur `main`. |
+
+### Examen : réalisé à l'étape 7, à valider par l'essai
+
+- **Déroulement** : écran de règles, tracé sans aide, « Terminer l'examen » avec confirmation, puis bilan. Le dessin est alors verrouillé.
+- **Cotes** : nouvelles à chaque examen.
+- **Critères de la virole** (D26) : calcul, construction, cotes, contour. Chacun est jugé à part : un mauvais calcul bien reporté laisse la construction et le contour justes.
+- **Critères de la médiatrice** : construction, position de la droite, tracé final. Le calcul et les cotes n'y ont pas de sens.
+- **Non évalué** : un critère qu'une erreur précédente empêche de juger n'est pas compté faux.
+- **Calcul** : écrit par l'élève dans la case prévue. L'application place le résultat dans la case « Longueur » sans dire s'il est juste.
+- **Diagonales** : pas demandées ni jugées, puisqu'elles sont facultatives.
+- **Quitter un examen en cours** : une confirmation est demandée.

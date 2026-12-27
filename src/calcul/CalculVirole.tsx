@@ -14,7 +14,7 @@ export function CalculVirole({
 }: {
   virole: Virole
   aide: Aide
-  termine?: () => void
+  termine: () => void
 }) {
   const [etape, setEtape] = useState(0)
   const avancer = () => setEtape((n) => n + 1)
@@ -73,10 +73,7 @@ export function CalculVirole({
       key="l"
       titre="Longueur développée"
       controle={(s) => controler(s, longueurDeveloppee(virole), erreursLongueur(virole))}
-      reussi={() => {
-        avancer()
-        termine?.()
-      }}
+      reussi={termine}
     >
       {aide === 'expliquee' && (
         <>
@@ -88,10 +85,6 @@ export function CalculVirole({
         </>
       )}
     </Question>,
-    <p key="fin" className="reussite">
-      <strong>C’est juste.</strong> La longueur est maintenant dans la case « Longueur », au-dessus de la
-      feuille. Reportez-la à la règle ou au compas.
-    </p>,
   ]
   return <section className="calcul-guide">{contenu[etape]}</section>
 }
