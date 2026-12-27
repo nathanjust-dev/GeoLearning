@@ -16,6 +16,7 @@ import {
   tourner,
   type Rotation,
 } from './gestes'
+import { Cotation, type Cote } from './Cotation'
 import { Compas, Equerre, PointeCrayon, Regle } from './Instruments'
 import { TraitCrayon } from './TraitCrayon'
 import type { Dessin } from './useDessin'
@@ -27,6 +28,16 @@ export interface Donnees {
   hauteur: number
   points: readonly { nom: string; position: Point }[]
   traits: readonly Trait[]
+  /** Axes et arêtes cachées des vues. Les outils s'y accrochent comme aux autres traits. */
+  lignes?: readonly { style: 'axe' | 'cache'; trait: Trait }[]
+  cotes?: readonly Cote[]
+}
+
+/** Nom donné à un point que l'élève a construit. `vers` indique de quel côté écrire. */
+export interface Etiquette {
+  nom: string
+  position: Point
+  vers: Point
 }
 
 /** Endroit signalé par la correction. */
@@ -61,16 +72,19 @@ const OUTILS: { outil: Outil; nom: string }[] = [
 ]
 
 const AUCUN_REPERE: readonly Repere[] = []
+const AUCUNE_ETIQUETTE: readonly Etiquette[] = []
 
 export function Feuille({
   donnees,
   dessin,
   reperes = AUCUN_REPERE,
+  etiquettes = AUCUNE_ETIQUETTE,
   outilsPieces = false,
 }: {
   donnees: Donnees
   dessin: Dessin
   reperes?: readonly Repere[]
+  etiquettes?: readonly Etiquette[]
   /** Règle graduée, équerre et case de longueur, réservées aux pièces (décisions D13 et D14). */
   outilsPieces?: boolean
 }) {
@@ -93,12 +107,13 @@ export function Feuille({
   const [gommage, setGommage] = useState<readonly Trait[] | null>(null)
   const geste = useRef<{ depart: Point; bouge: boolean; action: Geste } | null>(null)
 
+  const fixes = useMemo(
+    () => [...donnees.traits, ...(donnees.lignes ?? []).map((l) => l.trait)],
+    [donnees],
+  )
   const points = useMemo(
-    () => [
-      ...donnees.points.map((p) => p.position),
-      ...toutesIntersections([...donnees.traits, ...traits]),
-    ],
-    [donnees, traits],
+    () => [...donnees.points.map((p) => p.position), ...toutesIntersections([...fixes, ...traits])],
+    [donnees, fixes, traits],
   )
 
   useEffect(() => {
@@ -172,7 +187,7 @@ export function Feuille({
   function trouverCible(p: Point, v: Vue, pose: boolean): { point: Point; surTrait: boolean } | null {
     const point = accrocher(p, points, ACCROCHAGE / v.zoom)
     if (point) return { point, surTrait: false }
-    const aligne = pose ? alignerSurTrait(p, [...donnees.traits, ...traits], ACCROCHAGE / v.zoom) : null
+    const aligne = pose ? alignerSurTrait(p, [...fixes, ...traits], ACCROCHAGE / v.zoom) : null
     return aligne && { point: aligne, surTrait: true }
   }
 
@@ -483,6 +498,12 @@ export function Feuille({
                 {donnees.traits.map((t, i) => (
                   <TraitCrayon key={i} trait={t} zoom={vue.zoom} />
                 ))}
+                {donnees.lignes?.map((l, i) => (
+                  <g key={i} className={`ligne-${l.style}`}>
+                    <TraitCrayon trait={l.trait} zoom={vue.zoom} />
+                  </g>
+                ))}
+                {donnees.cotes?.map((c) => <Cotation key={c.texte} cote={c} zoom={vue.zoom} />)}
               </g>
               {/* Pendant un geste, le dessin affiché suit la gomme. */}
               <g data-testid="traits">
@@ -505,6 +526,18 @@ export function Feuille({
               <g key={nom} className="point" transform={`translate(${e(position).x} ${e(position).y})`}>
                 <path d="M-5 -5L5 5M-5 5L5 -5" />
                 <text x={-9} y={-10} textAnchor="end">
+                  {nom}
+                </text>
+              </g>
+            ))}
+
+            {etiquettes.map(({ nom, position, vers }) => (
+              <g key={nom} className="point" data-testid={`etiquette-${nom}`}>
+                <text
+                  x={e(position).x + 17 * vers.x}
+                  y={e(position).y + 17 * vers.y + 5}
+                  textAnchor="middle"
+                >
                   {nom}
                 </text>
               </g>

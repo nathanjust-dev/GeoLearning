@@ -161,8 +161,20 @@ Exemple : Ø extérieur 205, épaisseur 5, hauteur 150.
 - **Équerre et règle graduée** : absentes du niveau de la médiatrice (D13 et D14).
 - **Aide au calcul** : formule expliquée, à compléter, ou sans aide (D16).
 
-## Série 13 : en cours
+## Série 13 : étape 5 validée
 
 | N° | Sujet | Décision |
 |---|---|---|
 | D57 | Branche principale | Le projet est copié sur `main` après l'étape 5, pour qu'une nouvelle session le retrouve. |
+| D58 | Vues de la pièce | Sur la même feuille que le développé, pour y prendre des mesures au compas. |
+| D59 | Diagonales | Au choix de l'élève : au compas ou à la règle graduée. Pratique d'atelier à confirmer. |
+
+### Virole droite : réalisé à l'étape 6, à valider par l'essai
+
+- **Étapes** : lire les cotes, calculer la longueur, la reporter, élever les perpendiculaires, reporter la hauteur et fermer, contrôler les diagonales, repasser le contour.
+- **Départ** : seul le point A est donné. L'élève trace sa droite dans la direction qu'il veut.
+- **Tolérance** : ± 1 mm sur les cotes (D21). Les traits doivent passer exactement par les points construits (D22).
+- **Diagonales** : deux arcs de même ouverture, ou deux longueurs lues à la règle, justes à ± 1 mm.
+- **Contour** : un trait fort qui dépasse un coin de plus de 1 mm est refusé.
+- **Aide au calcul** (D16) : formule expliquée au premier essai, à compléter au deuxième, sans aide ensuite.
+- **Nouvelles cotes** : Ø extérieur 120 à 250, épaisseur 2 à 6, hauteur 80 à 200. Plages provisoires, à confirmer par le métier.

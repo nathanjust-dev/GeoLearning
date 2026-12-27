@@ -1,10 +1,12 @@
 import { useState } from 'react'
 import { EssaiOutils } from './niveaux/EssaiOutils'
 import { NiveauMediatrice } from './niveaux/NiveauMediatrice'
+import { NiveauVirole } from './niveaux/NiveauVirole'
 
 /** Choix provisoire, en attendant le vrai menu (étape 8). */
 const ECRANS = [
   { nom: 'Médiatrice', Ecran: NiveauMediatrice },
+  { nom: 'Virole droite', Ecran: NiveauVirole },
   { nom: 'Essai des outils des pièces', Ecran: EssaiOutils },
 ]
 

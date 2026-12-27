@@ -20,6 +20,7 @@ Les pièces et leurs sources sont dans [pieces.md](pieces.md). Chaque méthode u
 |---|---|---|
 | Médiatrice | Arcs de même ouverture, plus grande que la moitié du segment, depuis chaque extrémité ; droite par les deux croisements | Extrait de [Mechanical drawing for industrial and high schools](https://upload.wikimedia.org/wikipedia/commons/7/77/Mechanical_drawing_for_industrial_and_high_schools_(IA_mechanicaldrawin00leed).pdf), **vu seulement dans un résultat de recherche** : le téléchargement a été refusé (trop de requêtes). Longfield, chapitre 2, § 21, **lu**, emploie deux arcs qui se croisent pour partager un arc de cercle en deux. |
 | Virole droite, calcul | Longueur développée = π × diamètre de fibre neutre, prise au milieu de l'épaisseur | Principe du calcul à la fibre neutre : Concours général TCI 2021, question 24, **lue**. Calcul π × D puis report : Wikilivres, **lu**. La position au milieu de l'épaisseur est la décision D8, **à confirmer par un professeur**. |
+| Virole droite, tracé | Rectangle : longueur développée, perpendiculaires, hauteur, contrôle par les diagonales | Déroulé validé par le porteur du projet (D31). **Aucune source lue** ne décrit encore ce contrôle par les diagonales : à trouver ou à confirmer par un professeur. |
 
 La justesse de la construction est aussi vérifiée par le calcul dans les tests. Une source française ouverte et lue reste à ajouter.
 

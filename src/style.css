@@ -72,7 +72,8 @@ button:hover:enabled {
   background: #eef2f6;
 }
 
-button[aria-pressed='true'] {
+button[aria-pressed='true'],
+button[aria-pressed='true']:hover:enabled {
   color: #ffffff;
   background: #1f4e79;
   border-color: #1f4e79;
@@ -419,4 +420,42 @@ nav {
   display: grid;
   grid-template-columns: repeat(5, 1fr);
   gap: 0.25rem;
+}
+
+.ligne-axe .trait {
+  stroke-width: 0.8;
+  stroke-dasharray: 14 4 2 4;
+}
+
+.ligne-cache .trait {
+  stroke-width: 1;
+  stroke-dasharray: 6 4;
+}
+
+.cote path {
+  fill: none;
+  stroke: #56616b;
+  stroke-width: 0.8;
+}
+
+.cote .fleche {
+  fill: #56616b;
+  stroke: none;
+}
+
+.cote text {
+  fill: #1c1c1c;
+  font-size: 14px;
+}
+
+.champs {
+  display: grid;
+  grid-template-columns: auto 6rem 1fr;
+  gap: 0.35rem 0.5rem;
+  align-items: center;
+  margin: 0.5rem 0;
+}
+
+.champs label {
+  display: contents;
 }

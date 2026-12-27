@@ -1,0 +1,225 @@
+import { useMemo, useState } from 'react'
+import { ecrireNombre } from '../calcul/calcul'
+import { Calculatrice } from '../calcul/Calculatrice'
+import { CalculVirole, type Aide } from '../calcul/CalculVirole'
+import { LectureCotes } from '../calcul/LectureCotes'
+import { longueurDeveloppee, type Virole } from '../calcul/virole'
+import { Feuille, type Etiquette } from '../dessin/Feuille'
+import { useDessin } from '../dessin/useDessin'
+import type { Point, Trait } from '../geometrie/traits'
+import { DemonstrationVirole } from './DemonstrationVirole'
+import {
+  TOLERANCE,
+  analyser,
+  etapesVirole,
+  feuilleVirole,
+  viroleDeDepart,
+  type Mesures,
+} from './developpeVirole'
+import { Indices } from './Indices'
+import { verifierExercice, type Bilan } from './types'
+
+/** Étapes faites dans le panneau, avant de tracer. */
+const PREPARATION = ['Lire les cotes', 'Calculer la longueur']
+const AIDES: Aide[] = ['expliquee', 'a-completer', 'seul']
+const SANS_MESURE: Mesures = { ac: '', bd: '' }
+
+interface Verification {
+  bilan: Bilan
+  traits: readonly Trait[]
+  mesures: Mesures
+  progres: boolean
+}
+
+export function NiveauVirole() {
+  const [essai, setEssai] = useState(0)
+  return <Essai key={essai} essai={essai} recommencer={() => setEssai((n) => n + 1)} />
+}
+
+function Essai({ essai, recommencer }: { essai: number; recommencer: () => void }) {
+  const { virole, donnees, a } = useMemo(() => {
+    const virole = viroleDeDepart(essai)
+    return { virole, ...feuilleVirole(virole) }
+  }, [essai])
+  const dessin = useDessin()
+  const [preparees, setPreparees] = useState(0)
+  const [mesures, setMesures] = useState(SANS_MESURE)
+  const [verification, setVerification] = useState<Verification | null>(null)
+
+  const etapes = etapesVirole(virole, a, mesures)
+  const pret = preparees === PREPARATION.length
+  const tracees = verification?.bilan.faites ?? 0
+  const faites = preparees + tracees
+  const reussi = pret && tracees === etapes.length
+  const etape = pret ? etapes[tracees] : undefined
+  const actuelle =
+    verification?.traits === dessin.traits && verification.mesures === mesures ? verification : null
+  const erreur = actuelle && !actuelle.progres ? actuelle.bilan.erreur : null
+  const etiquettes = useMemo(
+    () => nommer(dessin.traits, virole, a, tracees),
+    [dessin.traits, virole, a, tracees],
+  )
+
+  function verifier() {
+    const bilan = verifierExercice(etapes, dessin.traits)
+    setVerification({ bilan, traits: dessin.traits, mesures, progres: bilan.faites > tracees })
+  }
+
+  return (
+    <div className="niveau">
+      <aside className="panneau">
+        <h2>Virole droite</h2>
+        <p>
+          Tracez le développé de cette virole en tôle. Les vues sont à l’échelle, les cotes en
+          millimètres. Tolérance : ± {TOLERANCE} mm. Le jeu de soudage est négligé.
+        </p>
+
+        <ol className="etapes">
+          {[...PREPARATION, ...etapes.map((e) => e.titre)].map((titre, i) => (
+            <li key={titre} aria-current={i === faites ? 'step' : undefined}>
+              {titre}
+              {i < faites && <span className="fait"> : réussi</span>}
+            </li>
+          ))}
+        </ol>
+
+        {preparees === 0 && <LectureCotes virole={virole} termine={() => setPreparees(1)} />}
+        {preparees === 1 && (
+          <CalculVirole
+            virole={virole}
+            aide={AIDES[Math.min(essai, AIDES.length - 1)]!}
+            termine={() => setPreparees(2)}
+          />
+        )}
+        {pret && !reussi && (
+          <p>
+            Longueur développée calculée :{' '}
+            <strong>{ecrireNombre(longueurDeveloppee(virole), 1)} mm</strong>
+          </p>
+        )}
+
+        {etape && (
+          <>
+            <p className="objectif">{etape.consigne}</p>
+            {tracees === 3 && (
+              <div className="champs">
+                <label>
+                  <span>AC (si mesurée)</span>
+                  <input
+                    inputMode="decimal"
+                    value={mesures.ac}
+                    onChange={(e) => setMesures({ ...mesures, ac: e.target.value })}
+                  />
+                  <span>mm</span>
+                </label>
+                <label>
+                  <span>BD (si mesurée)</span>
+                  <input
+                    inputMode="decimal"
+                    value={mesures.bd}
+                    onChange={(e) => setMesures({ ...mesures, bd: e.target.value })}
+                  />
+                  <span>mm</span>
+                </label>
+              </div>
+            )}
+            <button className="principal" onClick={verifier}>
+              Vérifier
+            </button>
+          </>
+        )}
+
+        <div role="status">
+          {pret && !verification && (
+            <p className="reussite">Calcul juste. Passez au tracé, à partir du point A.</p>
+          )}
+          {actuelle?.progres && !reussi && (
+            <p className="reussite">
+              {tracees === 4
+                ? 'Les diagonales sont égales : le rectangle est bien d’équerre. Passez à la suite.'
+                : 'Étape réussie. Passez à la suivante.'}
+            </p>
+          )}
+          {erreur && <p className="erreur">{erreur.message}</p>}
+          {reussi && (
+            <div className="reussite">
+              <p>
+                <strong>C’est juste.</strong> Le développé de la virole est un rectangle : sa longueur
+                est le tour mesuré au milieu de l’épaisseur, sa largeur est la hauteur de la virole.
+              </p>
+              <p>Une fois cintrée, les côtés DA et BC se rejoignent : c’est là que l’on soude.</p>
+            </div>
+          )}
+        </div>
+        {reussi && (
+          <button className="principal" onClick={recommencer}>
+            Recommencer avec d’autres cotes
+          </button>
+        )}
+
+        {preparees === 1 && <Calculatrice />}
+        {!pret && (
+          <Indices
+            key={preparees}
+            {...AIDES_PREPARATION[preparees]!}
+            boutonExemple="Voir un exemple avec d’autres cotes"
+          />
+        )}
+        {etape && (
+          <Indices
+            key={faites}
+            question={etape.question}
+            methode={etape.methode}
+            boutonExemple="Voir le geste sur un autre rectangle"
+            exemple={<DemonstrationVirole key={tracees} etape={tracees} />}
+          />
+        )}
+      </aside>
+
+      <Feuille
+        donnees={donnees}
+        dessin={dessin}
+        reperes={erreur?.reperes}
+        etiquettes={etiquettes}
+        outilsPieces
+      />
+    </div>
+  )
+}
+
+const AIDES_PREPARATION = [
+  {
+    question: 'Que touchent les deux flèches de chaque cote ?',
+    methode:
+      'Une cote donne la distance entre les deux traits que touchent ses flèches. Le signe Ø annonce un diamètre ; « ép. » annonce l’épaisseur de la tôle.',
+    exemple: (
+      <p>
+        Exemple : sur un tube coté « Ø 84 », « 60 » et « ép. 4 », le diamètre extérieur est 84, la
+        hauteur 60 et l’épaisseur 4.
+      </p>
+    ),
+  },
+  {
+    question: 'Quelle partie de la tôle garde la même longueur quand on la cintre ?',
+    methode:
+      'Prenez le diamètre au milieu de l’épaisseur : le diamètre extérieur moins une épaisseur. Multipliez-le par π, puis gardez un chiffre après la virgule.',
+    exemple: <p>Exemple : Ø extérieur 84, épaisseur 4. Ø moyen = 84 − 4 = 80. Longueur = π × 80 = 251,3 mm.</p>,
+  },
+]
+
+/** Noms des points déjà validés, écrits à l'extérieur du rectangle. */
+function nommer(traits: readonly Trait[], virole: Virole, a: Point, tracees: number): Etiquette[] {
+  if (tracees < 1) return []
+  const { bases, rectangles } = analyser(traits, virole, a)
+  const r = tracees >= 3 ? rectangles[0] : undefined
+  const b = (r ?? bases[0])?.b
+  if (!b) return []
+  const l = Math.hypot(b.x - a.x, b.y - a.y)
+  const u = { x: (b.x - a.x) / l, y: (b.y - a.y) / l }
+  const noms = [{ nom: 'B', position: b, vers: u }]
+  if (r) {
+    noms.push({ nom: 'C', position: r.c, vers: u })
+    noms.push({ nom: 'D', position: r.d, vers: { x: -u.x, y: -u.y } })
+  }
+  return noms
+}

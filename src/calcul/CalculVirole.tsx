@@ -6,7 +6,15 @@ import { diametreMoyen, erreursDiametre, erreursLongueur, longueurDeveloppee, ty
 export type Aide = 'expliquee' | 'a-completer' | 'seul'
 
 /** Fait trouver et calculer la longueur développée, au moment où elle sert (décision D6). */
-export function CalculVirole({ virole, aide }: { virole: Virole; aide: Aide }) {
+export function CalculVirole({
+  virole,
+  aide,
+  termine,
+}: {
+  virole: Virole
+  aide: Aide
+  termine?: () => void
+}) {
   const [etape, setEtape] = useState(0)
   const avancer = () => setEtape((n) => n + 1)
   const contenu = [
@@ -64,7 +72,7 @@ export function CalculVirole({ virole, aide }: { virole: Virole; aide: Aide }) {
       key="l"
       titre="Longueur développée"
       controle={(s) => controler(s, longueurDeveloppee(virole), erreursLongueur(virole))}
-      reussi={avancer}
+      reussi={termine ?? avancer}
     >
       {aide === 'expliquee' && (
         <>

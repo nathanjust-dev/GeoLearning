@@ -3,10 +3,9 @@ import { Feuille } from '../dessin/Feuille'
 import { useDessin } from '../dessin/useDessin'
 import type { Trait } from '../geometrie/traits'
 import { DemonstrationMediatrice } from './DemonstrationMediatrice'
+import { Indices } from './Indices'
 import { creerMediatrice, segmentDeDepart } from './mediatrice'
 import { verifierExercice, type Bilan } from './types'
-
-const INDICES = 3
 
 interface Verification {
   bilan: Bilan
@@ -24,12 +23,10 @@ function Essai({ essai, recommencer }: { essai: number; recommencer: () => void 
   const exercice = useMemo(() => creerMediatrice(...segmentDeDepart(essai)), [essai])
   const dessin = useDessin()
   const [verification, setVerification] = useState<Verification | null>(null)
-  const [aide, setAide] = useState({ etape: 0, indices: 0 })
 
   const faites = verification?.bilan.faites ?? 0
   const reussi = faites === exercice.etapes.length
   const etape = exercice.etapes[faites]
-  const indices = aide.etape === faites ? aide.indices : 0
   // Le message disparaît dès que l'élève modifie son dessin.
   const actuelle = verification?.traits === dessin.traits ? verification : null
   const erreur = actuelle && !actuelle.progres ? actuelle.bilan.erreur : null
@@ -89,17 +86,13 @@ function Essai({ essai, recommencer }: { essai: number; recommencer: () => void 
         )}
 
         {etape && (
-          <section className="indices">
-            <h3>Indices</h3>
-            {indices >= 1 && <p>{etape.question}</p>}
-            {indices >= 2 && <p>{etape.methode}</p>}
-            {indices >= 3 && <DemonstrationMediatrice etape={faites} />}
-            {indices < INDICES && (
-              <button onClick={() => setAide({ etape: faites, indices: indices + 1 })}>
-                {['Une question pour m’orienter', 'La méthode en mots', 'Voir le geste sur un autre segment'][indices]}
-              </button>
-            )}
-          </section>
+          <Indices
+            key={faites}
+            question={etape.question}
+            methode={etape.methode}
+            boutonExemple="Voir le geste sur un autre segment"
+            exemple={<DemonstrationMediatrice etape={faites} />}
+          />
         )}
       </aside>
 
