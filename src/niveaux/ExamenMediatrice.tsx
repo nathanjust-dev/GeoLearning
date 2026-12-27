@@ -1,8 +1,8 @@
 import { useState } from 'react'
 import { MODELE_MEDIATRICE } from './DemonstrationMediatrice'
 import { Examen } from './Examen'
-import { corrigerMediatrice, solutionMediatrice } from './correction'
-import { creerMediatrice, segmentDeDepart } from './mediatrice'
+import { corrigerMediatrice } from './correction'
+import { creerMediatrice, segmentDeDepart, solutionMediatrice } from './mediatrice'
 import type { ProprietesExamen } from './types'
 
 export function ExamenMediatrice(props: ProprietesExamen) {

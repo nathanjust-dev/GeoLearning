@@ -51,7 +51,7 @@ describe('arbre de construction', () => {
   test('un point a sa ligne, sans compter comme un trait construit', () => {
     const a = ajouterPoint(trois, P(5, 5))
     expect(a.traits).toEqual(trois.traits)
-    expect(nommerLigne(a.lignes[3]!, false, true)).toBe('Point 4')
+    expect(nommerLigne(a.lignes[3]!, false)).toBe('Point 4')
     expect(ajouterPoint(a, P(5, 5))).toBe(a)
     expect(supprimerLigne(a, 4).lignes).toHaveLength(3)
   })
@@ -78,12 +78,11 @@ describe('arbre de construction', () => {
     expect(ajusterArbre(modifierLigne(trois, 2, { cachee: true }), P(50, 10), [], 3)).toBeNull()
     expect(ajusterArbre(reprendre(trois, 1), P(50, 10), [], 3)).toBeNull()
   })
-  test('noms : neutres en examen, sans rayon en géométrie de base', () => {
+  test('noms : neutres en examen', () => {
     const l = ajouterLigne(ARBRE_VIDE, [cercle(P(0, 0), 62.83)]).lignes[0]!
-    expect(nommerLigne(l, false, true)).toBe('Cercle 1, R 62,8')
-    expect(nommerLigne(l, false, false)).toBe('Cercle 1')
-    expect(nommerLigne(l, true, true)).toBe('Trait 1')
-    expect(nommerLigne({ ...l, nom: 'Mon arc' }, true, true)).toBe('Mon arc')
+    expect(nommerLigne(l, false)).toBe('Cercle 1')
+    expect(nommerLigne(l, true)).toBe('Trait 1')
+    expect(nommerLigne({ ...l, nom: 'Mon arc' }, true)).toBe('Mon arc')
   })
 })
 

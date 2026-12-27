@@ -9,7 +9,7 @@ import {
   type PointerEvent,
   type ReactNode,
 } from 'react'
-import { lireNombre } from '../calcul/calcul'
+import { lireCote } from '../calcul/calcul'
 import { estDejaTrace } from '../geometrie/fusion'
 import { bouts } from '../geometrie/prolonger'
 import {
@@ -38,7 +38,9 @@ import {
   type Genre,
   type Poignee,
 } from './arbre'
-import { Cotation, type Cote } from './Cotation'
+import { ChampCote } from './ChampCote'
+import { CoteRayon, Cotation, type Cote } from './Cotation'
+import { coteDe, cotesDonnees, nomCote, porteur, valeursNommees, type DonneeCotee } from './cotes'
 import { Entete } from './Entete'
 import {
   aLongueur,
@@ -57,6 +59,7 @@ import { ecartTrait } from './gestes'
 import { AngleDroit, Bulle, GuideAngle, GuideCercle, GuideDroit, Marque } from './Guides'
 import { BoutonIcone, Icone } from './Icone'
 import { MenuContextuel, type ActionMenu } from './MenuContextuel'
+import { coter, delier, lier, reduire, rendreEntier, viserReduction } from './modifier'
 import { TraitCrayon } from './TraitCrayon'
 import type { Dessin } from './useDessin'
 import { VoletArbre } from './VoletArbre'
@@ -85,7 +88,7 @@ export type Repere = { type: 'point'; point: Point } | { type: 'trait'; trait: T
 
 type OutilDeTrace =
   'courbe' | 'point' | 'segment' | 'droite' | 'cercle' | 'arc' | 'perpendiculaire' | 'mesurer' | 'angle'
-type Outil = 'selection' | OutilDeTrace | 'ajuster' | 'prolonger' | 'effacer' | 'main'
+type Outil = 'selection' | OutilDeTrace | 'ajuster' | 'reduire' | 'prolonger' | 'lier' | 'coter' | 'effacer' | 'main'
 
 /** Tracé en cours : les points déjà cliqués, et ceux que l'élève a survolés pour s'aligner. */
 interface Trace {
@@ -93,12 +96,14 @@ interface Trace {
   survoles: readonly Point[]
   /** Cote tapée au clavier avant le clic suivant (décision D121). */
   frappe?: string
+  /** Chiffres tapés avec Maj ou au pavé numérique : « - » est alors un vrai signe, même sur un clavier français. */
+  litteral?: boolean
 }
 
 /** Outils dont on peut taper la longueur ou le rayon, une fois le premier point posé. */
 const A_COTE: readonly Outil[] = ['segment', 'perpendiculaire', 'cercle', 'arc']
 /** Place prise par les volets, qui flottent au-dessus du dessin (décision D120). Voir style.css. */
-const VOLETS = { arbre: 224, panneau: 304 }
+const VOLETS = { arbre: 270, panneau: 304 }
 /** L'élève retrouve ses volets comme il les a laissés, d'un niveau à l'autre. */
 const volets = { arbre: false, panneau: true }
 
@@ -196,6 +201,14 @@ const OUTILS: FicheOutil[] = [
     aide: 'Retirer la partie d’un trait comprise entre deux croisements.',
   },
   {
+    outil: 'reduire',
+    nom: 'Réduire aux croisements',
+    court: 'Réduire',
+    touche: 'N',
+    lot: 'Modifier',
+    aide: 'Ne garder d’un cercle ou d’un trait que de petits morceaux, aux croisements cliqués.',
+  },
+  {
     outil: 'prolonger',
     nom: 'Prolonger',
     court: 'Prolonger',
@@ -210,6 +223,22 @@ const OUTILS: FicheOutil[] = [
     touche: 'G',
     lot: 'Modifier',
     aide: 'Supprimer un trait entier ou un point.',
+  },
+  {
+    outil: 'coter',
+    nom: 'Coter',
+    court: 'Coter',
+    touche: 'K',
+    lot: 'Coter',
+    aide: 'Afficher le rayon ou la longueur d’un trait. Sur vos traits, la cote se change.',
+  },
+  {
+    outil: 'lier',
+    nom: 'Lier les cotes',
+    court: 'Lier',
+    touche: 'U',
+    lot: 'Coter',
+    aide: 'Donner la même cote à plusieurs traits. Changer l’une change ensuite les autres.',
   },
 ]
 const MESURER: FicheOutil = {
@@ -282,6 +311,7 @@ export function Feuille({
   longueurProposee,
   verrouillee = false,
   correction = AUCUN_TRAIT,
+  reussite = AUCUN_TRAIT,
   nomsNeutres = false,
   verifier,
   children,
@@ -298,6 +328,8 @@ export function Feuille({
   verrouillee?: boolean
   /** Tracé correct, affiché sous celui de l'élève (décision D26). */
   correction?: readonly Trait[]
+  /** Figure réussie, mise en couleur comme sur le modèle (décision D126). */
+  reussite?: readonly Trait[]
   /** En examen, l'arbre ne décrit pas les traits (décision D91). */
   nomsNeutres?: boolean
   /** Action du bouton « Vérifier », quand l'exercice le permet. */
@@ -349,8 +381,14 @@ export function Feuille({
   const [diametre, setDiametre] = useState(false)
   const rond = outilChoisi === 'cercle' || outilChoisi === 'arc'
   const enDiametre = rond && diametre
+  /** Cotes des données et des traits, utilisables dans un calcul. En géométrie de base, on ne mesure pas (D13). */
+  const cotables = useMemo(
+    () => (outilsPieces ? cotesDonnees(donnees.traits, donnees.points) : []),
+    [donnees, outilsPieces],
+  )
+  const valeurs = useMemo(() => (outilsPieces ? valeursNommees(cotables, arbre) : {}), [cotables, arbre, outilsPieces])
   const peutTaper = A_COTE.includes(outil) && trace?.points.length === 1
-  const lue = peutTaper && trace.frappe ? lireLongueur(trace.frappe) : null
+  const lue = peutTaper && trace.frappe ? lireCote(trace.frappe, valeurs) : null
   const tapee = lue === null ? null : enDiametre ? lue / 2 : lue
   /** La cote tapée passe avant la longueur imposée. */
   const imposee = tapee ?? (impose ? longueur.mm : null)
@@ -359,6 +397,10 @@ export function Feuille({
   const [survole, setSurvole] = useState<number | null>(null)
   const [renomme, setRenomme] = useState<number | null>(null)
   const [menu, setMenu] = useState<{ x: number; y: number; numero: number | null } | null>(null)
+  /** Ligne dont la cote est ouverte sur la feuille. */
+  const [editee, setEditee] = useState<number | null>(null)
+  /** Trait qui garde sa cote, avec l'outil « Lier ». */
+  const [premier, setPremier] = useState<number | null>(null)
   const fermerMenu = useCallback(() => setMenu(null), [])
   const champLongueur = useRef<HTMLInputElement>(null)
 
@@ -435,11 +477,13 @@ export function Feuille({
     setMesuree(null)
     setAngleMesure(null)
     setImpose(false)
+    setPremier(null)
+    setEditee(null)
     setLongueur({ texte: '', mm: null })
   }, [donnees])
 
   useEffect(() => {
-    if (longueurProposee) setLongueur({ texte: longueurProposee.texte, mm: lireLongueur(longueurProposee.texte) })
+    if (longueurProposee) setLongueur({ texte: longueurProposee.texte, mm: lireCote(longueurProposee.texte) })
   }, [longueurProposee])
 
   function surTouche(e: KeyboardEvent) {
@@ -470,12 +514,14 @@ export function Feuille({
   /** Écrit la cote du tracé en cours, sans passer par une case. Renvoie vrai si la touche a servi. */
   function taper(e: KeyboardEvent, touche: string): boolean {
     const frappe = trace!.frappe ?? ''
-    const changer = (texte: string) => setTrace({ ...trace!, frappe: texte || undefined })
-    const signe = chiffreDe(e)
+    const litteral = trace!.litteral || /^\d$/.test(e.key)
+    const changer = (texte: string) =>
+      setTrace({ ...trace!, frappe: texte || undefined, litteral: texte ? litteral : undefined })
+    const signe = signeDe(e, frappe, !!trace!.litteral, outilsPieces)
     if (signe === ',') {
-      if (!frappe.includes(',')) changer(`${frappe || '0'},`)
+      if (!/,\d*$/.test(frappe)) changer(`${/\d$/.test(frappe) ? frappe : `${frappe}0`},`)
     } else if (signe) {
-      if (frappe.length < 8) changer(frappe + signe)
+      if (frappe.length < 40) changer(frappe + signe)
     } else if (touche === 'tab' && rond) setDiametre(!diametre)
     else if (!frappe) return false
     else if (touche === 'backspace') changer(frappe.slice(0, -1))
@@ -501,7 +547,7 @@ export function Feuille({
   /** Échap : abandonne le tracé, puis oublie le trait de référence, puis lâche l'outil. */
   function lacher() {
     if (trace || saisie || glisse.current) abandonner()
-    else if (base || mesuree || angleMesure) changerOutil(outil)
+    else if (base || mesuree || angleMesure || premier !== null) changerOutil(outil)
     else if (outil !== 'selection') changerOutil('selection')
     else setChoisi(null)
   }
@@ -539,6 +585,32 @@ export function Feuille({
       ]
     }
     return [
+      ...(coteDe(ligne)
+        ? [
+            { nom: 'Changer la cote', faire: () => ouvrirCote(ligne.numero) },
+            ...(ligne.cotee
+              ? [
+                  {
+                    nom: 'Retirer la cote de la feuille',
+                    faire: () => enregistrer(modifierLigne(arbre, ligne.numero, { cotee: false })),
+                  },
+                ]
+              : []),
+            {
+              nom: 'Lier la cote à un autre trait',
+              faire: () => {
+                changerOutil('lier')
+                setPremier(ligne.numero)
+              },
+            },
+            ...(ligne.lien !== undefined
+              ? [{ nom: 'Délier', faire: () => enregistrer(delier(arbre, ligne.numero)) }]
+              : []),
+          ]
+        : []),
+      ...(ligne.entier
+        ? [{ nom: 'Rendre le trait entier', faire: () => enregistrer(rendreEntier(arbre, ligne.numero)) }]
+        : []),
       { nom: 'Reprendre après ce trait', faire: () => enregistrer(reprendre(arbre, rang + 1)) },
       { nom: 'Reprendre avant ce trait', faire: () => enregistrer(reprendre(arbre, rang)) },
       {
@@ -563,7 +635,63 @@ export function Feuille({
     setBase(null)
     setMesuree(null)
     setAngleMesure(null)
+    setPremier(null)
+    setEditee(null)
   }
+
+  // --- Cotes et liens (décisions D122 et D123) -------------------------------------------
+
+  const ligneNumero = (numero: number | null) => arbre.lignes.find((l) => l.numero === numero)
+  const changerCote = (numero: number, mm: number) => enregistrer(coter(arbre, numero, mm, fixes))
+
+  /** Montre la cote d'un trait de l'élève et ouvre sa case. */
+  function ouvrirCote(numero: number) {
+    const l = ligneNumero(numero)
+    if (!l || !coteDe(l)) return
+    if (!l.cotee) enregistrer(modifierLigne(arbre, numero, { cotee: true }))
+    setEditee(numero)
+  }
+
+  function donneeSous(p: Point, v: Vue): DonneeCotee | null {
+    const [proche] = cotables
+      .map((d) => ({ d, ecart: ecartTrait(p, d.trait) * v.zoom }))
+      .filter((x) => x.ecart <= CONTACT)
+      .sort((x, y) => x.ecart - y.ecart)
+    return (
+      proche?.d ??
+      cotables.find((d) => d.trait.type === 'arc' && distance(d.trait.centre, p) * v.zoom <= CONTACT) ??
+      null
+    )
+  }
+
+  /** Un clic avec l'outil « Coter » : sur un trait de l'élève, la case s'ouvre ; sur une donnée, la cote s'affiche. */
+  function coterSous(p: Point, v: Vue) {
+    const numero = ligneSous(p, v)
+    const l = ligneNumero(numero)
+    if (l && coteDe(l)) return ouvrirCote(l.numero)
+    const d = donneeSous(p, v)
+    if (!d) return
+    const deja = arbre.cotesChangees ?? []
+    enregistrer({
+      ...arbre,
+      cotesChangees: deja.includes(d.rang) ? deja.filter((r) => r !== d.rang) : [...deja, d.rang],
+    })
+  }
+
+  function lierSous(p: Point, v: Vue) {
+    const l = ligneNumero(ligneSous(p, v))
+    if (!l || !coteDe(l)) return
+    if (premier === null || !ligneNumero(premier)) setPremier(l.numero)
+    else enregistrer(lier(arbre, premier, l.numero, fixes))
+  }
+
+  /** Pendant un calcul, cliquer un trait écrit le nom de sa cote. */
+  function nomSous(p: Point, v: Vue): string | null {
+    const l = ligneNumero(ligneSous(p, v))
+    if (l && coteDe(l)) return nomCote(l)
+    return donneeSous(p, v)?.nom ?? null
+  }
+  const attendCote = outilsPieces && peutTaper && !!trace.frappe && /[=+\-−*×/÷(]$/.test(trace.frappe)
 
   // --- Tracé --------------------------------------------------------------------------
 
@@ -709,6 +837,18 @@ export function Feuille({
       const coupe = ajusterArbre(arbre, libre, fixes, CONTACT / vue.zoom)
       if (coupe) enregistrer(coupe.arbre)
       return
+    } else if (outil === 'reduire') {
+      return enregistrer(reduire(arbre, libre, fixes, ACCROCHAGE / vue.zoom))
+    } else if (outil === 'coter') {
+      // Sans quoi le clic retirerait aussitôt le curseur de la case.
+      e.preventDefault()
+      return coterSous(libre, vue)
+    } else if (outil === 'lier') {
+      return lierSous(libre, vue)
+    } else if (attendCote) {
+      const nom = nomSous(libre, vue)
+      if (nom) setTrace({ ...trace, frappe: trace.frappe + nom })
+      return
     } else if (outil === 'effacer') {
       const numero = ligneSous(libre, vue)
       if (numero !== null) supprimer(numero)
@@ -775,6 +915,23 @@ export function Feuille({
         : null
   const baseVisee = vue && souris && choixBase ? segmentSous(souris, tous, vue) : base
   const coupe = vue && souris && outil === 'ajuster' ? ajusterArbre(arbre, souris, fixes, CONTACT / vue.zoom) : null
+  const reduction =
+    vue && souris && outil === 'reduire' ? viserReduction(arbre, souris, fixes, ACCROCHAGE / vue.zoom) : null
+  const vise = vue && souris && (outil === 'lier' || outil === 'coter') ? ligneSous(souris, vue) : null
+  const donneeVisee =
+    vue && souris && (outil === 'coter' || attendCote) && !ligneNumero(ligneSous(souris, vue))
+      ? donneeSous(souris, vue)
+      : null
+  const lienChoisi = ligneNumero(premier ?? choisi)?.lien
+  /** Lignes mises en évidence : la ligne choisie, survolée ou visée, et celles qui partagent sa cote. */
+  const enVue = (l: { numero: number; lien?: number }) =>
+    [choisi, survole, premier, vise].includes(l.numero) || (lienChoisi !== undefined && l.lien === lienChoisi)
+  /** Rayons donnés, écrits d'office dans les exercices où l'on mesure (décision D125). */
+  const donneesCotees = cotables.filter(
+    (d) => (!donnees.cotes?.length && d.trait.type === 'arc') !== (arbre.cotesChangees ?? []).includes(d.rang),
+  )
+  const ligneEditee = ligneNumero(editee)
+  const porteurEdite = ligneEditee && porteur(ligneEditee)
   const aEffacer = vue && souris && outil === 'effacer' ? ligneSous(souris, vue) : null
   const poignee =
     vue && souris && outil === 'prolonger' ? (saisie ?? saisirBout(arbre, souris, CONTACT / vue.zoom)) : null
@@ -800,8 +957,12 @@ export function Feuille({
   } else if (mesuree) {
     mesure = { nom: 'Écart', symbole: 'L', valeur: distance(mesuree.a, mesuree.b) }
   }
+  const calcul = trace?.frappe && !/^[\d,]+$/.test(trace.frappe)
   const bulle = trace?.frappe
-    ? [`${rond ? (diametre ? 'Ø' : 'R') : 'L'} ${trace.frappe}▏mm`, lue === null ? '' : 'Entrée ou clic']
+    ? [
+        `${rond ? (diametre ? 'Ø' : 'R') : 'L'} ${trace.frappe}▏${calcul ? '' : 'mm'}`,
+        attendCote ? 'cliquez un trait coté' : lue === null ? '' : calcul ? `= ${arrondi(lue)} mm` : 'Entrée ou clic',
+      ]
     : [
         visee &&
           NOMS_VISEE[outil === 'perpendiculaire' && depart && visee.sorte === 'aligne' ? 'equerre' : visee.sorte],
@@ -822,7 +983,7 @@ export function Feuille({
     clics,
     base: base !== null,
     imposee: imposee !== null && (outil !== 'cercle' || clics === 0),
-    saisie: saisie !== null,
+    saisie: saisie !== null || premier !== null,
   })
   const bouton = (o: FicheOutil) => (
     <BoutonIcone
@@ -872,6 +1033,7 @@ export function Feuille({
               />
             </Lot>
             <Lot nom="Modifier">{outils.filter((o) => o.lot === 'Modifier').map(bouton)}</Lot>
+            <Lot nom="Coter">{outils.filter((o) => o.lot === 'Coter').map(bouton)}</Lot>
             <Lot nom={outilsPieces ? 'Mesurer et reporter' : 'Écartement'}>
               {outils.filter((o) => o.outil === 'mesurer' || o.outil === 'angle').map(bouton)}
               {outilsPieces && (
@@ -880,17 +1042,21 @@ export function Feuille({
                     ref={champLongueur}
                     className="longueur"
                     aria-label="Longueur (mm)"
-                    title="Longueur ou rayon à reporter (L), puis Entrée pour l’imposer"
-                    inputMode="decimal"
+                    title="Longueur ou rayon à reporter (L) : un nombre ou un calcul, comme 75 − 32. Entrée pour l’imposer."
+                    placeholder="ou calcul"
                     value={longueur.texte}
-                    onChange={(ev) => setLongueur({ texte: ev.target.value, mm: lireLongueur(ev.target.value) })}
+                    onChange={(ev) => setLongueur({ texte: ev.target.value, mm: lireCote(ev.target.value, valeurs) })}
                     onKeyDown={(ev) => {
                       if (ev.key !== 'Enter' || longueur.mm === null) return
                       setImpose(true)
                       ev.currentTarget.blur()
                     }}
                   />
-                  <span aria-hidden="true">Longueur (mm)</span>
+                  <span>
+                    {longueur.mm !== null && /[^\d\s.,]/.test(longueur.texte)
+                      ? `= ${arrondi(longueur.mm)} mm`
+                      : 'Longueur (mm)'}
+                  </span>
                 </label>
               )}
               <BoutonIcone
@@ -999,10 +1165,23 @@ export function Feuille({
                     <TraitCrayon key={i} trait={t} zoom={vue.zoom} />
                   ))}
                 </g>
+                <g className="reussite-trace" data-testid="reussite">
+                  {reussite.map((t, i) => (
+                    <TraitCrayon key={i} trait={t} zoom={vue.zoom} />
+                  ))}
+                </g>
+                {outil === 'reduire' && (
+                  <g className="fantome" data-testid="fantome">
+                    {lignesVisibles(arbre).map(
+                      (l) => l.entier && <TraitCrayon key={l.numero} trait={l.entier} zoom={vue.zoom} />,
+                    )}
+                  </g>
+                )}
                 <g className="selection" data-testid="selection">
                   {lignesVisibles(arbre)
-                    .filter((l) => l.numero === choisi || l.numero === survole)
+                    .filter(enVue)
                     .flatMap((l) => l.morceaux)
+                    .concat(donneeVisee ? [donneeVisee.trait] : [])
                     .map((t, i) => (
                       <TraitCrayon key={i} trait={t} zoom={vue.zoom} />
                     ))}
@@ -1029,6 +1208,41 @@ export function Feuille({
                     ),
                   )}
                 </g>
+              </g>
+              <g transform={`translate(${vue.dx} ${vue.dy})`} data-testid="cotes">
+                {donneesCotees.map((d) => (
+                  <CoteDuTrait
+                    key={d.rang}
+                    trait={d.trait}
+                    texte={ecrireCote(d.nom, d.cote)}
+                    zoom={vue.zoom}
+                    rang={d.rang}
+                  />
+                ))}
+                {lignesVisibles(arbre).map((l) => {
+                  const [t, cote] = [porteur(l), coteDe(l)]
+                  if (!l.cotee || !t || !cote || l.numero === editee) return null
+                  return (
+                    <g
+                      key={l.numero}
+                      className="cote-eleve"
+                      data-cote={l.numero}
+                      onPointerDown={(ev) => {
+                        if (verrouillee || ev.button !== 0 || (outil !== 'selection' && outil !== 'coter')) return
+                        ev.stopPropagation()
+                        ev.preventDefault()
+                        ouvrirCote(l.numero)
+                      }}
+                    >
+                      <CoteDuTrait
+                        trait={t}
+                        texte={ecrireCote(outilsPieces ? nomCote(l) : undefined, cote)}
+                        zoom={vue.zoom}
+                        rang={l.numero}
+                      />
+                    </g>
+                  )
+                })}
               </g>
               {milieux.map((c, i) => (
                 <path
@@ -1098,6 +1312,7 @@ export function Feuille({
               )}
               {angle && <GuideAngle sommet={e(angle[0])} a={e(angle[1])} b={e(angle[2])} />}
               {boutSaisi && <Marque position={e(boutSaisi)} sorte="point" />}
+              {reduction && <Marque position={e(reduction.point)} sorte={reduction.croisement ? 'point' : 'trait'} />}
               {visee && <Marque position={e(visee.point)} sorte={visee.sorte} />}
               {visee && bulle.some(Boolean) && (
                 <Bulle
@@ -1110,6 +1325,26 @@ export function Feuille({
             </>
           )}
         </svg>
+        {vue && ligneEditee && porteurEdite && coteDe(ligneEditee) && (
+          <div
+            className="case-cote"
+            style={{
+              left: e(ancre(porteurEdite, vue.zoom, ligneEditee.numero)).x,
+              top: e(ancre(porteurEdite, vue.zoom, ligneEditee.numero)).y,
+            }}
+          >
+            <ChampCote
+              key={ligneEditee.numero}
+              nom="Nouvelle cote"
+              mm={coteDe(ligneEditee)!.mm}
+              valeurs={valeurs}
+              valider={(mm) => {
+                setEditee(null)
+                if (mm !== null) changerCote(ligneEditee.numero, mm)
+              }}
+            />
+          </div>
+        )}
         <div
           className="vue-outils"
           role="group"
@@ -1155,7 +1390,10 @@ export function Feuille({
               setMenu({ numero, x, y })
             }}
             neutre={nomsNeutres}
-            avecMesures={outilsPieces}
+            nomsCotes={outilsPieces}
+            valeurs={valeurs}
+            coter={changerCote}
+            delier={(numero) => enregistrer(delier(arbre, numero))}
             verrouille={verrouillee}
             replier={() => setArbreOuvert(false)}
           />
@@ -1204,12 +1442,14 @@ export function Feuille({
         )}
         <p className="consigne" role="status">
           {trace?.frappe
-            ? 'Entrée ou clic pour valider la cote. Échap pour l’effacer.'
+            ? attendCote
+              ? 'Tapez un nombre ou un nom de cote, ou cliquez un trait coté pour prendre sa cote.'
+              : 'Entrée ou clic pour valider la cote. Échap pour l’effacer.'
             : consigne(outil, clics, {
                 base: base !== null,
                 imposee: imposee !== null,
                 mesuree: mesuree !== null || angleMesure !== null,
-                saisie: saisie !== null,
+                saisie: saisie !== null || premier !== null,
                 outilsPieces,
               })}
         </p>
@@ -1257,6 +1497,23 @@ function chiffreDe(e: KeyboardEvent): string | null {
   return /^Digit\d$/.test(e.code) ? e.code.slice(5) : null
 }
 
+/**
+ * Signe à ajouter à la cote tapée. Un calcul commence par « = », ou suit un premier nombre. Sur un clavier
+ * français sans Maj, « - » et les parenthèses partagent les touches 6, 5 et ° : elles donnent un chiffre,
+ * sauf dans un calcul ou après des chiffres tapés avec Maj.
+ */
+function signeDe(e: KeyboardEvent, frappe: string, litteral: boolean, noms: boolean): string | null {
+  const calcul = frappe.startsWith('=')
+  if (e.key === '=' && !frappe) return '='
+  if (/^[-(]$/.test(e.key) && (calcul || litteral || !/^Digit/.test(e.code)) && (frappe || e.key === '(')) return e.key
+  const chiffre = chiffreDe(e)
+  if (chiffre) return chiffre
+  if (frappe && /^[+*/)π×÷]$/.test(e.key)) return e.key
+  // Un nom de cote ne suit qu'un signe ou un autre nom : après un nombre, une lettre change d'outil.
+  if (noms && frappe && /^[a-z]$/i.test(e.key) && /[=+\-*/×÷(a-z]$/i.test(frappe)) return e.key
+  return null
+}
+
 /** Groupe d'icônes. */
 function Lot({ nom, children }: { nom: string; children: ReactNode }) {
   return (
@@ -1270,9 +1527,29 @@ function Lot({ nom, children }: { nom: string; children: ReactNode }) {
 const arrondi = (mm: number) =>
   mm.toLocaleString('fr-FR', { minimumFractionDigits: 1, maximumFractionDigits: 1, useGrouping: false })
 
-function lireLongueur(texte: string): number | null {
-  const n = lireNombre(texte)
-  return n !== null && n > 0 ? n : null
+const ecrireCote = (nom: string | undefined, { sorte, mm }: { sorte: string; mm: number }) =>
+  `${nom ? `${nom} =` : sorte} ${mm.toLocaleString('fr-FR', { maximumFractionDigits: 1, useGrouping: false })}`
+
+/** Côté où s'écrit un rayon : au milieu de l'arc, sinon dans une direction propre à chaque cercle. */
+const angleCote = (t: Extract<Trait, { type: 'arc' }>, rang: number) =>
+  t.etendue < 6 ? t.debut + t.etendue / 2 : 2.2 - 0.45 * (rang % 5)
+
+function CoteDuTrait({ trait: t, texte, zoom, rang }: { trait: Trait; texte: string; zoom: number; rang: number }) {
+  if (t.type === 'arc') {
+    return <CoteRayon centre={t.centre} rayon={t.rayon} angle={angleCote(t, rang)} texte={texte} zoom={zoom} />
+  }
+  if (t.type !== 'segment') return null
+  const [a, b] = t.a.x < t.b.x || (t.a.x === t.b.x && t.a.y > t.b.y) ? [t.a, t.b] : [t.b, t.a]
+  return <Cotation cote={{ a, b, decalage: 20 / zoom, texte }} zoom={zoom} />
+}
+
+/** Endroit où s'ouvre la case d'une cote. */
+function ancre(t: Trait, zoom: number, rang: number): Point {
+  if (t.type === 'arc') {
+    const [k, a] = [t.rayon * zoom < 80 ? t.rayon + 32 / zoom : t.rayon * 0.55, angleCote(t, rang)]
+    return { x: t.centre.x + k * Math.cos(a), y: t.centre.y + k * Math.sin(a) }
+  }
+  return t.type === 'segment' ? { x: (t.a.x + t.b.x) / 2, y: (t.a.y + t.b.y) / 2 } : t.points[0]!
 }
 
 /** Raison de l'accrochage, écrite près du curseur (décision D96). */
@@ -1319,6 +1596,8 @@ function etapesDe(
       return { etapes: ['Trait de référence', 'Départ', 'Arrivée'], rang: base ? 1 + clics : 0 }
     case 'angle':
       return { etapes: ['Sommet', 'Premier côté', 'Second côté'], rang: clics }
+    case 'lier':
+      return { etapes: ['Trait qui garde sa cote', 'Trait à lier'], rang: saisie ? 1 : 0 }
     case 'prolonger':
       return { etapes: ['Bout du trait', 'Nouvelle fin'], rang: saisie ? 1 : 0 }
     default:
@@ -1343,6 +1622,16 @@ function consigne(
       return 'Cliquez un trait pour le choisir. Clic droit : cacher, renommer, supprimer ou reprendre à ce trait.'
     case 'ajuster':
       return 'Survolez un trait : la partie en rouge, entre deux croisements, disparaît au clic.'
+    case 'reduire':
+      return 'Cliquez un croisement : les cercles n’y gardent qu’un petit arc. Cliquez encore pour y réduire aussi les traits droits.'
+    case 'coter':
+      return etat.outilsPieces
+        ? 'Cliquez un cercle ou un segment pour voir sa cote. Sur vos traits, tapez ensuite la nouvelle valeur.'
+        : 'Cliquez l’un de vos cercles ou segments, puis tapez sa nouvelle cote.'
+    case 'lier':
+      return etat.saisie
+        ? 'Cliquez chaque trait qui doit prendre la même cote. Échap pour finir.'
+        : 'Cliquez le cercle ou le segment qui garde sa cote.'
     case 'effacer':
       return 'Cliquez un trait ou un point : il disparaît en entier. Pour n’en retirer qu’une partie, prenez Ajuster.'
     case 'prolonger':
@@ -1369,7 +1658,7 @@ function consigne(
       if (etat.imposee) return 'Rayon imposé : cliquez le centre du cercle.'
       return clics === 0
         ? 'Cliquez le centre du cercle.'
-        : 'Cliquez un point du cercle, ou tapez le rayon puis Entrée. Tab : diamètre.'
+        : `Cliquez un point du cercle, ou tapez le rayon${etat.outilsPieces ? ' ou un calcul (=)' : ''} puis Entrée. Tab : diamètre.`
     case 'arc':
       if (clics === 0) return 'Cliquez le centre de l’arc.'
       if (clics === 1)

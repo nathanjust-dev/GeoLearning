@@ -1,8 +1,8 @@
 import { describe, expect, test } from 'vitest'
 import { cercle, distance, segment, type Trait } from '../geometrie/traits'
-import { corrigerMediatrice, corrigerVirole, ecrireDuree, solutionMediatrice, solutionVirole } from './correction'
+import { corrigerMediatrice, corrigerVirole, ecrireDuree, solutionVirole } from './correction'
 import { feuilleVirole, viroleDeDepart } from './developpeVirole'
-import { pointsEquidistants, segmentDeDepart } from './mediatrice'
+import { pointsEquidistants, segmentDeDepart, solutionMediatrice } from './mediatrice'
 import { tracer } from './traceEleve'
 
 const V = viroleDeDepart(0)

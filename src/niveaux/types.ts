@@ -21,6 +21,8 @@ export interface Exercice {
   /** Ce que donnent ces valeurs, ajouté à la conclusion. */
   remarque?: string
   etapes: Etape[]
+  /** Figure réussie, mise en couleur à la fin comme sur le modèle (décision D126). */
+  resultat: (traits: readonly Trait[]) => Trait[]
 }
 
 export interface Bilan {

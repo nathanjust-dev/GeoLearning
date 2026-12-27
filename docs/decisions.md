@@ -358,3 +358,25 @@ Les icônes et les visuels restent originaux : on s'inspire de l'organisation de
 - **Géométrie de base** : la cote tapée y est permise, ce qui assouplit D13 et D97.
 - **Raccourcis 1, 2 et 3** des types de trait : supprimés, car les chiffres servent aux cotes.
 - **Examen** : critère « Contour » retiré pour la virole, « Tracé final » pour les autres niveaux.
+
+## Série 23 : les fonctions d'abord
+
+| N° | Sujet | Décision |
+|---|---|---|
+| D122 | Cotes modifiables | Dans l'arbre, on change le rayon de chaque cercle et la longueur de chaque segment. Remplace, pour la géométrie de base, l'absence de rayon dans l'arbre. |
+| D123 | Cotes liées | On peut lier des cotes, comme dans SolidWorks : changer l'une change les autres. |
+| D124 | Petits bouts | On peut ne garder d'un cercle ou d'un trait que de petits bouts, aux croisements. |
+| D125 | Cotation et calcul | Les rayons donnés sont cotés sur la figure, et le calcul se fait directement pendant le tracé. |
+| D126 | Réussite | À la fin, la figure juste se met en couleur, comme sur le modèle. |
+| D127 | Ordre | Les fonctions d'abord : la première pièce suivante et la copie sur `main` attendent. |
+
+### Cotes, liens et calcul : réalisé à l'étape 14, à valider par l'essai
+
+- **Changer une cote** : clic sur sa valeur dans l'arbre, ou outil « Coter » (K) sur la feuille. Le centre du cercle ou le départ du segment ne bouge pas.
+- **Lier** (U) : le premier trait cliqué garde sa cote, les suivants la prennent. Un maillon l'indique dans l'arbre, et un clic dessus délie. Un trait étiré ou raccourci à la main quitte le lien.
+- **Réduire** (N) : un clic sur un croisement y réduit d'abord les cercles, un second clic les traits droits. Le trait complet reste en pointillé tant que l'outil est actif. Clic droit : « Rendre le trait entier ».
+- **Suivi** : si une cote change, les petits bouts suivent leur croisement. Les autres traits ne sont pas recalculés (D88).
+- **Noms des cotes** : RO pour le cercle de centre O, AB pour un segment, R3 ou L4 pour les traits de l'élève. On tape `=RO-RQ`, ou on clique les traits pendant le calcul. L'application calcule, mais l'élève choisit l'opération.
+- **Géométrie de base** : ni rayons donnés affichés, ni noms de cotes, puisqu'on y construit sans mesurer (D13).
+- **Arc donné sans son centre** : il n'est pas coté, car la flèche montrerait le centre à trouver.
+- **Examen** : la figure passe en orange si tout est juste. Sinon, le tracé correct reste en vert.

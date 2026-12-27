@@ -14,6 +14,13 @@ const faux = (message: string, reperes: Repere[] = []): Resultat => ({ juste: fa
 const surPoints = (points: Point[]): Repere[] => points.map((point) => ({ type: 'point', point }))
 const surTraits = (traits: Trait[]): Repere[] => traits.map((trait) => ({ type: 'trait', trait }))
 
+export function solutionMediatrice(a: Point, b: Point): Trait[] {
+  const [cx, cy] = [(a.x + b.x) / 2, (a.y + b.y) / 2]
+  const k = 90 / distance(a, b)
+  const [nx, ny] = [-(b.y - a.y) * k, (b.x - a.x) * k]
+  return [segment({ x: cx - nx, y: cy - ny }, { x: cx + nx, y: cy + ny })]
+}
+
 export function creerMediatrice(a: Point, b: Point): Exercice {
   return {
     donnees: {
@@ -25,6 +32,7 @@ export function creerMediatrice(a: Point, b: Point): Exercice {
       ],
       traits: [segment(a, b)],
     },
+    resultat: () => solutionMediatrice(a, b),
     etapes: [
       {
         titre: 'Un premier point',

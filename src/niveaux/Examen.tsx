@@ -84,6 +84,7 @@ export function Examen(
 
   const enAttente = dessin.arbre.lignes.length - dessin.arbre.reprise
   const justes = bilan ? compter(bilan.criteres) : 0
+  const parfait = justes > 0 && justes === bilan!.criteres.length
   return (
     <Feuille
       donnees={props.donnees}
@@ -91,7 +92,8 @@ export function Examen(
       outilsPieces={props.outilsPieces}
       longueurProposee={props.longueurProposee}
       verrouillee={bilan !== null}
-      correction={bilan && superposer ? bilan.solution : undefined}
+      correction={bilan && superposer && !parfait ? bilan.solution : undefined}
+      reussite={bilan && superposer && parfait ? bilan.solution : undefined}
       etiquettes={bilan?.noms}
       reperes={bilan?.criteres.flatMap((c) => c.reperes)}
       nomsNeutres
@@ -150,7 +152,7 @@ export function Examen(
           {props.explication}
           <label className="case">
             <input type="checkbox" checked={superposer} onChange={(e) => setSuperposer(e.target.checked)} />
-            Afficher le tracé correct, en vert
+            {parfait ? 'Mettre la figure en couleur' : 'Afficher le tracé correct, en vert'}
           </label>
           <button className="principal" onClick={props.nouveau}>
             Nouvel examen

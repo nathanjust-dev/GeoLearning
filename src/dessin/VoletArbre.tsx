@@ -1,5 +1,8 @@
 import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react'
+import type { Valeurs } from '../calcul/calcul'
 import { modifierLigne, nommerLigne, estCercle, reprendre, type Arbre, type Genre } from './arbre'
+import { ChampCote } from './ChampCote'
+import { coteDe, nomCote } from './cotes'
 import { Icone, type NomIcone } from './Icone'
 
 const ICONES: Record<Genre, NomIcone> = {
@@ -23,7 +26,11 @@ export function VoletArbre(props: {
   renommer: (numero: number | null) => void
   ouvrirMenu: (numero: number, x: number, y: number) => void
   neutre: boolean
-  avecMesures: boolean
+  /** Écrit le nom de chaque cote, pour s'en servir dans un calcul. */
+  nomsCotes: boolean
+  valeurs: Valeurs
+  coter: (numero: number, mm: number) => void
+  delier: (numero: number) => void
   verrouille: boolean
   replier: () => void
 }) {
@@ -31,6 +38,8 @@ export function VoletArbre(props: {
   const liste = useRef<HTMLUListElement>(null)
   /** Position de la barre pendant qu'on la fait glisser. */
   const [glisse, setGlisse] = useState<number | null>(null)
+  /** Ligne dont on change la cote. */
+  const [cotee, setCotee] = useState<number | null>(null)
   const reprise = glisse ?? arbre.reprise
 
   function glisser(e: PointerEvent) {
@@ -97,7 +106,10 @@ export function VoletArbre(props: {
         {/* La barre reste dans la même liste que les lignes : sinon, elle serait recréée en plein geste. */}
         {[...arbre.lignes, null].flatMap((l, i) => {
           if (!l) return i === reprise ? [barre] : []
-          const nom = nommerLigne(l, props.neutre, props.avecMesures)
+          const nom = nommerLigne(l, props.neutre)
+          const cote = coteDe(l)
+          const liees = arbre.lignes.filter((m) => m !== l && l.lien !== undefined && m.lien === l.lien)
+          const lienChoisi = l.lien !== undefined && arbre.lignes.some((m) => m.numero === choisi && m.lien === l.lien)
           const ligne = (
             <li
               key={l.numero}
@@ -105,6 +117,7 @@ export function VoletArbre(props: {
               className={[
                 'ligne-arbre',
                 l.numero === choisi && 'choisie',
+                l.numero !== choisi && lienChoisi && 'liee',
                 i >= reprise && 'en-attente',
                 l.cachee && 'cachee',
               ]
@@ -135,6 +148,40 @@ export function VoletArbre(props: {
                   onDoubleClick={() => !verrouille && renommer(l.numero)}
                 >
                   {nom}
+                </button>
+              )}
+              {cote && renomme !== l.numero && cotee === l.numero && (
+                <ChampCote
+                  nom={`Cote de ${nom}`}
+                  mm={cote.mm}
+                  valeurs={props.valeurs}
+                  valider={(mm) => {
+                    setCotee(null)
+                    if (mm !== null) props.coter(l.numero, mm)
+                  }}
+                />
+              )}
+              {cote && renomme !== l.numero && cotee !== l.numero && (
+                <button
+                  className="cote-ligne"
+                  aria-label={`Changer la cote de ${nom}`}
+                  title={cote.sorte === 'R' ? 'Rayon : cliquez pour le changer' : 'Longueur : cliquez pour la changer'}
+                  disabled={verrouille}
+                  onClick={() => setCotee(l.numero)}
+                >
+                  {props.nomsCotes ? `${nomCote(l)} = ` : `${cote.sorte} `}
+                  {cote.mm.toLocaleString('fr-FR', { maximumFractionDigits: 1, useGrouping: false })}
+                </button>
+              )}
+              {liees.length > 0 && (
+                <button
+                  className="lien"
+                  aria-label={`Délier ${nom}`}
+                  title={`Même cote que ${liees.map((m) => nommerLigne(m, props.neutre)).join(', ')}. Cliquez pour délier.`}
+                  disabled={verrouille}
+                  onClick={() => props.delier(l.numero)}
+                >
+                  <Icone nom="lier" />
                 </button>
               )}
               {!verrouille && (

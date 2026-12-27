@@ -1,11 +1,17 @@
 # Questions ouvertes
 
-## En attente de réponse (série 23, après l'étape 13)
+## En attente de réponse (série 24, après l'étape 14)
 
-1. Modèle « À obtenir » : il montre le résultat sur une autre figure, et les points de l'étape en vert en apprentissage. En examen, le résultat seul. Est-ce le bon dosage ?
-2. Cote tapée au clavier : la garder aussi en géométrie de base, qui se fait sinon sans mesurer (D13) ?
-3. Branche principale : y copier les étapes 12 et 13 ?
-4. Suite : commencer la virole coupée en biais (D20) ?
+1. Quand une cote change, les traits déjà appuyés dessus doivent-ils suivre, comme dans SolidWorks ? Aujourd'hui, seuls les petits bouts laissés aux croisements suivent (D88).
+2. Lien automatique : lier d'office les cercles tracés avec le même rayon gardé (« Garder » ou « Imposer ») ?
+3. Géométrie de base : l'arbre y montre maintenant les rayons et les longueurs. Les garder, ou les cacher puisqu'on y construit sans mesurer (D13) ?
+4. Examen : y laisser les rayons donnés et le calcul avec les noms de cotes ?
+
+### Restées sans réponse (étape 13)
+
+- Modèle « À obtenir » : il montre le résultat sur une autre figure, et les points de l'étape en vert en apprentissage. En examen, le résultat seul. Est-ce le bon dosage ?
+- Branche principale : y copier les étapes 12 à 14 ?
+- Suite : commencer la virole coupée en biais (D20) ? Mise en attente par le porteur du projet.
 
 ### Restées sans réponse (étape 12)
 

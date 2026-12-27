@@ -18,6 +18,7 @@ import {
   type Depart,
   type Mesures,
 } from './developpeVirole'
+import { solutionVirole } from './correction'
 import { Indices } from './Indices'
 import { Reponse } from './Reponse'
 import { Modele } from './Modele'
@@ -89,6 +90,7 @@ function Essai({ essai, termine, recommencer }: ProprietesNiveau & { essai: numb
         dessin={dessin}
         reperes={erreur?.reperes}
         etiquettes={etiquettes}
+        reussite={reussi && actuelle ? solutionVirole(dessin.traits, virole, depart) : undefined}
         outilsPieces
         longueurProposee={longueurProposee} verifier={etape && (() => verifier())}>
       <h2>Virole droite</h2>

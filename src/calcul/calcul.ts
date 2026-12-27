@@ -8,16 +8,36 @@ export function ecrireNombre(n: number, decimales: number): string {
   return n.toLocaleString('fr-FR', { maximumFractionDigits: decimales, useGrouping: false })
 }
 
+/** Cotes utilisables dans un calcul, par leur nom : « RO », « AB », « R3 » (décision D125). */
+export type Valeurs = Readonly<Record<string, number>>
+
+/** Découpe l'expression en nombres, noms de cotes et signes. Les noms les plus longs passent d'abord. */
+function decouper(expression: string, valeurs: Valeurs): (string | number)[] {
+  const noms = Object.keys(valeurs).sort((a, b) => b.length - a.length)
+  const jetons: (string | number)[] = []
+  let nombreAvant = false
+  let reste = expression.replace(/[\s\u00a0\u202f]/g, '')
+  while (reste) {
+    const nombre = /^\d+(?:[.,]\d+)?/.exec(reste)?.[0]
+    const nom =
+      noms.find((n) => reste.startsWith(n)) ?? noms.find((n) => reste.toLowerCase().startsWith(n.toLowerCase()))
+    const pi = /^pi/i.test(reste)
+    // « 2RO » vaut 2 × RO.
+    if (nombreAvant && !nombre && nom) jetons.push('×')
+    nombreAvant = !!nombre
+    jetons.push(nombre ? Number(nombre.replace(',', '.')) : nom ? valeurs[nom]! : pi ? 'π' : reste[0]!)
+    reste = reste.slice((nombre ?? nom ?? (pi ? 'pi' : '.')).length)
+  }
+  return jetons
+}
+
 /**
- * Calcule une expression : + − × ÷, parenthèses et π. « 2π » vaut 2 × π.
+ * Calcule une expression : + − × ÷, parenthèses, π et noms de cotes. « 2π » vaut 2 × π.
  * Renvoie null si l'expression est incomplète ou impossible.
  */
-export function calculer(expression: string): number | null {
-  const jetons = expression
-    .replace(/pi/gi, 'π')
-    .replace(/[\s\u00a0\u202f]/g, '')
-    .match(/\d+(?:[.,]\d+)?|[-−+*×x/÷:()π]|./g)
-  if (!jetons) return null
+export function calculer(expression: string, valeurs: Valeurs = {}): number | null {
+  const jetons = decouper(expression, valeurs)
+  if (jetons.length === 0) return null
   let i = 0
 
   const somme = (): number => {
@@ -47,11 +67,18 @@ export function calculer(expression: string): number | null {
       const total = somme()
       return jetons[i++] === ')' ? total : NaN
     }
-    return jeton && /^\d/.test(jeton) ? Number(jeton.replace(',', '.')) : NaN
+    return typeof jeton === 'number' ? jeton : NaN
   }
 
   const resultat = somme()
   return i === jetons.length && Number.isFinite(resultat) ? resultat : null
+}
+
+/** Longueur écrite dans une case ou pendant un tracé : un nombre, ou un calcul, avec ou sans « = » devant. */
+export function lireCote(texte: string, valeurs: Valeurs = {}): number | null {
+  const net = texte.trim().replace(/^=/, '').replace(/mm\s*$/i, '')
+  const n = lireNombre(net) ?? calculer(net, valeurs)
+  return n !== null && n > 1e-3 && n <= 5000 ? n : null
 }
 
 export type Controle = { juste: true } | { juste: false; message: string }

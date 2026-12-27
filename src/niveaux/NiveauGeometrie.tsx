@@ -66,6 +66,7 @@ function Essai(props: ProprietesNiveau & { essai: number; contenu: Contenu; reco
       donnees={exercice.donnees}
       dessin={dessin}
       reperes={erreur?.reperes}
+      reussite={reussi && actuelle ? exercice.resultat(dessin.traits) : undefined}
       outilsPieces={contenu.outilsPieces}
       verifier={etape && verifier}
     >

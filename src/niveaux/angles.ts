@@ -3,6 +3,7 @@ import { distance, segment, type Point, type Segment, type Trait } from '../geom
 import {
   JUSTE,
   TROP_PRES,
+  cibleRetenue,
   depuis,
   estArc,
   faux,
@@ -87,6 +88,7 @@ export function creerBissectrice(c1: Segment, c2: Segment): ExerciceDroite {
   return {
     donnees: { ...FEUILLE, points: [{ nom: 'S', position: s }], traits: [c1, c2] },
     recherche,
+    resultat: (traits) => [cibleRetenue(traits, recherche)],
     etapes: [
       {
         titre: 'Un repère sur chaque côté',
@@ -172,6 +174,7 @@ export function creerReport(c1: Segment, c2: Segment, base: Segment): ExerciceDr
       traits: [c1, c2, base],
     },
     recherche,
+    resultat: (traits) => [cibleRetenue(traits, recherche)],
     etapes: [
       {
         titre: 'Le même arc en S et en T',
@@ -235,6 +238,7 @@ export function creerSoixante(base: Segment): ExerciceDroite {
   return {
     donnees: { ...FEUILLE, points: [{ nom: 'O', position: o }], traits: [base] },
     recherche,
+    resultat: (traits) => [cibleRetenue(traits, recherche)],
     etapes: [
       {
         titre: 'Un arc depuis O',

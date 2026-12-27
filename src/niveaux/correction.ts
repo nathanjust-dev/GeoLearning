@@ -186,13 +186,6 @@ export function corrigerDroite(traits: readonly Trait[], exercice: ExerciceDroit
   })
 }
 
-export function solutionMediatrice(a: Point, b: Point): Trait[] {
-  const [cx, cy] = [(a.x + b.x) / 2, (a.y + b.y) / 2]
-  const k = 90 / distance(a, b)
-  const [nx, ny] = [-(b.y - a.y) * k, (b.x - a.x) * k]
-  return [segment({ x: cx - nx, y: cy - ny }, { x: cx + nx, y: cy + ny })]
-}
-
 // --- Temps ----------------------------------------------------------------------------
 
 export function ecrireDuree(ms: number): string {

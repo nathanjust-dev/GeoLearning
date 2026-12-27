@@ -142,7 +142,7 @@ export function creerPerpendiculaire(d: Segment, p: Point): ExerciceDroite {
       methode: 'Prenez l’outil Droite. Cliquez P, puis votre croisement, en attendant à chaque fois le carré vert.',
     },
   ]
-  return { donnees: feuille(d, p), etapes, recherche }
+  return { donnees: feuille(d, p), etapes, recherche, resultat: (traits) => [cibleRetenue(traits, recherche)] }
 }
 
 /** Couples de points construits sur la droite, symétriques par rapport à P. */
@@ -230,7 +230,7 @@ export function creerParallele(d: Segment, p: Point): ExerciceDroite {
       methode: 'Prenez l’outil Droite. Cliquez P, puis votre croisement, en attendant à chaque fois le carré vert.',
     },
   ]
-  return { donnees: feuille(d, p), etapes, recherche }
+  return { donnees: feuille(d, p), etapes, recherche, resultat: (traits) => [cibleRetenue(traits, recherche)] }
 }
 
 function verifierArcDeP(traits: readonly Trait[], d: Segment, p: Point): Resultat {

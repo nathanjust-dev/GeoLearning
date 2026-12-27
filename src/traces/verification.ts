@@ -196,6 +196,7 @@ export function exerciceDe(plan: Plan): Exercice {
     donnees: plan.donnees,
     precision: plan.precision || undefined,
     remarque: plan.remarque || undefined,
+    resultat: () => plan.resultat,
     etapes: plan.etapes.map((e, i) => ({
       titre: e.titre,
       consigne: e.consigne,

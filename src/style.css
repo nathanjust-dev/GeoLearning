@@ -98,6 +98,9 @@ button:disabled {
 .zone-courbe,
 .zone-perpendiculaire,
 .zone-mesurer,
+.zone-reduire,
+.zone-lier,
+.zone-coter,
 .zone-ajuster {
   cursor: crosshair;
 }
@@ -482,7 +485,7 @@ header nav button {
   display: flex;
   gap: 1px;
   align-items: center;
-  padding: 0 0.3rem;
+  padding: 0 0.2rem;
   border-right: 1px solid var(--bord);
 }
 
@@ -541,13 +544,13 @@ header nav button {
   align-content: center;
   gap: 0.1rem;
   width: auto;
-  min-width: 3rem;
+  min-width: 2.5rem;
   height: 44px;
-  padding: 0 0.2rem;
+  padding: 0 0.15rem;
 }
 
 .bouton-nomme > span {
-  font-size: 0.75rem;
+  font-size: 0.72rem;
   line-height: 1.1;
   white-space: nowrap;
 }
@@ -556,7 +559,8 @@ header nav button {
   display: flex;
   flex-direction: column;
   align-items: center;
-  font-size: 0.75rem;
+  font-size: 0.72rem;
+  white-space: nowrap;
 }
 
 /* Barre d'état, sous le dessin : clics attendus par l'outil choisi, et mesure en direct. */
@@ -743,7 +747,7 @@ header {
 
 .volet-arbre {
   left: 8px;
-  width: 216px;
+  width: 262px;
   padding-bottom: 0.5rem;
 }
 
@@ -1275,4 +1279,113 @@ header {
 
 .modele dialog .vignette {
   height: min(65vh, 36rem);
+}
+
+/* --- Cotes, liens et réussite (décisions D122 à D126) --- */
+
+.cote text {
+  paint-order: stroke;
+  stroke: var(--plan);
+  stroke-width: 5px;
+}
+
+.cote-eleve {
+  cursor: pointer;
+}
+
+.cote-eleve .cote text {
+  fill: var(--guide);
+}
+
+.cote-eleve .cote path {
+  stroke: var(--guide);
+}
+
+.cote-eleve .cote .fleche {
+  fill: var(--guide);
+  stroke: none;
+}
+
+.zone:not(.zone-selection, .zone-coter) .cote-eleve {
+  pointer-events: none;
+}
+
+.reussite-trace .trait {
+  stroke: var(--vif);
+  stroke-width: 2.8;
+  stroke-dasharray: none;
+}
+
+.fantome .trait {
+  stroke-opacity: 0.35;
+  stroke-dasharray: 3 5;
+}
+
+.case-cote {
+  position: absolute;
+  z-index: 3;
+  transform: translate(-50%, -50%);
+}
+
+.champ-cote {
+  position: relative;
+  display: inline-block;
+}
+
+.champ-cote input {
+  width: 7rem;
+  min-height: 1.7rem;
+  border-color: var(--vif);
+}
+
+.champ-cote input[aria-invalid='true'] {
+  border-color: var(--alerte);
+}
+
+.champ-cote output {
+  position: absolute;
+  top: calc(100% + 3px);
+  left: 0;
+  z-index: 4;
+  padding: 0.1rem 0.4rem;
+  color: #2a1602;
+  font-size: 0.8rem;
+  white-space: nowrap;
+  background: var(--vif);
+  border-radius: 3px;
+}
+
+.ligne-arbre .champ-cote {
+  flex: none;
+}
+
+.ligne-arbre .champ-cote input {
+  width: 6.2rem;
+}
+
+.ligne-arbre.liee {
+  background: rgb(42 86 118 / 45%);
+}
+
+.ligne-arbre .cote-ligne,
+.ligne-arbre .cote-ligne:hover:enabled {
+  flex: none;
+  padding: 0 0.3rem;
+  color: var(--guide);
+  font-size: 0.87rem;
+  font-variant-numeric: tabular-nums;
+  border: 1px solid transparent;
+  border-radius: 3px;
+}
+
+.ligne-arbre .cote-ligne:hover:enabled {
+  border-color: var(--guide);
+}
+
+.ligne-arbre .cote-ligne:disabled {
+  opacity: 1;
+}
+
+.ligne-arbre .lien .icone {
+  color: var(--vif);
 }
