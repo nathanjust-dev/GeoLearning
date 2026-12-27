@@ -97,7 +97,7 @@ export function VoletArbre(props: {
                 if (!verrouille) props.ouvrirMenu(l.numero, e.clientX, e.clientY)
               }}
             >
-              <Icone nom={l.morceaux[0]?.type === 'arc' ? 'arc' : 'segment'} />
+              <Icone nom={l.morceaux[0]?.type === 'arc' ? 'arc' : l.equerre ? 'perpendiculaire' : 'droite'} />
               {renomme === l.numero ? (
                 <ChampNom
                   nom={nom}

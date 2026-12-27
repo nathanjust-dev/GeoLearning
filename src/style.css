@@ -76,8 +76,12 @@ button:disabled {
   cursor: default;
 }
 
-.zone-compas,
-.zone-regle {
+.zone-droite,
+.zone-cercle,
+.zone-arc,
+.zone-perpendiculaire,
+.zone-mesurer,
+.zone-ajuster {
   cursor: crosshair;
 }
 
@@ -124,57 +128,6 @@ button:disabled {
   font-weight: 600;
 }
 
-.instrument {
-  pointer-events: none;
-}
-
-.branche {
-  fill: #9aa4ad;
-  stroke: #56616b;
-  fill-opacity: 0.85;
-}
-
-.charniere {
-  fill: #6b7680;
-  stroke: #3f4850;
-}
-
-.poignee {
-  stroke: #3f4850;
-  stroke-width: 6;
-  stroke-linecap: round;
-}
-
-.aiguille {
-  fill: #2e363d;
-}
-
-.mine-fin {
-  fill: #4a4a4a;
-}
-
-.mine-fort {
-  fill: #111111;
-}
-
-.regle {
-  fill: #d9b679;
-  fill-opacity: 0.45;
-  stroke: #8a6a32;
-}
-
-.bois {
-  fill: #e6c99a;
-}
-
-.corps-fin {
-  fill: #7d8a96;
-}
-
-.corps-fort {
-  fill: #2b3640;
-}
-
 .gomme {
   fill: #ffffff;
   fill-opacity: 0.7;
@@ -185,8 +138,57 @@ button:disabled {
 .cible {
   fill: none;
   stroke: #c2410c;
-  stroke-width: 2;
+  stroke-width: 1.5;
   pointer-events: none;
+}
+
+.cible-libre {
+  fill: #1f6fb2;
+  stroke: none;
+}
+
+.guide {
+  fill: none;
+  stroke: #1f6fb2;
+  stroke-width: 1;
+  stroke-dasharray: 7 4;
+  pointer-events: none;
+}
+
+.guide-choisi {
+  stroke-width: 2;
+  stroke-opacity: 0.6;
+}
+
+.angle-droit {
+  fill: none;
+  stroke: #1f6fb2;
+  stroke-width: 1.5;
+}
+
+.bulle {
+  pointer-events: none;
+}
+
+.bulle rect {
+  fill: #22282d;
+  fill-opacity: 0.88;
+}
+
+.bulle text {
+  fill: #ffffff;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.curseur {
+  fill: #22282d;
+  stroke: #ffffff;
+}
+
+.a-retirer .trait {
+  stroke: #d92d20;
+  stroke-width: 4;
 }
 
 .panneau h2 {
@@ -280,32 +282,6 @@ select {
   font: inherit;
   border: 1px solid #767676;
   border-radius: 4px;
-}
-
-.graduations {
-  stroke: #5b431a;
-  stroke-width: 1;
-}
-
-.chiffre {
-  fill: #5b431a;
-  font-size: 11px;
-}
-
-.repere-longueur path {
-  fill: #c2410c;
-}
-
-.repere-longueur text {
-  fill: #9a3412;
-  font-size: 12px;
-  font-weight: 600;
-}
-
-.base {
-  stroke: #8a6a32;
-  stroke-dasharray: 6 5;
-  pointer-events: none;
 }
 
 .reponse {
@@ -859,25 +835,6 @@ header nav button {
 .menu .pied {
   margin-top: auto;
   padding-top: 1.25rem;
-}
-
-.menu .pied label {
-  display: block;
-  padding: 0 0.6rem;
-}
-
-.menu .pied input {
-  width: 100%;
-  margin: 0.25rem 0 0.5rem;
-}
-
-.menu .pied p {
-  margin: 0 0.6rem 0.5rem;
-  color: var(--vif);
-}
-
-.menu .pied .agir button {
-  width: auto;
 }
 
 .rayon {

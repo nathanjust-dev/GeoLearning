@@ -123,9 +123,3 @@ export const PARCOURS: Module[] = [
     ],
   },
 ]
-
-/**
- * Code provisoire qui ouvre tous les niveaux (décision D85). Ce n'est pas une vraie sécurité :
- * il est écrit dans le fichier de l'application.
- */
-export const CODE_PROFESSEUR = 'ATELIER'

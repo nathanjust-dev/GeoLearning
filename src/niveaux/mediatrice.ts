@@ -30,9 +30,9 @@ export function creerMediatrice(a: Point, b: Point): Exercice {
         titre: 'Un premier point',
         consigne: 'Construisez un point situé à la même distance de A et de B.',
         verifier: (traits) => verifierPoints(traits, a, b, 1),
-        question: 'Quel instrument garde une distance constante quand on le déplace de A vers B ?',
+        question: 'Quelle figure réunit tous les points situés à une même distance de A ?',
         methode:
-          'Réglez le compas un peu plus grand que la moitié de AB. Tracez un petit arc depuis A, puis un autre depuis B sans changer l’ouverture. Leur croisement est le point cherché.',
+          'Tracez un arc ou un cercle de centre A, avec un rayon plus grand que la moitié de AB. Cliquez le cadenas pour garder ce rayon, puis recommencez depuis B. Leur croisement est le point cherché.',
       },
       {
         titre: 'Un second point',
@@ -40,15 +40,15 @@ export function creerMediatrice(a: Point, b: Point): Exercice {
         verifier: (traits) => verifierPoints(traits, a, b, 2),
         question: 'Deux cercles de même rayon qui se coupent ont combien de points communs ?',
         methode:
-          'Recommencez de l’autre côté de AB : un arc depuis A, un arc depuis B, avec la même ouverture pour les deux.',
+          'Recommencez de l’autre côté de AB : un arc depuis A, un arc depuis B, avec le même rayon pour les deux. Deux cercles entiers donnent les deux points d’un coup.',
       },
       {
         titre: 'La médiatrice',
         consigne: 'Tracez la médiatrice en trait fort. Elle doit traverser le segment AB.',
         verifier: (traits) => verifierDroite(traits, a, b),
-        question: 'Combien de points faut-il pour placer une règle sans hésiter ?',
+        question: 'Combien de points faut-il pour tracer une droite sans hésiter ?',
         methode:
-          'Posez la règle contre vos deux croisements, en attendant à chaque fois le cercle orange. Choisissez le trait fort, puis tracez d’un croisement à l’autre.',
+          'Choisissez le trait fort et l’outil Droite. Cliquez un croisement, puis l’autre, en attendant à chaque fois le carré orange.',
       },
     ],
   }
@@ -68,11 +68,11 @@ function verifierPoints(traits: readonly Trait[], a: Point, b: Point, attendus: 
   const [depuisA, depuisB] = [centresSur(a), centresSur(b)]
 
   if (arcs.length === 0) {
-    return faux('Il n’y a encore aucun arc sur la feuille. Quel instrument sert à reporter une même distance ?')
+    return faux('Il n’y a encore aucun arc sur la feuille. Quel tracé garde une même distance autour d’un point ?')
   }
   if (depuisA.length === 0 && depuisB.length === 0) {
     return faux(
-      'Vos arcs ne partent ni de A ni de B. Où faut-il poser la pointe du compas pour mesurer une distance à A ?',
+      'Vos arcs ne partent ni de A ni de B. Où faut-il placer le centre pour garder une distance à A ?',
       surPoints(arcs.map((t) => t.centre)),
     )
   }
@@ -90,7 +90,7 @@ function verifierPoints(traits: readonly Trait[], a: Point, b: Point, attendus: 
   if (decale) {
     const proche = distance(decale, a) < distance(decale, b) ? 'A' : 'B'
     return faux(
-      `Ce croisement est plus près de ${proche} : les deux arcs n’ont pas la même ouverture. Le compas a-t-il changé entre A et B ?`,
+      `Ce croisement est plus près de ${proche} : les deux arcs n’ont pas le même rayon. L’avez-vous gardé avec le cadenas entre A et B ?`,
       surPoints(decales),
     )
   }
@@ -107,18 +107,18 @@ function verifierPoints(traits: readonly Trait[], a: Point, b: Point, attendus: 
   )
   if (paires.length === 0) {
     return faux(
-      'L’arc tracé depuis A et celui tracé depuis B n’ont pas la même ouverture. Que faut-il garder identique ?',
+      'L’arc tracé depuis A et celui tracé depuis B n’ont pas le même rayon. Que faut-il garder identique ?',
       surTraits([...depuisA, ...depuisB]),
     )
   }
   if (paires.every(([ta]) => ta.rayon <= distance(a, b) / 2)) {
     return faux(
-      'L’ouverture est trop petite : même en faisant un tour complet, ces arcs ne se croiseraient pas. Comparez-la à la moitié de AB.',
+      'Le rayon est trop petit : même en faisant un tour complet, ces arcs ne se croiseraient pas. Comparez-le à la moitié de AB.',
       surTraits(paires.flat()),
     )
   }
   return faux(
-    'L’ouverture est bonne, mais les arcs sont trop courts : ils ne se croisent pas encore. Prolongez-les.',
+    'Le rayon est bon, mais les arcs sont trop courts : ils ne se croisent pas encore. Prolongez-les.',
     surTraits(paires.flat()),
   )
 }
@@ -126,7 +126,7 @@ function verifierPoints(traits: readonly Trait[], a: Point, b: Point, attendus: 
 function verifierDroite(traits: readonly Trait[], a: Point, b: Point): Resultat {
   const segments = traits.filter((t): t is Segment => t.type === 'segment')
   if (segments.length === 0) {
-    return faux('Vos deux points sont justes, mais aucune droite n’est encore tracée à la règle.')
+    return faux('Vos deux points sont justes, mais aucune droite n’est encore tracée.')
   }
 
   const { exacts, traverse } = droitesExactes(traits, a, b)
@@ -154,7 +154,7 @@ function verifierDroite(traits: readonly Trait[], a: Point, b: Point): Resultat 
   const presque = segments.filter((s) => points.every((p) => ecartDroite(p, s) <= 5))
   if (presque.length > 0) {
     return faux(
-      'Cette droite passe tout près de vos croisements, mais pas exactement dessus. A-t-elle été placée à l’œil ? Attendez le cercle orange avant de cliquer.',
+      'Cette droite passe tout près de vos croisements, mais pas exactement dessus. A-t-elle été placée à l’œil ? Attendez le carré orange avant de cliquer.',
       [...surTraits([presque[0]!]), ...surPoints(points)],
     )
   }

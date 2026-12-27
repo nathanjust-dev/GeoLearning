@@ -283,17 +283,17 @@ export function etapesVirole(v: Virole, depart: Depart, mesures: Mesures): Etape
       titre: 'Reporter la longueur',
       consigne: 'Sur la ligne de départ, marquez le point B à la longueur développée, en partant de A.',
       verifier: (traits) => verifierLongueur(traits, v, depart),
-      question: 'Quels outils peuvent recevoir la longueur écrite dans la case ?',
+      question: 'Comment donner à un trait exactement la longueur écrite dans la case ?',
       methode:
-        'Cliquez « Repère sur la règle », puis A, puis un autre point de la ligne. Cliquez sur le repère : un petit trait marque B. Au compas : « Régler le compas », pointe en A, un petit arc qui coupe la ligne.',
+        'Cliquez le cadenas à côté de la case : la longueur est imposée. Avec Droite, cliquez A puis un endroit de la ligne : un petit trait marque B. Ou avec Arc, centre A, un petit arc qui coupe la ligne.',
     },
     {
       titre: 'Élever les perpendiculaires',
       consigne: 'Tracez une perpendiculaire à AB en A et une autre en B, du même côté.',
       verifier: (traits) => verifierPerpendiculaires(traits, cible, depart),
-      question: 'Quel instrument donne un angle droit quand on l’appuie sur une droite ?',
+      question: 'Quel outil trace à angle droit d’une droite que vous désignez ?',
       methode:
-        'Prenez l’équerre. Cliquez A puis B : elle s’appuie sur cette droite. Cliquez A pour la placer, puis longez-la en maintenant le clic. Faites de même en B, plus haut que la hauteur de la virole.',
+        'Prenez « Trait d’équerre » et cliquez la ligne AB, votre référence. Cliquez A, puis l’arrivée du trait, plus haut que la hauteur de la virole. Faites de même en B. Si la longueur est encore imposée, libérez le cadenas.',
     },
     {
       titre: 'Reporter la hauteur et fermer',
@@ -301,15 +301,15 @@ export function etapesVirole(v: Virole, depart: Depart, mesures: Mesures): Etape
       verifier: (traits) => verifierFermeture(traits, cible, depart),
       question: 'Sur quelle vue la hauteur est-elle en vraie grandeur, et avec quoi peut-on la reporter ?',
       methode:
-        'Réglez le compas sur la hauteur, avec la case ou en la prenant sur la vue de face. Pointe en A, tracez un petit arc sur la perpendiculaire. Recommencez en B sans changer l’ouverture. Joignez les deux croisements à la règle.',
+        'Écrivez la hauteur dans la case, ou prenez-la avec « Mesurer » sur la vue de face, puis cliquez le cadenas. Avec Arc, centre A, coupez la perpendiculaire. Recommencez depuis B. Libérez le cadenas et joignez les deux croisements.',
     },
     {
       titre: 'Contrôler les diagonales (facultatif)',
-      consigne: 'Comparez les diagonales AC et BD. La mesure du compas ou de la règle s’affiche en bas à droite de la feuille.',
+      consigne: 'Comparez les diagonales AC et BD. L’outil « Mesurer » donne la distance entre deux points.',
       verifier: (traits) => verifierDiagonales(traits, cible, depart, mesures),
       question: 'Si le tracé penche un peu, les deux diagonales restent-elles égales ?',
       methode:
-        'Pour mesurer : prenez le compas, cliquez « Ouverture libre », puis A. Allez sur C sans cliquer : la longueur s’affiche en bas à droite. Faites de même de B vers D et écrivez les deux longueurs. Sans mesurer : ouvrez le compas de A à C, tracez un petit arc, puis portez la même ouverture de B vers D.',
+        'Pour mesurer : prenez « Mesurer », cliquez A puis C et lisez la cote. Faites de même de B vers D et écrivez les deux longueurs. Au compas : mesurez AC, cliquez le cadenas, puis tracez un petit arc vers C depuis A et un autre vers D depuis B.',
     },
     {
       titre: 'Repasser le contour',
@@ -317,7 +317,7 @@ export function etapesVirole(v: Virole, depart: Depart, mesures: Mesures): Etape
       verifier: (traits) => verifierContour(traits, cible, depart),
       question: 'Comment distinguer, sur la tôle, la ligne à couper des traits de construction ?',
       methode:
-        'Choisissez « Trait fort ». Pour chaque côté, posez la règle contre les deux coins et tracez de l’un à l’autre. Le crayon s’arrête sur les coins.',
+        'Choisissez « Trait fort ». Libérez le cadenas. Avec Droite, cliquez un coin puis le suivant, en attendant le carré orange.',
     },
   ]
 }
@@ -378,7 +378,7 @@ export function verifierPerpendiculaires(traits: readonly Trait[], cible: Cible,
     const courts = issus.filter(droit)
     const penches = issus.filter((s) => !droit(s))
     if (penches.length > 0) {
-      return faux(`Ce trait passe bien par ${nom}, mais il n’est pas perpendiculaire à AB. L’équerre est-elle appuyée sur AB ?`, surTraits(penches))
+      return faux(`Ce trait passe bien par ${nom}, mais il n’est pas perpendiculaire à AB. AB est-elle bien votre trait de référence ?`, surTraits(penches))
     }
     if (courts.length > 0) {
       return faux(`La perpendiculaire en ${nom} est bien trop courte pour la hauteur de la virole. Prolongez-la.`, surTraits(courts))
@@ -386,7 +386,7 @@ export function verifierPerpendiculaires(traits: readonly Trait[], cible: Cible,
     const aCote = autres.filter((s) => distanceDroite(pied, s.a, s.b) <= 5 && atteint(s, pied) && distance(s.a, s.b) >= 20)
     if (aCote.length > 0) {
       return faux(
-        `Ce trait passe à côté de ${nom}. Attendez le cercle orange avant de placer l’équerre.`,
+        `Ce trait passe à côté de ${nom}. Attendez le carré orange avant de cliquer.`,
         [...surTraits(aCote), ...surPoints([pied])],
       )
     }
@@ -445,7 +445,7 @@ export function verifierFermeture(traits: readonly Trait[], cible: Cible, depart
   )
   if (hauts.length > 0) {
     return faux(
-      'Le quatrième côté passe tout près des bons points, mais pas exactement dessus. Attendez le cercle orange avant de cliquer.',
+      'Le quatrième côté passe tout près des bons points, mais pas exactement dessus. Attendez le carré orange avant de cliquer.',
       [...surTraits(hauts), ...surPoints([d[0]!, c[0]!])],
     )
   }
@@ -467,17 +467,17 @@ function verifierDiagonales(traits: readonly Trait[], cible: Cible, depart: Depa
     ].filter((m) => !m.juste)
     if (fausses.length === 0) return JUSTE
     return faux(
-      `La mesure de ${fausses.map((m) => m.nom).join(' et de ')} ne correspond pas à votre tracé. Êtes-vous bien allé d’un coin au coin opposé, en attendant le cercle orange ?`,
+      `La mesure de ${fausses.map((m) => m.nom).join(' et de ')} ne correspond pas à votre tracé. Êtes-vous bien allé d’un coin au coin opposé, en attendant le carré orange ?`,
       surPoints(fausses.flatMap((m) => m.bouts)),
     )
   }
   if (comparaisonAuCompas(traits, r) === 'moitie') {
     return faux(
-      'Une diagonale est prise au compas. Reportez la même ouverture sur l’autre : l’arc passe-t-il par le coin opposé ?',
+      'Une diagonale est reportée par un arc. Reportez le même rayon sur l’autre : l’arc passe-t-il par le coin opposé ?',
     )
   }
   return faux(
-    'Je ne vois pas encore de comparaison. Tracez un arc pour chaque diagonale, avec la même ouverture, ou écrivez les deux longueurs affichées en bas à droite.',
+    'Je ne vois pas encore de comparaison. Tracez un arc pour chaque diagonale, avec le même rayon, ou mesurez-les et écrivez les deux longueurs.',
     surPoints([r.a, r.b, r.c, r.d]),
   )
 }

@@ -63,8 +63,8 @@ describe('médiatrice : erreurs expliquées', () => {
   test('un seul côté', () => attendre([cercle(A, 80)], 0, /depuis A\. Et depuis B/))
   test('ouverture changée, arcs qui se croisent', () => attendre(cercles(80, 85), 0, /plus près de A/))
   test('ouverture changée, arcs qui ne se croisent pas', () =>
-    attendre(cercles(30, 35), 0, /pas la même ouverture/))
-  test('ouverture trop petite', () => attendre(cercles(AB / 2 - 1), 0, /trop petite/))
+    attendre(cercles(30, 35), 0, /pas le même rayon/))
+  test('ouverture trop petite', () => attendre(cercles(AB / 2 - 1), 0, /trop petit/))
   test('arcs trop courts', () =>
     attendre([arc(A, 80, 3, 0.2), arc(B, 80, 0, 0.2)], 0, /trop courts/))
   test('un seul croisement', () =>

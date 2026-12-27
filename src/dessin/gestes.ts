@@ -1,12 +1,7 @@
 import {
-  EPSILON,
-  TOUR,
-  arc,
   distance,
-  distanceDroite,
   normaliserAngle,
   segment,
-  type Arc,
   type Crayon,
   type Point,
   type Segment,
@@ -28,8 +23,7 @@ export function accrocher(p: Point, points: readonly Point[], rayon: number): Po
 }
 
 /**
- * Endroit le plus proche sur un trait droit, pour aligner exactement la règle ou l'équerre sur
- * une droite déjà tracée. Ce n'est pas un point de construction : le compas ne s'y accroche pas.
+ * Endroit le plus proche sur un trait droit, pour commencer ou finir exactement sur lui.
  */
 export function alignerSurTrait(p: Point, traits: readonly Trait[], rayon: number): Point | null {
   const projections = traits.flatMap((t) => {
@@ -40,33 +34,14 @@ export function alignerSurTrait(p: Point, traits: readonly Trait[], rayon: numbe
   return accrocher(p, projections, rayon)
 }
 
-/**
- * Position du crayon contre la règle posée sur a et b : distance signée depuis a.
- * Le crayon s'arrête exactement sur un point proche s'il est sur la même droite.
- */
-export function avanceSurRegle(
-  p: Point,
-  a: Point,
-  b: Point,
-  points: readonly Point[],
-  rayon: number,
-): number {
-  const longueur = distance(a, b)
-  const avance = (q: Point) =>
-    ((q.x - a.x) * (b.x - a.x) + (q.y - a.y) * (b.y - a.y)) / longueur
-  const libre = avance(p)
-  const alignes = points.filter((q) => distanceDroite(q, a, b) <= EPSILON)
-  const proche = accrocher(pointSurRegle(libre, a, b), alignes, rayon)
-  return proche ? avance(proche) : libre
-}
-
+/** Point situé à `avance` mm de a, vers b. */
 export function pointSurRegle(avance: number, a: Point, b: Point): Point {
   const k = avance / distance(a, b)
   return { x: a.x + k * (b.x - a.x), y: a.y + k * (b.y - a.y) }
 }
 
 /**
- * Équerre posée sur la droite ab (décision D56) : renvoie le pied de la perpendiculaire
+ * Angle droit sur la droite ab : renvoie le pied de la perpendiculaire
  * passant par le point visé, et un second point de cette perpendiculaire, à 100 mm.
  */
 export function perpendiculaire(a: Point, b: Point, vise: Point): [Point, Point] {
@@ -82,35 +57,6 @@ export function petitTrait(centre: Point, a: Point, b: Point, taille: number, cr
   const k = taille / 2 / distance(a, b)
   const [nx, ny] = [-(b.y - a.y) * k, (b.x - a.x) * k]
   return segment({ x: centre.x - nx, y: centre.y - ny }, { x: centre.x + nx, y: centre.y + ny }, crayon)
-}
-
-/** Rotation du compas en cours : l'arc couvre tout ce que la mine a parcouru. */
-export interface Rotation {
-  origine: number
-  courant: number
-  min: number
-  max: number
-}
-
-export function commencerRotation(angle: number): Rotation {
-  return { origine: angle, courant: 0, min: 0, max: 0 }
-}
-
-export function tourner(r: Rotation, angle: number): Rotation {
-  const ecart = angle - (r.origine + r.courant)
-  const courant = r.courant + (ecart - TOUR * Math.round(ecart / TOUR))
-  return { ...r, courant, min: Math.min(r.min, courant), max: Math.max(r.max, courant) }
-}
-
-export function arcDeRotation(
-  r: Rotation,
-  centre: Point,
-  rayon: number,
-  crayon: Crayon,
-): Arc | null {
-  const etendue = r.max - r.min
-  if (!(etendue * rayon > EPSILON)) return null
-  return arc(centre, rayon, r.origine + r.min, etendue, crayon)
 }
 
 /** Distance du point à la partie réellement tracée du trait. */

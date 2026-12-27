@@ -1,6 +1,8 @@
 import { ajouterTrait } from '../geometrie/fusion'
+import { ajuster } from '../geometrie/ajuster'
 import { gommer } from '../geometrie/gomme'
 import type { Point, Trait } from '../geometrie/traits'
+import { ecartTrait } from './gestes'
 
 /** Une ligne de l'arbre : un geste de l'élève, en plusieurs morceaux si la gomme y est passée. */
 export interface Ligne {
@@ -41,10 +43,10 @@ export const traitsVisibles = (a: Arbre): readonly Trait[] =>
   a.lignes.some((l) => l.cachee) ? fondre(lignesVisibles(a)) : a.traits
 
 /** Le nouveau trait se place juste avant la barre de reprise. */
-export function ajouterLigne(a: Arbre, trait: Trait, equerre = false): Arbre {
+export function ajouterLigne(a: Arbre, morceaux: readonly Trait[], equerre = false): Arbre {
   const numero = Math.max(0, ...a.lignes.map((l) => l.numero)) + 1
   const lignes = [...a.lignes]
-  lignes.splice(a.reprise, 0, { numero, morceaux: [trait], equerre })
+  lignes.splice(a.reprise, 0, { numero, morceaux, equerre })
   return construire(lignes, a.reprise + 1)
 }
 
@@ -61,6 +63,34 @@ export function gommerArbre(a: Arbre, centre: Point, rayon: number): Arbre {
     lignes.filter((l) => l.morceaux.length > 0),
     a.reprise - vides,
   )
+}
+
+/**
+ * Retire la partie d'un trait comprise entre ses deux croisements voisins (décision D98). Le trait
+ * désigné est le plus proche ; à égalité, le plus récent.
+ */
+export function ajusterArbre(
+  a: Arbre,
+  p: Point,
+  fixes: readonly Trait[],
+  rayon: number,
+): { arbre: Arbre; retire: Trait } | null {
+  let vise: { ligne: number; morceau: number; ecart: number } | null = null
+  a.lignes.forEach((l, ligne) => {
+    if (ligne >= a.reprise || l.cachee) return
+    l.morceaux.forEach((t, morceau) => {
+      const ecart = ecartTrait(p, t)
+      if (ecart <= rayon && (!vise || ecart <= vise.ecart + 1e-6)) vise = { ligne, morceau, ecart }
+    })
+  })
+  if (!vise) return null
+  const { ligne, morceau } = vise as { ligne: number; morceau: number }
+  const trait = a.lignes[ligne]!.morceaux[morceau]!
+  const autres = [...fixes, ...lignesVisibles(a).flatMap((l) => l.morceaux)].filter((t) => t !== trait)
+  const { retire, reste } = ajuster(trait, p, autres)
+  const morceaux = a.lignes[ligne]!.morceaux.flatMap((t, i) => (i === morceau ? reste : [t]))
+  const lignes = a.lignes.flatMap((l, i) => (i !== ligne ? [l] : morceaux.length > 0 ? [{ ...l, morceaux }] : []))
+  return { retire, arbre: construire(lignes, a.reprise - (a.lignes.length - lignes.length)) }
 }
 
 export function supprimerLigne(a: Arbre, numero: number): Arbre {

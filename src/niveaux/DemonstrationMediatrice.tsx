@@ -1,4 +1,4 @@
-import { Compas, PointeCrayon, Regle } from '../dessin/Instruments'
+import { Curseur, GuideCercle, Marque } from '../dessin/Guides'
 import { TraitCrayon } from '../dessin/TraitCrayon'
 import { arc, segment, type Point, type Trait } from '../geometrie/traits'
 import { Demonstration, Traits, phase } from './Demonstration'
@@ -34,7 +34,7 @@ export function DemonstrationMediatrice({ etape }: { etape: number }) {
     >
       {(t) => (
         <>
-          {etape < 2 ? <GesteCompas cote={etape === 0 ? 1 : -1} t={t} /> : <GesteRegle t={t} />}
+          {etape < 2 ? <GesteArc cote={etape === 0 ? 1 : -1} t={t} /> : <GesteDroite t={t} />}
           <g className="donnees">
             <TraitCrayon trait={segment(C, D)} zoom={1} />
           </g>
@@ -50,7 +50,7 @@ export function DemonstrationMediatrice({ etape }: { etape: number }) {
   )
 }
 
-function GesteCompas({ cote, t }: { cote: number; t: number }) {
+function GesteArc({ cote, t }: { cote: number; t: number }) {
   const { c, d } = angles(cote)
   const surC = phase(t, 0.12, 0.45)
   const surD = phase(t, 0.6, 0.93)
@@ -63,12 +63,13 @@ function GesteCompas({ cote, t }: { cote: number; t: number }) {
   return (
     <>
       <Traits traits={traces} />
-      <Compas pointe={centre} mine={sur(centre, angle)} crayon="fin" />
+      <GuideCercle centre={centre} sur={sur(centre, angle)} entier />
+      <Curseur position={sur(centre, angle)} />
     </>
   )
 }
 
-function GesteRegle({ t }: { t: number }) {
+function GesteDroite({ t }: { t: number }) {
   const [p, q] = [croisement(1), croisement(-1)]
   const [gauche, droite] = p.x < q.x ? [p, q] : [q, p]
   const avance = phase(t, 0.35, 0.95)
@@ -78,11 +79,12 @@ function GesteRegle({ t }: { t: number }) {
   }
   return (
     <>
-      {t > 0.15 && <Regle a={gauche} b={droite} crayon={crayon} />}
       <Traits
         traits={[...arcs(1), ...arcs(-1), ...(avance > 0 ? [segment(gauche, crayon, 'fort')] : [])]}
       />
-      {t > 0.25 && <PointeCrayon position={crayon} crayon="fort" />}
+      <Marque position={gauche} sorte="point" />
+      {avance === 1 && <Marque position={droite} sorte="point" />}
+      <Curseur position={crayon} />
     </>
   )
 }

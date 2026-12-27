@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import { petitTrait } from '../dessin/gestes'
-import { Compas, Equerre, PointeCrayon, Regle } from '../dessin/Instruments'
+import { AngleDroit, Bulle, Curseur, GuideCercle } from '../dessin/Guides'
 import { arc, distance, segment, type Point, type Trait } from '../geometrie/traits'
 import { Demonstration, Traits, phase } from './Demonstration'
 
@@ -58,9 +58,9 @@ function longueur(t: number) {
   const crayon = entre(A, B, k)
   return (
     <>
-      <Regle a={A} b={B} crayon={null} graduation={{ zoom: 1, repere: distance(A, B) }} />
-      <Traits traits={[base[0]!, ...(t > 0.8 ? [base[1]!] : [])]} />
-      <PointeCrayon position={crayon} crayon="fin" />
+      <Traits traits={[base[0]!, ...(k > 0 ? [segment(A, crayon)] : []), ...(k === 1 ? [base[1]!] : [])]} />
+      <Curseur position={crayon} />
+      <Bulle position={crayon} texte={`L ${distance(A, crayon).toFixed(0)}`} largeur={340} />
     </>
   )
 }
@@ -71,9 +71,9 @@ function perpendiculaires(t: number) {
   const crayon = { x: pied.x, y: pied.y - 130 * k }
   return (
     <>
-      <Equerre pied={pied} base={{ x: 1, y: 0 }} crayon={crayon} />
       <Traits traits={[...base, ...(kA > 0 ? [montant(A, kA)] : []), ...(kB > 0 ? [montant(B, kB)] : [])]} />
-      <PointeCrayon position={crayon} crayon="fin" />
+      {k > 0 && <AngleDroit pied={pied} base={{ a: A, b: B }} vers={crayon} />}
+      <Curseur position={crayon} />
     </>
   )
 }
@@ -85,21 +85,26 @@ function deuxArcs(t: number, fin: number, [o1, p1]: [Point, Point], [o2, p2]: [P
   const [o, p, k] = premier ? [o1, p1, k1] : [o2, p2, k2]
   const a = angle(o, p) - DEMI_ARC + 2 * DEMI_ARC * k
   const r = distance(o, p)
+  const mine = { x: o.x + r * Math.cos(a), y: o.y + r * Math.sin(a) }
   return {
     traits: [...(k1 > 0 ? [arcVers(o1, p1, k1)] : []), ...(k2 > 0 ? [arcVers(o2, p2, k2)] : [])],
-    compas: <Compas pointe={o} mine={{ x: o.x + r * Math.cos(a), y: o.y + r * Math.sin(a) }} crayon="fin" />,
+    guide: (
+      <>
+        <GuideCercle centre={o} sur={mine} entier />
+        <Curseur position={mine} />
+      </>
+    ),
   }
 }
 
 function hauteur(t: number) {
-  const { traits, compas } = deuxArcs(t, 0.65, [A, D], [B, C])
+  const { traits, guide } = deuxArcs(t, 0.65, [A, D], [B, C])
   const k = phase(t, 0.75, 0.97)
   const crayon = entre(D, C, k)
   return (
     <>
-      {t > 0.65 && <Regle a={D} b={C} crayon={null} />}
       <Traits traits={[...base, ...montants, ...traits, ...(k > 0 ? [segment(D, crayon)] : [])]} />
-      {t > 0.65 ? <PointeCrayon position={crayon} crayon="fin" /> : compas}
+      {t > 0.65 ? <Curseur position={crayon} /> : guide}
     </>
   )
 }
@@ -107,11 +112,11 @@ function hauteur(t: number) {
 const HAUTEURS = [arcVers(A, D), arcVers(B, C), segment(D, C)]
 
 function diagonales(t: number) {
-  const { traits, compas } = deuxArcs(t, 1, [A, C], [B, D])
+  const { traits, guide } = deuxArcs(t, 1, [A, C], [B, D])
   return (
     <>
       <Traits traits={[...base, ...montants, ...HAUTEURS, ...traits]} />
-      {compas}
+      {guide}
     </>
   )
 }
@@ -126,9 +131,8 @@ function contour(t: number) {
   if (avance > cote) forts.push(segment(p, crayon, 'fort'))
   return (
     <>
-      <Regle a={p} b={q} crayon={null} />
       <Traits traits={[...base, ...montants, ...HAUTEURS, ...forts]} />
-      <PointeCrayon position={crayon} crayon="fort" />
+      <Curseur position={crayon} />
     </>
   )
 }

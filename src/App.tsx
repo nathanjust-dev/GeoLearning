@@ -8,8 +8,6 @@ export function App() {
   const [ecran, setEcran] = useState<{ niveau: Niveau; examen: boolean } | null>(null)
   const { progression, disponible, modifier, effacer } = useProgression()
   const [rayon, setRayon] = useState<[number, number]>([0, 0])
-  /** Oublié à la fermeture de la page, pour ne pas laisser tout ouvert à l'élève suivant. */
-  const [professeur, setProfesseur] = useState(false)
   const examenEnCours = useRef(false)
   const signaler = useCallback((enCours: boolean) => {
     examenEnCours.current = enCours
@@ -28,8 +26,6 @@ export function App() {
         <Menu
           progression={progression}
           enregistrable={disponible}
-          professeur={professeur}
-          changerProfesseur={setProfesseur}
           rayon={rayon}
           changerRayon={setRayon}
           ouvrir={(niveau, examen) => aller({ niveau, examen })}
@@ -40,7 +36,7 @@ export function App() {
       </main>
     )
   }
-  const examenFerme = !professeur && !examenOuvert(suiviDe(progression, ecran.niveau.id))
+  const examenFerme = !examenOuvert(suiviDe(progression, ecran.niveau.id))
   return (
     <main>
       <header>

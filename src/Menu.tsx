@@ -1,5 +1,4 @@
-import { useState, type FormEvent } from 'react'
-import { CODE_PROFESSEUR, PARCOURS, estPret, niveauxPrets, type Fiche, type Niveau } from './parcours'
+import { PARCOURS, estPret, niveauxPrets, type Fiche, type Niveau } from './parcours'
 import { blocOuvert, estReussi, examenOuvert, suiviDe, type Progression, type Suivi } from './progression'
 import { Vignette } from './Vignette'
 
@@ -9,18 +8,16 @@ const BLOCS = PARCOURS.map((m) => ({ niveaux: niveauxPrets(m) }))
 export function Menu(props: {
   progression: Progression
   enregistrable: boolean
-  professeur: boolean
-  changerProfesseur: (ouvert: boolean) => void
   /** Sous-module affiché : rang du module, puis rang du sous-module. */
   rayon: readonly [number, number]
   changerRayon: (rayon: [number, number]) => void
   ouvrir: (niveau: Niveau, examen: boolean) => void
   effacer: () => void
 }) {
-  const { progression, professeur, rayon } = props
+  const { progression, rayon } = props
   const module = PARCOURS[rayon[0]]!
   const sousModule = module.sousModules[rayon[1]]!
-  const ouvert = (rang: number) => professeur || blocOuvert(BLOCS, rang, progression)
+  const ouvert = (rang: number) => blocOuvert(BLOCS, rang, progression)
 
   return (
     <div className="menu">
@@ -49,7 +46,6 @@ export function Menu(props: {
           </section>
         ))}
         <div className="pied">
-          <AccesProfesseur ouvert={professeur} changer={props.changerProfesseur} />
           {Object.keys(progression).length > 0 && (
             <button onClick={props.effacer}>Effacer la progression</button>
           )}
@@ -76,7 +72,6 @@ export function Menu(props: {
               niveau={n}
               suivi={suiviDe(progression, n.id)}
               ouvert={ouvert(rayon[0])}
-              professeur={professeur}
               ouvrir={props.ouvrir}
             />
           ))}
@@ -90,12 +85,11 @@ function Carte(props: {
   niveau: Niveau | Fiche
   suivi: Suivi
   ouvert: boolean
-  professeur: boolean
   ouvrir: (niveau: Niveau, examen: boolean) => void
 }) {
-  const { niveau: n, suivi, ouvert, professeur, ouvrir } = props
+  const { niveau: n, suivi, ouvert, ouvrir } = props
   const pret = estPret(n)
-  const examen = professeur || examenOuvert(suivi)
+  const examen = examenOuvert(suivi)
   return (
     <li className={pret && ouvert ? 'carte' : 'carte carte-fermee'} data-testid={`niveau-${n.id}`}>
       <Vignette nom={n.vignette} />
@@ -128,50 +122,6 @@ function Carte(props: {
         )}
       </div>
     </li>
-  )
-}
-
-function AccesProfesseur({ ouvert, changer }: { ouvert: boolean; changer: (ouvert: boolean) => void }) {
-  const [saisie, setSaisie] = useState<string | null>(null)
-  const [refuse, setRefuse] = useState(false)
-  if (ouvert) return <button onClick={() => changer(false)}>Quitter l’accès professeur</button>
-  if (saisie === null) return <button onClick={() => setSaisie('')}>Accès professeur</button>
-
-  function valider(e: FormEvent) {
-    e.preventDefault()
-    if (saisie!.trim().toUpperCase() !== CODE_PROFESSEUR) return setRefuse(true)
-    setSaisie(null)
-    changer(true)
-  }
-  return (
-    <form onSubmit={valider}>
-      <label>
-        Code professeur
-        <input
-          autoFocus
-          type="password"
-          autoComplete="off"
-          value={saisie}
-          onChange={(e) => {
-            setSaisie(e.target.value)
-            setRefuse(false)
-          }}
-        />
-      </label>
-      {refuse && <p role="alert">Ce code n’est pas le bon.</p>}
-      <div className="agir">
-        <button className="principal">Ouvrir</button>
-        <button
-          type="button"
-          onClick={() => {
-            setSaisie(null)
-            setRefuse(false)
-          }}
-        >
-          Annuler
-        </button>
-      </div>
-    </form>
   )
 }
 

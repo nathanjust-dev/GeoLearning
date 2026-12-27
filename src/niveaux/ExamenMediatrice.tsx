@@ -28,7 +28,7 @@ function Epreuve(props: ProprietesExamen & { essai: number; nouveau: () => void 
       solution={() => solutionMediatrice(a, b)}
       explication={
         <p>
-          Deux arcs de même ouverture, depuis A et depuis B, se croisent en deux points. La médiatrice est
+          Deux arcs de même rayon, depuis A et depuis B, se croisent en deux points. La médiatrice est
           la droite qui passe par ces deux points.
         </p>
       }
