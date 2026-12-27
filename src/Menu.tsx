@@ -1,4 +1,4 @@
-import { PARCOURS, estPret, niveauxPrets, type Fiche, type Niveau } from './parcours'
+import { PARCOURS, TOUT_OUVERT, estPret, niveauxPrets, type Fiche, type Niveau } from './parcours'
 import { blocOuvert, estReussi, examenOuvert, suiviDe, type Progression, type Suivi } from './progression'
 import { Vignette } from './Vignette'
 
@@ -17,7 +17,7 @@ export function Menu(props: {
   const { progression, rayon } = props
   const module = PARCOURS[rayon[0]]!
   const sousModule = module.sousModules[rayon[1]]!
-  const ouvert = (rang: number) => blocOuvert(BLOCS, rang, progression)
+  const ouvert = (rang: number) => TOUT_OUVERT || blocOuvert(BLOCS, rang, progression)
 
   return (
     <div className="menu">
@@ -55,6 +55,7 @@ export function Menu(props: {
       <div className="rayon">
         <h2>{sousModule.nom}</h2>
         <p>{module.description}</p>
+        {TOUT_OUVERT && <p>Version de développement : tous les niveaux et examens sont ouverts.</p>}
         {!ouvert(rayon[0]) && (
           <p className="avis">
             Les pièces s’ouvrent quand les niveaux indispensables de la géométrie de base sont réussis.
@@ -89,7 +90,7 @@ function Carte(props: {
 }) {
   const { niveau: n, suivi, ouvert, ouvrir } = props
   const pret = estPret(n)
-  const examen = examenOuvert(suivi)
+  const examen = TOUT_OUVERT || examenOuvert(suivi)
   return (
     <li className={pret && ouvert ? 'carte' : 'carte carte-fermee'} data-testid={`niveau-${n.id}`}>
       <Vignette nom={n.vignette} />

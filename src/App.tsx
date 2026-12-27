@@ -1,7 +1,7 @@
 import { useCallback, useRef, useState } from 'react'
 import { BoutonIcone } from './dessin/Icone'
 import { Menu } from './Menu'
-import type { Niveau } from './parcours'
+import { TOUT_OUVERT, type Niveau } from './parcours'
 import { ajouterApprentissage, ajouterExamen, examenOuvert, suiviDe, useProgression } from './progression'
 
 export function App() {
@@ -22,7 +22,7 @@ export function App() {
 
   if (!ecran) {
     return (
-      <main className="sombre">
+      <main>
         <Menu
           progression={progression}
           enregistrable={disponible}
@@ -36,7 +36,7 @@ export function App() {
       </main>
     )
   }
-  const examenFerme = !examenOuvert(suiviDe(progression, ecran.niveau.id))
+  const examenFerme = !TOUT_OUVERT && !examenOuvert(suiviDe(progression, ecran.niveau.id))
   return (
     <main>
       <header>

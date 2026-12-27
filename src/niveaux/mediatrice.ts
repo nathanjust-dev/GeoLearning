@@ -48,7 +48,7 @@ export function creerMediatrice(a: Point, b: Point): Exercice {
         verifier: (traits) => verifierDroite(traits, a, b),
         question: 'Combien de points faut-il pour tracer une droite sans hésiter ?',
         methode:
-          'Choisissez le trait fort et l’outil Droite. Cliquez un croisement, puis l’autre, en attendant à chaque fois le carré orange.',
+          'Choisissez le trait fort et l’outil Droite. Cliquez un croisement, puis l’autre, en attendant à chaque fois le carré vert.',
       },
     ],
   }
@@ -154,7 +154,7 @@ function verifierDroite(traits: readonly Trait[], a: Point, b: Point): Resultat 
   const presque = segments.filter((s) => points.every((p) => ecartDroite(p, s) <= 5))
   if (presque.length > 0) {
     return faux(
-      'Cette droite passe tout près de vos croisements, mais pas exactement dessus. A-t-elle été placée à l’œil ? Attendez le carré orange avant de cliquer.',
+      'Cette droite passe tout près de vos croisements, mais pas exactement dessus. A-t-elle été placée à l’œil ? Attendez le carré vert avant de cliquer.',
       [...surTraits([presque[0]!]), ...surPoints(points)],
     )
   }

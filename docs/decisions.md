@@ -295,3 +295,27 @@ Les icônes et les visuels restent originaux : on s'inspire de l'organisation de
 - **Mesurer** : deux points, une cote. En géométrie de base, l'écartement est pris sans afficher de valeur.
 - **Aucun outil « parallèle »** : comme la perpendiculaire en géométrie de base, elle se construit (D9).
 - **Perpendiculaire et parallèle** : toute méthode exacte est acceptée (D22), pas seulement celle des indices.
+
+## Série 20 : thème, outils et suite
+
+| N° | Sujet | Décision |
+|---|---|---|
+| D103 | Outil Point | Marque un repère auquel les outils s'accrochent. Il ne prouve aucune construction : un résultat posé dessus à l'œil reste refusé (D22, D44). |
+| D104 | Segment et Droite | Deux outils : le segment va d'un point à l'autre, la droite traverse toute la feuille. Choix fait en réalisant la demande « plus d'outils », à valider. |
+| D105 | Centres | Le centre des cercles et des arcs tracés est visible, et on peut s'y accrocher. |
+| D106 | Prolonger | Allonge ou raccourcit un trait par un bout, sans le dévier. Choix fait en réalisant la demande « plus d'outils », à valider. |
+| D107 | Thème | Bleu de traçage sombre sur toute l'application, feuille comprise. Remplace D79. |
+| D108 | Barre d'outils | Le nom est écrit sous chaque icône et l'aide s'affiche au survol. Sous la barre, un bandeau montre les clics attendus. |
+| D109 | Gomme | Retirée. Ajuster retire une partie d'un trait, Effacer le retire en entier. Remplace la gomme de D17 et D46, et complète D98. |
+| D110 | Parallèle | La méthode du losange est gardée dans les indices. Les autres méthodes exactes restent acceptées. |
+| D111 | Accès | Tous les niveaux et examens sont ouverts pendant le développement. Suspend D74 et D75, à remettre avant de donner l'application à des élèves (`TOUT_OUVERT` dans `src/parcours.ts`). |
+| D112 | Branche principale | L'étape 10 est copiée sur `main`. |
+
+### Thème, outils et angles : réalisé à l'étape 11, à valider par l'essai
+
+- **Mesurer un angle** : pour les pièces seulement, car la géométrie de base se fait sans mesurer (D13).
+- **Couleurs** : données en blanc, constructions en bleu clair, résultat en orange, accrochage en vert, centres et repères en bleu vif.
+- **Zoom** : ses boutons sont dans le coin de la feuille, pour libérer la barre d'outils.
+- **Bissectrice, report d'angle, angle de 60°** : toute méthode exacte est acceptée (D22). Pour le report et les 60°, les deux côtés de la demi-droite sont acceptés.
+- **Niveaux indispensables** : ces trois niveaux n'en font pas partie (D101).
+- **Outils non ajoutés** : parallèle, symétrie, décalage et rectangle, qui construiraient à la place de l'élève (D9).

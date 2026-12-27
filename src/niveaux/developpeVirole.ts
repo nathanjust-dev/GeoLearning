@@ -285,7 +285,7 @@ export function etapesVirole(v: Virole, depart: Depart, mesures: Mesures): Etape
       verifier: (traits) => verifierLongueur(traits, v, depart),
       question: 'Comment donner à un trait exactement la longueur écrite dans la case ?',
       methode:
-        'Cliquez le cadenas à côté de la case : la longueur est imposée. Avec Droite, cliquez A puis un endroit de la ligne : un petit trait marque B. Ou avec Arc, centre A, un petit arc qui coupe la ligne.',
+        'Cliquez le cadenas à côté de la case : la longueur est imposée. Avec Segment, cliquez A puis un endroit de la ligne : un petit trait marque B. Ou avec Arc, centre A, un petit arc qui coupe la ligne.',
     },
     {
       titre: 'Élever les perpendiculaires',
@@ -317,7 +317,7 @@ export function etapesVirole(v: Virole, depart: Depart, mesures: Mesures): Etape
       verifier: (traits) => verifierContour(traits, cible, depart),
       question: 'Comment distinguer, sur la tôle, la ligne à couper des traits de construction ?',
       methode:
-        'Choisissez « Trait fort ». Libérez le cadenas. Avec Droite, cliquez un coin puis le suivant, en attendant le carré orange.',
+        'Choisissez « Trait fort ». Libérez le cadenas. Avec Segment, cliquez un coin puis le suivant, en attendant le carré vert.',
     },
   ]
 }
@@ -386,7 +386,7 @@ export function verifierPerpendiculaires(traits: readonly Trait[], cible: Cible,
     const aCote = autres.filter((s) => distanceDroite(pied, s.a, s.b) <= 5 && atteint(s, pied) && distance(s.a, s.b) >= 20)
     if (aCote.length > 0) {
       return faux(
-        `Ce trait passe à côté de ${nom}. Attendez le carré orange avant de cliquer.`,
+        `Ce trait passe à côté de ${nom}. Attendez le carré vert avant de cliquer.`,
         [...surTraits(aCote), ...surPoints([pied])],
       )
     }
@@ -445,7 +445,7 @@ export function verifierFermeture(traits: readonly Trait[], cible: Cible, depart
   )
   if (hauts.length > 0) {
     return faux(
-      'Le quatrième côté passe tout près des bons points, mais pas exactement dessus. Attendez le carré orange avant de cliquer.',
+      'Le quatrième côté passe tout près des bons points, mais pas exactement dessus. Attendez le carré vert avant de cliquer.',
       [...surTraits(hauts), ...surPoints([d[0]!, c[0]!])],
     )
   }
@@ -467,7 +467,7 @@ function verifierDiagonales(traits: readonly Trait[], cible: Cible, depart: Depa
     ].filter((m) => !m.juste)
     if (fausses.length === 0) return JUSTE
     return faux(
-      `La mesure de ${fausses.map((m) => m.nom).join(' et de ')} ne correspond pas à votre tracé. Êtes-vous bien allé d’un coin au coin opposé, en attendant le carré orange ?`,
+      `La mesure de ${fausses.map((m) => m.nom).join(' et de ')} ne correspond pas à votre tracé. Êtes-vous bien allé d’un coin au coin opposé, en attendant le carré vert ?`,
       surPoints(fausses.flatMap((m) => m.bouts)),
     )
   }

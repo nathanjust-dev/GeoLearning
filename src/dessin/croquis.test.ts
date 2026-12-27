@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'vitest'
 import { intersections } from '../geometrie/intersections'
 import { TOUR, cercle, distance, distanceDroite, segment } from '../geometrie/traits'
-import { aLongueur, arcSuivi, suivreAngle, traitFini, viser, viserDepuis, viserPerpendiculaire } from './croquis'
+import { aLongueur, arcSuivi, centres, droiteEntiere, suivreAngle, traitFini, viser, viserDepuis, viserPerpendiculaire } from './croquis'
 
 const P = (x: number, y: number) => ({ x, y })
 const O = P(0, 0)
@@ -65,3 +65,14 @@ test('arc suivi : raccourcit au retour, passe la coupure des angles, s’arrête
   expect(arcSuivi(O, 10, 0, recul, 'fin')).toMatchObject({ debut: expect.closeTo(TOUR - 0.5), etendue: expect.closeTo(0.5) })
   expect(arcSuivi(O, 10, 0, 0, 'fin')).toBeNull()
 })
+
+test('droite entière : va d’un bord à l’autre et passe exactement par les deux points', () => {
+  for (const [a, b] of [[P(100, 100), P(150, 120)], [P(100, 100), P(100, 130)], [P(100, 100), P(60, 100)], [P(500, 100), P(600, 100)]] as const) {
+    const d = droiteEntiere(a, b, 'fin', 420, 297)
+    for (const q of [a, b]) expect(distanceDroite(q, d.a, d.b)).toBeLessThan(1e-9)
+    expect(distance(d.a, d.b)).toBeGreaterThanOrEqual(distance(a, b))
+    if (a.x < 420) for (const q of [d.a, d.b]) expect(Math.min(Math.abs(q.x), Math.abs(q.x - 420), Math.abs(q.y), Math.abs(q.y - 297))).toBeLessThan(1e-9)
+  }
+})
+test('centres : un seul par cercle superposé, aucun pour les traits droits', () =>
+  expect(centres([cercle(O, 5), cercle(O, 9), segment(O, P(1, 1)), cercle(P(3, 3), 2)])).toEqual([O, P(3, 3)]))

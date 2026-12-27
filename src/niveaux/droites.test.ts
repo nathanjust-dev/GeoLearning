@@ -77,8 +77,8 @@ describe('perpendiculaire', () => {
       const f = perp(d, p)
       const e = creerPerpendiculaire(d, p)
       expect(verifierExercice(e.etapes, [f.c, cercle(f.m, 80), cercle(f.n, 80), segment(f.q, f.q2, 'fort')]).faites).toBe(3)
-      for (const x of [d.a, d.b, f.m, f.n, f.q, f.q2, e.solution.a, e.solution.b]) expect(dedans(x)).toBe(true)
-      const { a, b } = e.solution
+      for (const x of [d.a, d.b, f.m, f.n, f.q, f.q2, e.recherche.cibles[0]!.a, e.recherche.cibles[0]!.b]) expect(dedans(x)).toBe(true)
+      const { a, b } = e.recherche.cibles[0]!
       expect((b.x - a.x) * (d.b.x - d.a.x) + (b.y - a.y) * (d.b.y - d.a.y)).toBeCloseTo(0, 6)
     }
   })
@@ -132,8 +132,8 @@ describe('parallèle', () => {
       const f = para(d, p, 1.3 * distanceDroite(p, d.a, d.b))
       const e = creerParallele(d, p)
       expect(verifierExercice(e.etapes, [f.c, petit(f.D, f.E), petit(f.E, f.Q), segment(p, f.Q, 'fort')]).faites).toBe(3)
-      for (const x of [d.a, d.b, p, f.D, f.E, f.Q, e.solution.a, e.solution.b]) expect(dedans(x)).toBe(true)
-      expect(distanceDroite(e.solution.a, d.a, d.b)).toBeCloseTo(distanceDroite(e.solution.b, d.a, d.b), 9)
+      for (const x of [d.a, d.b, p, f.D, f.E, f.Q, e.recherche.cibles[0]!.a, e.recherche.cibles[0]!.b]) expect(dedans(x)).toBe(true)
+      expect(distanceDroite(e.recherche.cibles[0]!.a, d.a, d.b)).toBeCloseTo(distanceDroite(e.recherche.cibles[0]!.b, d.a, d.b), 9)
     }
   })
   test('bilan d’examen', () => {

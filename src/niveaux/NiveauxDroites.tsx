@@ -1,12 +1,12 @@
 import { useState } from 'react'
 import { corrigerDroite } from './correction'
 import { DemonstrationParallele, DemonstrationPerpendiculaire } from './DemonstrationDroites'
-import { creerParallele, creerPerpendiculaire, figureParallele, figurePerpendiculaire, type ExerciceDroite } from './droites'
+import { cibleRetenue, creerParallele, creerPerpendiculaire, figureParallele, figurePerpendiculaire, type ExerciceDroite } from './droites'
 import { Examen } from './Examen'
 import { NiveauGeometrie } from './NiveauGeometrie'
 import type { ProprietesExamen, ProprietesNiveau } from './types'
 
-const COMMUN = {
+export const COMMUN = {
   recommencer: 'Recommencer avec une autre figure',
   boutonExemple: 'Voir le geste sur une autre figure',
 }
@@ -42,14 +42,14 @@ const PARALLELE = {
 export const NiveauPerpendiculaire = (props: ProprietesNiveau) => <NiveauGeometrie {...props} contenu={PERPENDICULAIRE} />
 export const NiveauParallele = (props: ProprietesNiveau) => <NiveauGeometrie {...props} contenu={PARALLELE} />
 
-interface Sujet {
+export interface Sujet {
   titre: string
   enonce: string
   explication: string
   creer: (essai: number) => ExerciceDroite
 }
 
-function ExamenDroite({ sujet, ...props }: ProprietesExamen & { sujet: Sujet }) {
+export function ExamenDroite({ sujet, ...props }: ProprietesExamen & { sujet: Sujet }) {
   const [essai, setEssai] = useState(1)
   return <Epreuve key={essai} {...props} sujet={sujet} essai={essai} nouveau={() => setEssai((n) => n + 1)} />
 }
@@ -63,7 +63,7 @@ function Epreuve({ sujet, essai, ...props }: ProprietesExamen & { sujet: Sujet; 
       enonce={<p>{sujet.enonce} Laissez vos constructions visibles et tracez le résultat en trait fort.</p>}
       donnees={exercice.donnees}
       corriger={(traits) => corrigerDroite(traits, exercice)}
-      solution={() => [exercice.solution]}
+      solution={(traits) => [cibleRetenue(traits, exercice.recherche)]}
       explication={<p>{sujet.explication}</p>}
     />
   )

@@ -4,7 +4,9 @@ import {
   ARBRE_VIDE,
   ajouterLigne,
   ajusterArbre,
-  gommerArbre,
+  ajouterPoint,
+  prolongerArbre,
+  saisirBout,
   modifierLigne,
   nommerLigne,
   reprendre,
@@ -45,15 +47,24 @@ describe('arbre de construction', () => {
     const c = modifierLigne(trois, 2, { cachee: true })
     expect(c.traits).toBe(trois.traits)
     expect(traitsVisibles(c)).toEqual([h(0), h(20)])
-    expect(gommerArbre(c, P(50, 10), 3)).toBe(c)
   })
-  test('la gomme coupe la ligne touchée, et retire celle qui est vide', () => {
-    const g = gommerArbre(trois, P(50, 10), 3)
-    expect(g.lignes[1]!.morceaux).toHaveLength(2)
-    expect(g.reprise).toBe(3)
-    const petit = ajouterLigne(trois, [segment(P(200, 0), P(202, 0))])
-    expect(gommerArbre(petit, P(201, 0), 5)).toMatchObject({ reprise: 3, traits: trois.traits })
-    expect(gommerArbre(reprendre(trois, 1), P(50, 10), 3).traits).toEqual([h(0)])
+  test('un point a sa ligne, sans compter comme un trait construit', () => {
+    const a = ajouterPoint(trois, P(5, 5))
+    expect(a.traits).toEqual(trois.traits)
+    expect(nommerLigne(a.lignes[3]!, false, true)).toBe('Point 4')
+    expect(ajouterPoint(a, P(5, 5))).toBe(a)
+    expect(supprimerLigne(a, 4).lignes).toHaveLength(3)
+  })
+  test('prolonger : étire le bout saisi, un seul trait change', () => {
+    const p = saisirBout(trois, P(97, 11), 3)!
+    expect(p).toEqual({ numero: 2, morceau: 0, bout: 'fin' })
+    const r = prolongerArbre(trois, p, P(151, 14), [segment(P(150, 0), P(150, 30))], 3)!
+    expect(r.trait).toEqual(segment(P(0, 10), P(150, 10)))
+    expect(r.arbre.traits).toEqual([h(0), r.trait, h(20)])
+    expect(saisirBout(trois, P(50, 5), 3)).toBeNull()
+    const c = ajouterLigne(trois, [cercle(P(97, 21), 10)])
+    expect(saisirBout(c, P(97, 11), 3)).toEqual(p)
+    expect(saisirBout(c, P(97, 31), 3)).toBeNull()
   })
   test('ajuster : coupe entre les croisements, sans toucher aux données ni aux traits cachés', () => {
     const v = [segment(P(30, -5), P(30, 5)), segment(P(70, -5), P(70, 5))]

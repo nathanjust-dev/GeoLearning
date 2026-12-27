@@ -1,22 +1,37 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type PointerEvent, type ReactNode } from 'react'
 import { lireNombre } from '../calcul/calcul'
 import { estDejaTrace } from '../geometrie/fusion'
-import { EPSILON, cercle, distance, type Crayon, type Point, type Segment, type Trait } from '../geometrie/traits'
+import { bouts } from '../geometrie/prolonger'
+import {
+  EPSILON,
+  cercle,
+  distance,
+  normaliserAngle,
+  type Crayon,
+  type Point,
+  type Segment,
+  type Trait,
+} from '../geometrie/traits'
 import {
   ajouterLigne,
+  ajouterPoint,
   ajusterArbre,
-  gommerArbre,
   lignesVisibles,
   modifierLigne,
+  prolongerArbre,
   reprendre,
+  saisirBout,
   supprimerLigne,
   traitsVisibles,
-  type Arbre,
+  type Genre,
+  type Poignee,
 } from './arbre'
 import { Cotation, type Cote } from './Cotation'
 import {
   aLongueur,
   arcSuivi,
+  centres,
+  droiteEntiere,
   pointsConstruits,
   suivreAngle,
   traitFini,
@@ -26,8 +41,8 @@ import {
   type Visee,
 } from './croquis'
 import { ecartTrait } from './gestes'
-import { AngleDroit, Bulle, GuideCercle, GuideDroit, Marque } from './Guides'
-import { BoutonIcone, type NomIcone } from './Icone'
+import { AngleDroit, Bulle, GuideAngle, GuideCercle, GuideDroit, Marque } from './Guides'
+import { BoutonIcone, Icone } from './Icone'
 import { MenuContextuel, type ActionMenu } from './MenuContextuel'
 import { TraitCrayon } from './TraitCrayon'
 import type { Dessin } from './useDessin'
@@ -55,10 +70,10 @@ export interface Etiquette {
 /** Endroit signalé par la correction. */
 export type Repere = { type: 'point'; point: Point } | { type: 'trait'; trait: Trait }
 
-type OutilDeTrace = 'droite' | 'cercle' | 'arc' | 'perpendiculaire' | 'mesurer'
-type Outil = 'selection' | OutilDeTrace | 'ajuster' | 'gomme' | 'main'
+type OutilDeTrace = 'point' | 'segment' | 'droite' | 'cercle' | 'arc' | 'perpendiculaire' | 'mesurer' | 'angle'
+type Outil = 'selection' | OutilDeTrace | 'ajuster' | 'prolonger' | 'effacer' | 'main'
 
-/** Tracé en cours : les points déjà cliqués, et ceux que l'élève a touches pour s'aligner. */
+/** Tracé en cours : les points déjà cliqués, et ceux que l'élève a survolés pour s'aligner. */
 interface Trace {
   points: readonly Point[]
   survoles: readonly Point[]
@@ -67,21 +82,158 @@ interface Trace {
 /** Distances en pixels, donc indépendantes du zoom. */
 const ACCROCHAGE = 12
 const SEUIL_MOUVEMENT = 4
-const RAYON_GOMME = 9
 /** Écart sous lequel un trait est considéré comme désigné par la souris. */
 const CONTACT = 10
 
-/** Outils de croquis (décision D95). `pieces` : absent de la géométrie de base (décision D14). */
-const OUTILS: { outil: Outil; nom: string; touche: string; lot: string; pieces?: boolean }[] = [
-  { outil: 'selection', nom: 'Sélection', touche: 'S', lot: 'Tracer' },
-  { outil: 'droite', nom: 'Droite', touche: 'D', lot: 'Tracer' },
-  { outil: 'cercle', nom: 'Cercle', touche: 'C', lot: 'Tracer' },
-  { outil: 'arc', nom: 'Arc', touche: 'A', lot: 'Tracer' },
-  { outil: 'perpendiculaire', nom: 'Trait d’équerre', touche: 'E', lot: 'Tracer', pieces: true },
-  { outil: 'ajuster', nom: 'Ajuster', touche: 'T', lot: 'Modifier' },
-  { outil: 'gomme', nom: 'Gomme', touche: 'G', lot: 'Modifier' },
+interface FicheOutil {
+  outil: Outil
+  nom: string
+  court: string
+  touche: string
+  lot: string
+  aide: string
+  /** Absent de la géométrie de base, qui se construit sans mesurer (décisions D13 et D14). */
+  pieces?: boolean
+}
+
+/** Outils de croquis (décision D95). Aucun ne construit à la place de l'élève (décision D9). */
+const OUTILS: FicheOutil[] = [
+  {
+    outil: 'selection',
+    nom: 'Sélection',
+    court: 'Sélection',
+    touche: 'V',
+    lot: 'Choisir',
+    aide: 'Choisir un trait pour le cacher, le renommer ou le supprimer.',
+  },
+  {
+    outil: 'point',
+    nom: 'Point',
+    court: 'Point',
+    touche: 'P',
+    lot: 'Tracer',
+    aide: 'Marquer un repère, auquel les autres outils s’accrochent.',
+  },
+  {
+    outil: 'segment',
+    nom: 'Segment',
+    court: 'Segment',
+    touche: 'S',
+    lot: 'Tracer',
+    aide: 'Un trait droit, d’un point à un autre.',
+  },
+  {
+    outil: 'droite',
+    nom: 'Droite',
+    court: 'Droite',
+    touche: 'D',
+    lot: 'Tracer',
+    aide: 'Une droite par deux points, prolongée jusqu’aux bords de la feuille.',
+  },
+  {
+    outil: 'cercle',
+    nom: 'Cercle',
+    court: 'Cercle',
+    touche: 'C',
+    lot: 'Tracer',
+    aide: 'Un cercle entier : son centre, puis un point du cercle.',
+  },
+  {
+    outil: 'arc',
+    nom: 'Arc',
+    court: 'Arc',
+    touche: 'A',
+    lot: 'Tracer',
+    aide: 'Une partie de cercle, comme un coup de compas : centre, début, fin.',
+  },
+  {
+    outil: 'perpendiculaire',
+    nom: 'Trait d’équerre',
+    court: 'Équerre',
+    touche: 'E',
+    lot: 'Tracer',
+    aide: 'Un trait à 90° d’un trait déjà présent.',
+    pieces: true,
+  },
+  {
+    outil: 'ajuster',
+    nom: 'Ajuster',
+    court: 'Ajuster',
+    touche: 'T',
+    lot: 'Modifier',
+    aide: 'Retirer la partie d’un trait comprise entre deux croisements.',
+  },
+  {
+    outil: 'prolonger',
+    nom: 'Prolonger',
+    court: 'Prolonger',
+    touche: 'R',
+    lot: 'Modifier',
+    aide: 'Allonger ou raccourcir un trait par un bout, sans le dévier.',
+  },
+  {
+    outil: 'effacer',
+    nom: 'Effacer',
+    court: 'Effacer',
+    touche: 'G',
+    lot: 'Modifier',
+    aide: 'Supprimer un trait entier ou un point.',
+  },
 ]
-const DE_TRACE: readonly Outil[] = ['droite', 'cercle', 'arc', 'perpendiculaire', 'mesurer']
+const MESURER: FicheOutil = {
+  outil: 'mesurer',
+  nom: 'Mesurer',
+  court: 'Mesurer',
+  touche: 'M',
+  lot: 'Mesurer',
+  aide: 'La distance entre deux points. Elle se place dans la case.',
+  pieces: true,
+}
+const ECARTEMENT: FicheOutil = {
+  outil: 'mesurer',
+  nom: 'Prendre un écartement',
+  court: 'Écartement',
+  touche: 'M',
+  lot: 'Écartement',
+  aide: 'Prendre l’ouverture du compas entre deux points, sans la chiffrer.',
+}
+const ANGLE: FicheOutil = {
+  outil: 'angle',
+  nom: 'Mesurer un angle',
+  court: 'Angle',
+  touche: 'O',
+  lot: 'Mesurer',
+  aide: 'L’angle entre deux directions : sommet, premier côté, second côté.',
+  pieces: true,
+}
+const DEPLACER: FicheOutil = {
+  outil: 'main',
+  nom: 'Déplacer',
+  court: 'Déplacer',
+  touche: 'molette enfoncée',
+  lot: 'Vue',
+  aide: 'Faire glisser la feuille.',
+}
+
+const DE_TRACE: readonly Outil[] = [
+  'point',
+  'segment',
+  'droite',
+  'cercle',
+  'arc',
+  'perpendiculaire',
+  'mesurer',
+  'angle',
+]
+/** Outils qui suivent un alignement, et ceux dont on peut imposer la longueur. */
+const ALIGNES: readonly Outil[] = ['segment', 'droite']
+const GENRES: Partial<Record<Outil, Genre>> = {
+  segment: 'segment',
+  droite: 'droite',
+  perpendiculaire: 'equerre',
+  cercle: 'rond',
+  arc: 'rond',
+}
 
 const AUCUN_REPERE: readonly Repere[] = []
 const AUCUN_TRAIT: readonly Trait[] = []
@@ -123,8 +275,11 @@ export function Feuille({
   const zone = useRef<SVGSVGElement>(null)
   const [taille, setTaille] = useState({ largeur: 0, hauteur: 0 })
   const [vue, setVue] = useState<Vue | null>(null)
-  const [outilChoisi, setOutil] = useState<Outil>('droite')
+  const [outilChoisi, setOutil] = useState<Outil>('segment')
   const outil = verrouillee ? 'main' : outilChoisi
+  const outils = [...OUTILS, ...(outilsPieces ? [MESURER, ANGLE] : [ECARTEMENT])].filter(
+    (o) => outilsPieces || !o.pieces,
+  )
   const [crayon, setCrayon] = useState<Crayon>('fin')
   const [souris, setSouris] = useState<Point | null>(null)
 
@@ -134,6 +289,10 @@ export function Feuille({
   /** Trait auquel le trait d'équerre est perpendiculaire. Il sert jusqu'à Échap. */
   const [base, setBase] = useState<Segment | null>(null)
   const [mesuree, setMesuree] = useState<{ a: Point; b: Point } | null>(null)
+
+  const [angleMesure, setAngleMesure] = useState<readonly [Point, Point, Point] | null>(null)
+  /** Bout de trait saisi par l'outil « Prolonger ». */
+  const [saisie, setSaisie] = useState<Poignee | null>(null)
 
   /** Longueur ou rayon à reporter. `mm` garde la valeur exacte, `texte` ce qui est écrit. */
   const [longueur, setLongueur] = useState<{ texte: string; mm: number | null }>({ texte: '', mm: null })
@@ -147,16 +306,28 @@ export function Feuille({
   const fermerMenu = useCallback(() => setMenu(null), [])
   const champLongueur = useRef<HTMLInputElement>(null)
 
-  /** Seuls les traits visibles s'affichent, s'accrochent et se gomment. */
+  /** Seuls les traits visibles s'affichent, s'accrochent et se modifient. */
   const traits = useMemo(() => traitsVisibles(arbre), [arbre])
-  const [gommage, setGommage] = useState<Arbre | null>(null)
-  const glisse = useRef<{ type: 'vue'; ecran: Point; vue: Vue } | { type: 'gomme'; dernier: Point; arbre: Arbre } | null>(null)
+  const glisse = useRef<{ ecran: Point; vue: Vue } | null>(null)
   /** Bouton enfoncé pendant un tracé. `fini` : ce clic a déjà terminé quelque chose. */
   const appui = useRef<{ ecran: Point; bouge: boolean; fini: boolean } | null>(null)
 
   const fixes = useMemo(() => [...donnees.traits, ...(donnees.lignes ?? []).map((l) => l.trait)], [donnees])
   const tous = useMemo(() => [...fixes, ...traits], [fixes, traits])
-  const points = useMemo(() => pointsConstruits(donnees.points.map((p) => p.position), tous), [donnees, tous])
+  /** Points placés et centres : on s'y accroche, mais ils ne prouvent aucune construction (D103, D105). */
+  const places = useMemo(() => lignesVisibles(arbre).filter((l) => l.point), [arbre])
+  const milieux = useMemo(() => centres(traits), [traits])
+  const points = useMemo(
+    () => [
+      ...pointsConstruits(
+        donnees.points.map((p) => p.position),
+        tous,
+      ),
+      ...milieux,
+      ...places.map((l) => l.point!),
+    ],
+    [donnees, tous, milieux, places],
+  )
 
   useEffect(() => {
     const element = zone.current!
@@ -194,8 +365,10 @@ export function Feuille({
   // Nouvel énoncé : rien ne doit rester du dessin précédent.
   useEffect(() => {
     setTrace(null)
+    setSaisie(null)
     setBase(null)
     setMesuree(null)
+    setAngleMesure(null)
     setImpose(false)
     setLongueur({ texte: '', mm: null })
   }, [donnees])
@@ -214,9 +387,8 @@ export function Feuille({
       return e.preventDefault()
     }
     if (e.altKey) return
-    const raccourci = OUTILS.find((o) => o.touche.toLowerCase() === touche)
-    if (raccourci && (outilsPieces || !raccourci.pieces)) changerOutil(raccourci.outil)
-    else if (touche === 'm') changerOutil('mesurer')
+    const raccourci = outils.find((o) => o.touche.toLowerCase() === touche)
+    if (raccourci) changerOutil(raccourci.outil)
     else if (touche === 'escape') lacher()
     else if (touche === '1' || e.code === 'Digit1') setCrayon('fin')
     else if (touche === '2' || e.code === 'Digit2') setCrayon('fort')
@@ -232,14 +404,14 @@ export function Feuille({
 
   /** Annuler ou rétablir pendant un tracé abandonne seulement ce tracé. */
   function revenir(action: () => void) {
-    if (trace) abandonner()
+    if (trace || saisie) abandonner()
     else if (!glisse.current) action()
   }
 
   /** Échap : abandonne le tracé, puis oublie le trait de référence, puis lâche l'outil. */
   function lacher() {
-    if (trace || glisse.current) abandonner()
-    else if (base || mesuree) changerOutil(outil)
+    if (trace || saisie || glisse.current) abandonner()
+    else if (base || mesuree || angleMesure) changerOutil(outil)
     else if (outil !== 'selection') changerOutil('selection')
     else setChoisi(null)
   }
@@ -250,9 +422,11 @@ export function Feuille({
     setSurvole(null)
   }
 
-  /** Ligne de l'arbre dont un trait passe sous la souris. La plus récente l'emporte. */
+  /** Ligne de l'arbre désignée par la souris. Un point passe avant un trait, et le plus récent l'emporte. */
   function ligneSous(p: Point, v: Vue): number | null {
     let meilleure: { numero: number; ecart: number } | null = null
+    const point = [...places].reverse().find((l) => distance(l.point!, p) * v.zoom <= CONTACT)
+    if (point) return point.numero
     for (const l of lignesVisibles(arbre)) {
       const ecart = Math.min(...l.morceaux.map((t) => ecartTrait(p, t))) * v.zoom
       if (ecart <= CONTACT && (!meilleure || ecart <= meilleure.ecart + 0.01)) meilleure = { numero: l.numero, ecart }
@@ -265,7 +439,9 @@ export function Feuille({
     const ligne = arbre.lignes[rang]
     if (!ligne) {
       return [
-        ...(outil === 'selection' ? [] : [{ nom: 'Lâcher l’outil', touche: 'Échap', faire: () => changerOutil('selection') }]),
+        ...(outil === 'selection'
+          ? []
+          : [{ nom: 'Lâcher l’outil', touche: 'Échap', faire: () => changerOutil('selection') }]),
         { nom: 'Tout voir', touche: 'F', faire: () => setVue(toutVoir(donnees, taille)) },
         ...(arbre.reprise < arbre.lignes.length
           ? [{ nom: 'Reprendre à la fin', faire: () => enregistrer(reprendre(arbre, arbre.lignes.length)) }]
@@ -288,7 +464,7 @@ export function Feuille({
     glisse.current = null
     appui.current = null
     setTrace(null)
-    setGommage(null)
+    setSaisie(null)
   }
 
   function changerOutil(nouveau: Outil) {
@@ -296,6 +472,7 @@ export function Feuille({
     setOutil(nouveau)
     setBase(null)
     setMesuree(null)
+    setAngleMesure(null)
   }
 
   // --- Tracé --------------------------------------------------------------------------
@@ -309,7 +486,12 @@ export function Feuille({
     const imposer = (vise: Visee, l: number | null): Visee =>
       l === null || !a || distance(a, vise.point) <= EPSILON ? vise : { ...vise, point: aLongueur(a, vise.point, l) }
 
-    if (a && outil === 'droite') return imposer(viserDepuis(a, p, trace!.survoles, points, tous, rayon), longueurDroite)
+    if (a && ALIGNES.includes(outil)) {
+      return imposer(
+        viserDepuis(a, p, trace!.survoles, points, tous, rayon),
+        outil === 'segment' ? longueurDroite : null,
+      )
+    }
     if (a && outil === 'perpendiculaire' && base) {
       return imposer(viserPerpendiculaire(a, base, p, points, tous, rayon), longueurDroite)
     }
@@ -343,7 +525,8 @@ export function Feuille({
     }
     if (distance(a, p) * v.zoom <= SEUIL_MOUVEMENT) return null
     if (outil === 'cercle') return [cercle(a, distance(a, p), crayon)]
-    if (outil === 'droite' || outil === 'perpendiculaire') return traitFini(a, p, crayon, longueurDroite !== null)
+    if (outil === 'droite') return [droiteEntiere(a, p, crayon, donnees.largeur, donnees.hauteur)]
+    if (outil === 'segment' || outil === 'perpendiculaire') return traitFini(a, p, crayon, longueurDroite !== null)
     return null
   }
 
@@ -356,10 +539,15 @@ export function Feuille({
     }
     const angle = angleVers(libre, v)
     const { point } = viserAvecOutil(libre, v, angle)
+    if (outil === 'point') {
+      const avec = ajouterPoint(arbre, point)
+      if (avec !== arbre) enregistrer(avec)
+      return true
+    }
     const traces = resultat(point, v, angle)
     if (traces) {
       if (traces.some((t) => !estDejaTrace(traits, t))) {
-        enregistrer(ajouterLigne(arbre, traces, outil === 'perpendiculaire'))
+        enregistrer(ajouterLigne(arbre, traces, GENRES[outil]))
       }
       const rond = traces[0]!
       // Le dernier rayon reste disponible, comme un compas gardé ouvert (décision D11).
@@ -367,8 +555,13 @@ export function Feuille({
       setTrace(null)
       return true
     }
-    const a = trace?.points[0]
+    const [a, cote] = trace?.points ?? []
     if (a && distance(a, point) * v.zoom <= SEUIL_MOUVEMENT) return false
+    if (a && cote && outil === 'angle') {
+      setAngleMesure([a, cote, point])
+      setTrace(null)
+      return true
+    }
     if (a && outil === 'mesurer') {
       setMesuree({ a, b: point })
       retenir(distance(a, point))
@@ -377,6 +570,7 @@ export function Feuille({
     }
     if (trace && trace.points.length >= 2) return false
     setMesuree(null)
+    setAngleMesure(null)
     setParcouru(0)
     setTrace({ points: [...(trace?.points ?? []), point], survoles: [] })
     return false
@@ -390,7 +584,7 @@ export function Feuille({
     const libre = versFeuille(vue, ecran)
     if (e.button === 1 || (e.button === 0 && outil === 'main')) {
       e.preventDefault()
-      glisse.current = { type: 'vue', ecran, vue }
+      glisse.current = { ecran, vue }
     } else if (e.button !== 0) {
       return
     } else if (outil === 'selection') {
@@ -399,10 +593,14 @@ export function Feuille({
       const coupe = ajusterArbre(arbre, libre, fixes, CONTACT / vue.zoom)
       if (coupe) enregistrer(coupe.arbre)
       return
-    } else if (outil === 'gomme') {
-      const reste = gommerArbre(arbre, libre, RAYON_GOMME / vue.zoom)
-      setGommage(reste)
-      glisse.current = { type: 'gomme', dernier: libre, arbre: reste }
+    } else if (outil === 'effacer') {
+      const numero = ligneSous(libre, vue)
+      if (numero !== null) supprimer(numero)
+      return
+    } else if (outil === 'prolonger') {
+      if (!saisie) setSaisie(saisirBout(arbre, libre, CONTACT / vue.zoom))
+      else etirer(saisie, libre, vue)
+      appui.current = { ecran, bouge: false, fini: saisie !== null }
     } else {
       appui.current = { ecran, bouge: false, fini: placer(libre, vue) }
     }
@@ -410,30 +608,26 @@ export function Feuille({
     setSouris(libre)
   }
 
+  function etirer(poignee: Poignee, libre: Point, v: Vue) {
+    const suite = prolongerArbre(arbre, poignee, libre, fixes, ACCROCHAGE / v.zoom)
+    if (!suite) return
+    enregistrer(suite.arbre)
+    setSaisie(null)
+  }
+
   function bouger(e: PointerEvent<SVGSVGElement>) {
     if (!vue) return
     const ecran = positionEcran(e.currentTarget, e)
     const libre = versFeuille(vue, ecran)
     const g = glisse.current
-    if (g?.type === 'vue') {
+    if (g) {
       return setVue({ zoom: g.vue.zoom, dx: g.vue.dx + ecran.x - g.ecran.x, dy: g.vue.dy + ecran.y - g.ecran.y })
     }
     setSouris(libre)
-    if (g) {
-      const rayon = RAYON_GOMME / vue.zoom
-      const pas = Math.max(1, Math.ceil(distance(g.dernier, libre) / (rayon / 2)))
-      for (let i = 1; i <= pas; i++) {
-        const k = i / pas
-        const centre = { x: g.dernier.x + k * (libre.x - g.dernier.x), y: g.dernier.y + k * (libre.y - g.dernier.y) }
-        g.arbre = gommerArbre(g.arbre, centre, rayon)
-      }
-      g.dernier = libre
-      return setGommage(g.arbre)
-    }
     if (appui.current && distance(ecran, appui.current.ecran) > SEUIL_MOUVEMENT) appui.current.bouge = true
     if (!trace) return
     setParcouru(angleVers(libre, vue))
-    const touche = outil === 'droite' ? viser(libre, points, [], ACCROCHAGE / vue.zoom) : null
+    const touche = ALIGNES.includes(outil) ? viser(libre, points, [], ACCROCHAGE / vue.zoom) : null
     if (touche?.sorte === 'point' && !trace.survoles.includes(touche.point)) {
       setTrace({ ...trace, survoles: [...trace.survoles, touche.point] })
     }
@@ -441,14 +635,13 @@ export function Feuille({
 
   /** Relâcher après avoir glissé vaut un clic : on trace aussi en maintenant le bouton (D89). */
   function terminer(e: PointerEvent<SVGSVGElement>) {
-    const [g, a] = [glisse.current, appui.current]
+    const a = appui.current
     glisse.current = null
     appui.current = null
-    if (g?.type === 'gomme') {
-      enregistrer(g.arbre)
-      setGommage(null)
-    }
-    if (vue && a?.bouge && !a.fini && trace) placer(versFeuille(vue, positionEcran(e.currentTarget, e)), vue)
+    if (!vue || !a?.bouge || a.fini) return
+    const libre = versFeuille(vue, positionEcran(e.currentTarget, e))
+    if (saisie) etirer(saisie, libre, vue)
+    else if (trace) placer(libre, vue)
   }
 
   // --- Affichage ----------------------------------------------------------------------
@@ -459,76 +652,124 @@ export function Feuille({
   const apercu = visee && vue ? resultat(visee.point, vue, parcouru) : null
   const baseVisee = vue && souris && choixBase ? segmentSous(souris, tous, vue) : base
   const coupe = vue && souris && outil === 'ajuster' ? ajusterArbre(arbre, souris, fixes, CONTACT / vue.zoom) : null
+  const aEffacer = vue && souris && outil === 'effacer' ? ligneSous(souris, vue) : null
+  const poignee =
+    vue && souris && outil === 'prolonger' ? (saisie ?? saisirBout(arbre, souris, CONTACT / vue.zoom)) : null
+  const etire =
+    saisie && vue && souris ? prolongerArbre(arbre, saisie, souris, fixes, ACCROCHAGE / vue.zoom)?.trait : null
+  const saisi = poignee && (etire ?? arbre.lignes.find((l) => l.numero === poignee.numero)?.morceaux[poignee.morceau])
+  const boutSaisi = poignee && saisi && bouts(saisi)[poignee.bout === 'debut' ? 0 : 1]
   const [depart, debutArc] = trace?.points ?? []
+  const angle =
+    angleMesure ??
+    (outil === 'angle' && depart && debutArc && visee ? ([depart, debutArc, visee.point] as const) : null)
   const e = (p: Point) => versEcran(vue!, p)
 
   // Mesure en direct (décision D63), réservée aux pièces : la géométrie de base se fait sans mesurer.
-  let mesure: { nom: string; symbole: string; valeur: number } | null = null
-  if (visee && (outil === 'cercle' || outil === 'arc')) {
+  let mesure: { nom: string; symbole: string; valeur: number; unite?: string } | null = null
+  if (angle) mesure = { nom: 'Angle', symbole: '∠', valeur: ecartAngle(...angle), unite: '°' }
+  else if (visee && (outil === 'cercle' || outil === 'arc')) {
     const r = debutArc && depart ? distance(depart, debutArc) : (imposee ?? (depart && distance(depart, visee.point)))
     if (r) mesure = { nom: 'Rayon', symbole: 'R', valeur: r }
-  } else if (visee && depart) {
+  } else if (visee && depart && outil !== 'droite' && outil !== 'angle') {
     mesure = { nom: outil === 'mesurer' ? 'Écart' : 'Longueur', symbole: 'L', valeur: distance(depart, visee.point) }
   } else if (mesuree) {
     mesure = { nom: 'Écart', symbole: 'L', valeur: distance(mesuree.a, mesuree.b) }
   }
   const bulle = [
     visee && NOMS_VISEE[outil === 'perpendiculaire' && depart && visee.sorte === 'aligne' ? 'equerre' : visee.sorte],
-    outilsPieces && visee && mesure && `${mesure.symbole} ${arrondi(mesure.valeur)}`,
-    visee && imposee !== null && mesure && (outil === 'cercle' || outil === 'arc' || longueurDroite !== null) &&
-      outil !== 'mesurer' && (outilsPieces ? 'imposé' : 'rayon gardé'),
+    outilsPieces && visee && mesure && `${mesure.symbole} ${arrondi(mesure.valeur)}${mesure.unite ?? ''}`,
+    visee &&
+      imposee !== null &&
+      mesure &&
+      (outil === 'cercle' ||
+        outil === 'arc' ||
+        (longueurDroite !== null && (outil === 'segment' || outil === 'perpendiculaire'))) &&
+      (outilsPieces ? 'imposé' : 'rayon gardé'),
   ].filter(Boolean)
+
+  const actif = [...outils, DEPLACER].find((o) => o.outil === outil)!
+  const clics = trace?.points.length ?? 0
+  const { etapes, rang } = etapesDe(outil, {
+    clics,
+    base: base !== null,
+    imposee: imposee !== null,
+    saisie: saisie !== null,
+  })
+  const bouton = (o: FicheOutil) => (
+    <BoutonIcone
+      key={o.nom}
+      icone={o.outil}
+      nom={o.nom}
+      court={o.court}
+      aide={o.aide}
+      touche={o.touche}
+      actif={outil === o.outil}
+      onClick={() => changerOutil(o.outil)}
+    />
+  )
 
   return (
     <div className="atelier">
       <div className="outils" role="toolbar" aria-label="Outils">
         {!verrouillee && (
           <>
-            {['Tracer', 'Modifier'].map((lot) => (
+            {['Choisir', 'Tracer'].map((lot) => (
               <Lot key={lot} nom={lot}>
-                {OUTILS.filter((o) => o.lot === lot && (outilsPieces || !o.pieces)).map((o) => (
-                  <BoutonIcone
-                    key={o.outil}
-                    icone={o.outil as NomIcone}
-                    nom={o.nom}
-                    touche={o.touche}
-                    actif={outil === o.outil}
-                    onClick={() => changerOutil(o.outil)}
-                  />
-                ))}
+                {outils.filter((o) => o.lot === lot).map(bouton)}
               </Lot>
             ))}
             <Lot nom="Type de trait">
-              <BoutonIcone icone="fin" nom="Trait fin" touche="1" actif={crayon === 'fin'} onClick={() => setCrayon('fin')} />
-              <BoutonIcone icone="fort" nom="Trait fort" touche="2" actif={crayon === 'fort'} onClick={() => setCrayon('fort')} />
-            </Lot>
-            <Lot nom={outilsPieces ? 'Longueur' : 'Écartement'}>
               <BoutonIcone
-                icone="mesurer"
-                nom={outilsPieces ? 'Mesurer' : 'Prendre un écartement'}
-                touche="M"
-                actif={outil === 'mesurer'}
-                onClick={() => changerOutil('mesurer')}
+                icone="fin"
+                nom="Trait fin"
+                court="Trait fin"
+                touche="1"
+                aide="Pour les constructions."
+                actif={crayon === 'fin'}
+                onClick={() => setCrayon('fin')}
               />
+              <BoutonIcone
+                icone="fort"
+                nom="Trait fort"
+                court="Trait fort"
+                touche="2"
+                aide="Pour le résultat final."
+                actif={crayon === 'fort'}
+                onClick={() => setCrayon('fort')}
+              />
+            </Lot>
+            <Lot nom="Modifier">{outils.filter((o) => o.lot === 'Modifier').map(bouton)}</Lot>
+            <Lot nom={outilsPieces ? 'Mesurer et reporter' : 'Écartement'}>
+              {outils.filter((o) => o.outil === 'mesurer' || o.outil === 'angle').map(bouton)}
               {outilsPieces && (
-                <input
-                  ref={champLongueur}
-                  className="longueur"
-                  aria-label="Longueur (mm)"
-                  title="Longueur ou rayon à reporter (L), puis Entrée pour l’imposer"
-                  inputMode="decimal"
-                  value={longueur.texte}
-                  onChange={(ev) => setLongueur({ texte: ev.target.value, mm: lireLongueur(ev.target.value) })}
-                  onKeyDown={(ev) => {
-                    if (ev.key !== 'Enter' || longueur.mm === null) return
-                    setImpose(true)
-                    ev.currentTarget.blur()
-                  }}
-                />
+                <label className="case-longueur">
+                  <input
+                    ref={champLongueur}
+                    className="longueur"
+                    aria-label="Longueur (mm)"
+                    title="Longueur ou rayon à reporter (L), puis Entrée pour l’imposer"
+                    inputMode="decimal"
+                    value={longueur.texte}
+                    onChange={(ev) => setLongueur({ texte: ev.target.value, mm: lireLongueur(ev.target.value) })}
+                    onKeyDown={(ev) => {
+                      if (ev.key !== 'Enter' || longueur.mm === null) return
+                      setImpose(true)
+                      ev.currentTarget.blur()
+                    }}
+                  />
+                  <span aria-hidden="true">Longueur (mm)</span>
+                </label>
               )}
               <BoutonIcone
                 icone="imposer"
                 nom={outilsPieces ? 'Imposer cette longueur' : 'Garder ce rayon'}
+                court={outilsPieces ? 'Imposer' : 'Garder'}
+                aide={
+                  outilsPieces
+                    ? 'Le prochain trait ou rayon aura exactement cette longueur.'
+                    : 'Les prochains cercles et arcs gardent ce rayon, comme un compas resté ouvert.'
+                }
                 touche="I"
                 disabled={longueur.mm === null}
                 actif={imposee !== null}
@@ -536,30 +777,57 @@ export function Feuille({
               />
             </Lot>
             <Lot nom="Historique">
-              <BoutonIcone icone="annuler" nom="Annuler" touche="Ctrl + Z" disabled={!dessin.peutAnnuler && !trace} onClick={() => revenir(annuler)} />
-              <BoutonIcone icone="retablir" nom="Rétablir" touche="Ctrl + Y" disabled={!dessin.peutRetablir} onClick={() => revenir(retablir)} />
+              <BoutonIcone
+                icone="annuler"
+                nom="Annuler"
+                court="Annuler"
+                touche="Ctrl + Z"
+                disabled={!dessin.peutAnnuler && !trace && !saisie}
+                onClick={() => revenir(annuler)}
+              />
+              <BoutonIcone
+                icone="retablir"
+                nom="Rétablir"
+                court="Rétablir"
+                touche="Ctrl + Y"
+                disabled={!dessin.peutRetablir}
+                onClick={() => revenir(retablir)}
+              />
             </Lot>
           </>
         )}
-        <Lot nom="Vue">
-          {!verrouillee && (
-            <BoutonIcone
-              icone="main"
-              nom="Déplacer"
-              touche="molette enfoncée"
-              actif={outil === 'main'}
-              onClick={() => changerOutil('main')}
-            />
-          )}
-          <BoutonIcone icone="moins" nom="Zoom arrière" onClick={() => setVue((v) => v && zoomer(v, milieu(taille), 1 / 1.4))} />
-          <BoutonIcone icone="plus" nom="Zoom avant" onClick={() => setVue((v) => v && zoomer(v, milieu(taille), 1.4))} />
-          <BoutonIcone icone="tout" nom="Tout voir" touche="F" onClick={() => setVue(toutVoir(donnees, taille))} />
-        </Lot>
         {verifier && (
           <Lot nom="Exercice">
-            <BoutonIcone icone="verifier" nom="Vérifier le tracé" touche="Entrée" onClick={verifier} />
+            <BoutonIcone icone="verifier" nom="Vérifier le tracé" court="Vérifier" touche="Entrée" onClick={verifier} />
           </Lot>
         )}
+      </div>
+
+      <div className="outil-actif">
+        <Icone nom={outil} />
+        <strong>{actif.nom}</strong>
+        {etapes.length > 0 && (
+          <ol aria-label="Clics à faire">
+            {etapes.map((etape, i) => (
+              <li
+                key={etape}
+                aria-current={i === rang ? 'step' : undefined}
+                className={i < rang ? 'passee' : undefined}
+              >
+                {etape}
+              </li>
+            ))}
+          </ol>
+        )}
+        <p className="consigne" role="status">
+          {consigne(outil, clics, {
+            base: base !== null,
+            imposee: imposee !== null,
+            mesuree: mesuree !== null || angleMesure !== null,
+            saisie: saisie !== null,
+            outilsPieces,
+          })}
+        </p>
       </div>
 
       <div className="corps">
@@ -582,145 +850,209 @@ export function Feuille({
           avecMesures={outilsPieces}
           verrouille={verrouillee}
         />
-        <svg
-          ref={zone}
-          className={`zone zone-${outil}`}
-          onPointerDown={commencer}
-          onPointerMove={bouger}
-          onPointerUp={terminer}
-          onPointerCancel={abandonner}
-          onPointerLeave={() => !glisse.current && !appui.current && setSouris(null)}
-          onContextMenu={(ev) => {
-            ev.preventDefault()
-            if (verrouillee || !vue) return
-            if (trace || glisse.current) return abandonner()
-            const numero = ligneSous(versFeuille(vue, positionEcran(ev.currentTarget, ev)), vue)
-            setChoisi(numero)
-            setMenu({ numero, x: ev.clientX, y: ev.clientY })
-          }}
-        >
-          {vue && (
-            <>
-              <rect
-                className="papier"
-                x={vue.dx}
-                y={vue.dy}
-                width={donnees.largeur * vue.zoom}
-                height={donnees.hauteur * vue.zoom}
-              />
-              {/* Repères de l'outil, sous les traits : ils montrent ce que le tracé suit. */}
-              {baseVisee && <GuideDroit a={e(baseVisee.a)} b={e(baseVisee.b)} choisi={base !== null} />}
-              {depart && visee?.repere && <GuideDroit a={e(depart)} b={e(visee.repere)} />}
-              {depart && visee && (outil === 'cercle' || outil === 'arc') && (
-                <GuideCercle centre={e(depart)} sur={e(visee.point)} entier={outil === 'arc'} />
-              )}
-              {base && depart && visee && outil === 'perpendiculaire' && (
-                <AngleDroit pied={e(depart)} base={base} vers={e(visee.point)} />
-              )}
-              <g transform={`translate(${vue.dx} ${vue.dy})`}>
-                <g className="donnees">
-                  {donnees.traits.map((t, i) => (
-                    <TraitCrayon key={i} trait={t} zoom={vue.zoom} />
-                  ))}
-                  {donnees.lignes?.map((l, i) => (
-                    <g key={i} className={`ligne-${l.style}`}>
-                      <TraitCrayon trait={l.trait} zoom={vue.zoom} />
-                    </g>
-                  ))}
-                  {donnees.cotes?.map((c) => <Cotation key={c.texte} cote={c} zoom={vue.zoom} />)}
-                </g>
-                <g className="correction" data-testid="correction">
-                  {correction.map((t, i) => (
-                    <TraitCrayon key={i} trait={t} zoom={vue.zoom} />
-                  ))}
-                </g>
-                {/* Pendant un geste, le dessin affiché suit la gomme. */}
-                <g data-testid="traits">
-                  {(gommage ? traitsVisibles(gommage) : traits).map((t, i) => (
-                    <TraitCrayon key={i} trait={t} zoom={vue.zoom} />
-                  ))}
-                </g>
-                <g className="selection" data-testid="selection">
-                  {lignesVisibles(arbre)
-                    .filter((l) => l.numero === choisi || l.numero === survole)
-                    .flatMap((l) => l.morceaux)
-                    .map((t, i) => (
+        <div className="plan">
+          <svg
+            ref={zone}
+            className={`zone zone-${outil}`}
+            onPointerDown={commencer}
+            onPointerMove={bouger}
+            onPointerUp={terminer}
+            onPointerCancel={abandonner}
+            onPointerLeave={() => !glisse.current && !appui.current && setSouris(null)}
+            onContextMenu={(ev) => {
+              ev.preventDefault()
+              if (verrouillee || !vue) return
+              if (trace || saisie || glisse.current) return abandonner()
+              const numero = ligneSous(versFeuille(vue, positionEcran(ev.currentTarget, ev)), vue)
+              setChoisi(numero)
+              setMenu({ numero, x: ev.clientX, y: ev.clientY })
+            }}
+          >
+            {vue && (
+              <>
+                <rect
+                  className="papier"
+                  x={vue.dx}
+                  y={vue.dy}
+                  width={donnees.largeur * vue.zoom}
+                  height={donnees.hauteur * vue.zoom}
+                />
+                {/* Repères de l'outil, sous les traits : ils montrent ce que le tracé suit. */}
+                {baseVisee && <GuideDroit a={e(baseVisee.a)} b={e(baseVisee.b)} choisi={base !== null} />}
+                {depart && visee?.repere && <GuideDroit a={e(depart)} b={e(visee.repere)} />}
+                {depart && visee && (outil === 'cercle' || outil === 'arc') && (
+                  <GuideCercle centre={e(depart)} sur={e(visee.point)} entier={outil === 'arc'} />
+                )}
+                {base && depart && visee && outil === 'perpendiculaire' && (
+                  <AngleDroit pied={e(depart)} base={base} vers={e(visee.point)} />
+                )}
+                <g transform={`translate(${vue.dx} ${vue.dy})`}>
+                  <g className="donnees">
+                    {donnees.traits.map((t, i) => (
                       <TraitCrayon key={i} trait={t} zoom={vue.zoom} />
                     ))}
-                </g>
-                <g data-testid="apercu">
-                  {apercu?.map((t, i) => <TraitCrayon key={i} trait={t} zoom={vue.zoom} />)}
-                </g>
-                {coupe && (
+                    {donnees.lignes?.map((l, i) => (
+                      <g key={i} className={`ligne-${l.style}`}>
+                        <TraitCrayon trait={l.trait} zoom={vue.zoom} />
+                      </g>
+                    ))}
+                    {donnees.cotes?.map((c) => (
+                      <Cotation key={c.texte} cote={c} zoom={vue.zoom} />
+                    ))}
+                  </g>
+                  <g className="correction" data-testid="correction">
+                    {correction.map((t, i) => (
+                      <TraitCrayon key={i} trait={t} zoom={vue.zoom} />
+                    ))}
+                  </g>
+                  <g data-testid="traits">
+                    {traits.map((t, i) => (
+                      <TraitCrayon key={i} trait={t} zoom={vue.zoom} />
+                    ))}
+                  </g>
+                  <g className="selection" data-testid="selection">
+                    {lignesVisibles(arbre)
+                      .filter((l) => l.numero === choisi || l.numero === survole)
+                      .flatMap((l) => l.morceaux)
+                      .map((t, i) => (
+                        <TraitCrayon key={i} trait={t} zoom={vue.zoom} />
+                      ))}
+                  </g>
+                  <g data-testid="apercu">
+                    {apercu?.map((t, i) => (
+                      <TraitCrayon key={i} trait={t} zoom={vue.zoom} />
+                    ))}
+                    {etire && <TraitCrayon trait={etire} zoom={vue.zoom} />}
+                  </g>
                   <g className="a-retirer" data-testid="a-retirer">
-                    <TraitCrayon trait={coupe.retire} zoom={vue.zoom} />
+                    {(coupe ? [coupe.retire] : (arbre.lignes.find((l) => l.numero === aEffacer)?.morceaux ?? [])).map(
+                      (t, i) => (
+                        <TraitCrayon key={i} trait={t} zoom={vue.zoom} />
+                      ),
+                    )}
+                  </g>
+                  <g className="reperes">
+                    {reperes.map((r, i) =>
+                      r.type === 'trait' ? (
+                        <TraitCrayon key={i} trait={r.trait} zoom={vue.zoom} />
+                      ) : (
+                        <circle key={i} cx={r.point.x * vue.zoom} cy={r.point.y * vue.zoom} r={15} />
+                      ),
+                    )}
+                  </g>
+                </g>
+                {milieux.map((c, i) => (
+                  <path
+                    key={i}
+                    className="centre"
+                    data-testid="centre"
+                    transform={`translate(${e(c).x} ${e(c).y})`}
+                    d="M-6 0H-2M2 0H6M0 -6V-2M0 2V6M-.5 0H.5"
+                  />
+                ))}
+                {places.map((l) => (
+                  <g
+                    key={l.numero}
+                    className={[
+                      'point-place',
+                      l.numero === aEffacer && 'point-efface',
+                      (l.numero === choisi || l.numero === survole) && 'point-choisi',
+                    ]
+                      .filter(Boolean)
+                      .join(' ')}
+                    data-testid="point-place"
+                    transform={`translate(${e(l.point!).x} ${e(l.point!).y})`}
+                  >
+                    <circle r={3.5} />
+                    {l.nom && (
+                      <text x={9} y={-8}>
+                        {l.nom}
+                      </text>
+                    )}
+                  </g>
+                ))}
+                {donnees.points.map(({ nom, position }) => (
+                  <g key={nom} className="point" transform={`translate(${e(position).x} ${e(position).y})`}>
+                    <path d="M-5 -5L5 5M-5 5L5 -5" />
+                    <text x={-9} y={-10} textAnchor="end">
+                      {nom}
+                    </text>
+                  </g>
+                ))}
+
+                {etiquettes.map(({ nom, position, vers }) => (
+                  <g key={nom} className="point" data-testid={`etiquette-${nom}`}>
+                    <text x={e(position).x + 17 * vers.x} y={e(position).y + 17 * vers.y + 5} textAnchor="middle">
+                      {nom}
+                    </text>
+                  </g>
+                ))}
+
+                {outil === 'mesurer' && depart && visee && <GuideDroit a={e(depart)} b={e(visee.point)} court />}
+                {mesuree && (
+                  <g transform={`translate(${vue.dx} ${vue.dy})`} data-testid="cote-mesuree">
+                    <Cotation
+                      cote={{
+                        ...mesuree,
+                        decalage: 0,
+                        texte: outilsPieces ? arrondi(distance(mesuree.a, mesuree.b)) : '',
+                      }}
+                      zoom={vue.zoom}
+                    />
                   </g>
                 )}
-                <g className="reperes">
-                  {reperes.map((r, i) =>
-                    r.type === 'trait' ? (
-                      <TraitCrayon key={i} trait={r.trait} zoom={vue.zoom} />
-                    ) : (
-                      <circle key={i} cx={r.point.x * vue.zoom} cy={r.point.y * vue.zoom} r={15} />
-                    ),
-                  )}
-                </g>
-              </g>
-              {donnees.points.map(({ nom, position }) => (
-                <g key={nom} className="point" transform={`translate(${e(position).x} ${e(position).y})`}>
-                  <path d="M-5 -5L5 5M-5 5L5 -5" />
-                  <text x={-9} y={-10} textAnchor="end">
-                    {nom}
-                  </text>
-                </g>
-              ))}
-
-              {etiquettes.map(({ nom, position, vers }) => (
-                <g key={nom} className="point" data-testid={`etiquette-${nom}`}>
-                  <text
-                    x={e(position).x + 17 * vers.x}
-                    y={e(position).y + 17 * vers.y + 5}
-                    textAnchor="middle"
-                  >
-                    {nom}
-                  </text>
-                </g>
-              ))}
-
-              {outil === 'mesurer' && depart && visee && <GuideDroit a={e(depart)} b={e(visee.point)} court />}
-              {mesuree && (
-                <g transform={`translate(${vue.dx} ${vue.dy})`} data-testid="cote-mesuree">
-                  <Cotation cote={{ ...mesuree, decalage: 0, texte: outilsPieces ? arrondi(distance(mesuree.a, mesuree.b)) : '' }} zoom={vue.zoom} />
-                </g>
+                {trace?.points.map((p, i) => (
+                  <Marque key={i} position={e(p)} sorte="libre" />
+                ))}
+                {outil === 'angle' && depart && !debutArc && visee && (
+                  <GuideDroit a={e(depart)} b={e(visee.point)} court />
+                )}
+                {angle && <GuideAngle sommet={e(angle[0])} a={e(angle[1])} b={e(angle[2])} />}
+                {boutSaisi && <Marque position={e(boutSaisi)} sorte="point" />}
+                {visee && <Marque position={e(visee.point)} sorte={visee.sorte} />}
+                {visee && bulle.length > 0 && (
+                  <Bulle position={e(visee.point)} texte={bulle.join('  ·  ')} largeur={taille.largeur} />
+                )}
+              </>
+            )}
+          </svg>
+          <div className="vue-outils" role="group" aria-label="Vue">
+            {!verrouillee && (
+              <BoutonIcone
+                icone="main"
+                nom="Déplacer"
+                touche="molette enfoncée"
+                actif={outil === 'main'}
+                onClick={() => changerOutil('main')}
+              />
+            )}
+            <BoutonIcone
+              icone="moins"
+              nom="Zoom arrière"
+              onClick={() => setVue((v) => v && zoomer(v, milieu(taille), 1 / 1.4))}
+            />
+            <BoutonIcone
+              icone="plus"
+              nom="Zoom avant"
+              onClick={() => setVue((v) => v && zoomer(v, milieu(taille), 1.4))}
+            />
+            <BoutonIcone icone="tout" nom="Tout voir" touche="F" onClick={() => setVue(toutVoir(donnees, taille))} />
+          </div>
+          {outilsPieces && !verrouillee && (
+            <p className="mesure" data-testid="mesure">
+              {mesure ? (
+                <>
+                  {mesure.nom} : <strong>{`${arrondi(mesure.valeur)}\u00a0${mesure.unite ?? 'mm'}`}</strong>
+                </>
+              ) : (
+                'Mesure : commencez un trait ou un cercle'
               )}
-              {trace?.points.map((p, i) => <Marque key={i} position={e(p)} sorte="libre" />)}
-              {outil === 'gomme' && souris && (
-                <circle className="gomme" cx={e(souris).x} cy={e(souris).y} r={RAYON_GOMME} />
-              )}
-              {visee && <Marque position={e(visee.point)} sorte={visee.sorte} />}
-              {visee && bulle.length > 0 && <Bulle position={e(visee.point)} texte={bulle.join('  ·  ')} largeur={taille.largeur} />}
-            </>
+            </p>
           )}
-        </svg>
+        </div>
         {children && <aside className="panneau">{children}</aside>}
       </div>
 
-      <div className="barre-etat">
-        <p className="consigne" role="status">
-          {consigne(outil, trace?.points.length ?? 0, { base: base !== null, imposee: imposee !== null, mesuree: mesuree !== null, outilsPieces })}
-        </p>
-        {outilsPieces && !verrouillee && (
-          <p className="mesure" data-testid="mesure">
-            {mesure ? (
-              <>
-                {mesure.nom} : <strong>{ecrireMesure(mesure.valeur)}</strong>
-              </>
-            ) : (
-              'Mesure : commencez un trait ou un cercle'
-            )}
-          </p>
-        )}
-      </div>
       {menu && <MenuContextuel x={menu.x} y={menu.y} actions={actionsDuMenu(menu.numero)} fermer={fermerMenu} />}
     </div>
   )
@@ -734,10 +1066,6 @@ function Lot({ nom, children }: { nom: string; children: ReactNode }) {
       <span aria-hidden="true">{nom}</span>
     </div>
   )
-}
-
-function ecrireMesure(mm: number): string {
-  return `${arrondi(mm)}\u00a0mm`
 }
 
 /** Toujours un chiffre après la virgule, pour que l'affichage ne saute pas. */
@@ -763,10 +1091,42 @@ function segmentSous(p: Point, traits: readonly Trait[], v: Vue): Segment | null
   return meilleur
 }
 
+/** Clics attendus par l'outil, et rang du prochain (décision D108). */
+function etapesDe(
+  outil: Outil,
+  { clics, base, imposee, saisie }: { clics: number; base: boolean; imposee: boolean; saisie: boolean },
+): { etapes: string[]; rang: number } {
+  switch (outil) {
+    case 'segment':
+      return { etapes: ['Départ', 'Arrivée'], rang: clics }
+    case 'droite':
+    case 'mesurer':
+      return { etapes: ['Premier point', 'Second point'], rang: clics }
+    case 'cercle':
+      return { etapes: imposee ? ['Centre'] : ['Centre', 'Point du cercle'], rang: clics }
+    case 'arc':
+      return { etapes: ['Centre', 'Début', 'Fin'], rang: clics }
+    case 'perpendiculaire':
+      return { etapes: ['Trait de référence', 'Départ', 'Arrivée'], rang: base ? 1 + clics : 0 }
+    case 'angle':
+      return { etapes: ['Sommet', 'Premier côté', 'Second côté'], rang: clics }
+    case 'prolonger':
+      return { etapes: ['Bout du trait', 'Nouvelle fin'], rang: saisie ? 1 : 0 }
+    default:
+      return { etapes: [], rang: 0 }
+  }
+}
+
+/** Angle ASB en degrés, de 0 à 180. */
+function ecartAngle(s: Point, a: Point, b: Point): number {
+  const ecart = normaliserAngle(angleDepuis(s, b) - angleDepuis(s, a))
+  return (Math.min(ecart, 2 * Math.PI - ecart) * 180) / Math.PI
+}
+
 function consigne(
   outil: Outil,
   clics: number,
-  etat: { base: boolean; imposee: boolean; mesuree: boolean; outilsPieces: boolean },
+  etat: { saisie: boolean; base: boolean; imposee: boolean; mesuree: boolean; outilsPieces: boolean },
 ): string {
   const finir = 'Échap pour abandonner.'
   switch (outil) {
@@ -774,11 +1134,25 @@ function consigne(
       return 'Cliquez un trait pour le choisir. Clic droit : cacher, renommer, supprimer ou reprendre à ce trait.'
     case 'ajuster':
       return 'Survolez un trait : la partie en rouge, entre deux croisements, disparaît au clic.'
-    case 'gomme':
-      return 'Maintenez le clic et frottez : seul le morceau touché s’efface.'
+    case 'effacer':
+      return 'Cliquez un trait ou un point : il disparaît en entier. Pour n’en retirer qu’une partie, prenez Ajuster.'
+    case 'prolonger':
+      return etat.saisie ? `Cliquez où le trait doit s’arrêter. ${finir}` : 'Cliquez un trait près du bout à déplacer.'
+    case 'point':
+      return 'Cliquez pour marquer un repère. Placé à l’œil, il ne remplace pas une construction.'
     case 'main':
       return 'Maintenez le clic pour déplacer la feuille. La molette règle le zoom.'
     case 'droite':
+      return clics === 0
+        ? 'Cliquez un premier point de la droite.'
+        : `Cliquez un second point : la droite traverse toute la feuille. ${finir}`
+    case 'angle':
+      if (clics === 0)
+        return etat.mesuree
+          ? 'Angle mesuré. Cliquez un nouveau sommet pour recommencer.'
+          : 'Cliquez le sommet de l’angle.'
+      return `Cliquez un point du ${clics === 1 ? 'premier' : 'second'} côté. ${finir}`
+    case 'segment':
       if (clics === 0) return 'Cliquez le départ du trait.'
       if (etat.imposee && etat.outilsPieces) return `Longueur imposée : cliquez la direction. ${finir}`
       return `Cliquez l’arrivée. Pour dépasser un point sans dévier, survolez-le puis continuez. ${finir}`
@@ -787,11 +1161,14 @@ function consigne(
       return clics === 0 ? 'Cliquez le centre du cercle.' : `Cliquez un point du cercle. ${finir}`
     case 'arc':
       if (clics === 0) return 'Cliquez le centre de l’arc.'
-      if (clics === 1) return `Cliquez le début de l’arc, ${etat.imposee ? 'le rayon est imposé' : 'il fixe aussi le rayon'}. ${finir}`
+      if (clics === 1)
+        return `Cliquez le début de l’arc, ${etat.imposee ? 'le rayon est imposé' : 'il fixe aussi le rayon'}. ${finir}`
       return `Tournez autour du centre, puis cliquez la fin. Un tour complet donne le cercle entier. ${finir}`
     case 'perpendiculaire':
       if (!etat.base) return 'Cliquez le trait auquel vous voulez être perpendiculaire.'
-      return clics === 0 ? 'Cliquez le départ du trait. Échap pour changer de trait de référence.' : `Cliquez l’arrivée. ${finir}`
+      return clics === 0
+        ? 'Cliquez le départ du trait. Échap pour changer de trait de référence.'
+        : `Cliquez l’arrivée. ${finir}`
     case 'mesurer':
       if (clics > 0) return `Cliquez le second point. ${finir}`
       if (!etat.mesuree) return 'Cliquez deux points pour prendre leur écartement.'

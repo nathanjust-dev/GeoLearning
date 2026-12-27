@@ -181,12 +181,12 @@ export function corrigerMediatrice(traits: readonly Trait[], a: Point, b: Point)
   })
 }
 
-/** Perpendiculaire ou parallèle passant par P. */
+/** Droite à construire à partir d'un point donné. */
 export function corrigerDroite(traits: readonly Trait[], exercice: ExerciceDroite): Critere[] {
-  return bilanDroite(traits, exercice.etapes, droitesPlacees(traits, exercice.solution).length > 0, {
+  return bilanDroite(traits, exercice.etapes, exercice.recherche.cibles.some((c) => droitesPlacees(traits, c).length > 0), {
     construction: 'Un second point de la droite est construit exactement.',
     position: 'La droite est exactement à sa place.',
-    trace: 'La droite est en trait fort et passe par P.',
+    trace: `La droite est en trait fort et passe par ${exercice.recherche.nomP}.`,
   })
 }
 

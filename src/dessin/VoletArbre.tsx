@@ -1,6 +1,14 @@
 import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react'
-import { modifierLigne, nommerLigne, reprendre, type Arbre } from './arbre'
-import { Icone } from './Icone'
+import { modifierLigne, nommerLigne, estCercle, reprendre, type Arbre, type Genre } from './arbre'
+import { Icone, type NomIcone } from './Icone'
+
+const ICONES: Record<Genre, NomIcone> = {
+  segment: 'segment',
+  droite: 'droite',
+  equerre: 'perpendiculaire',
+  rond: 'arc',
+  point: 'point',
+}
 
 /** Arbre de construction : un geste par ligne, et la barre de reprise (décision D88). */
 export function VoletArbre(props: {
@@ -97,7 +105,7 @@ export function VoletArbre(props: {
                 if (!verrouille) props.ouvrirMenu(l.numero, e.clientX, e.clientY)
               }}
             >
-              <Icone nom={l.morceaux[0]?.type === 'arc' ? 'arc' : l.equerre ? 'perpendiculaire' : 'droite'} />
+              <Icone nom={estCercle(l) ? 'cercle' : ICONES[l.genre]} />
               {renomme === l.numero ? (
                 <ChampNom
                   nom={nom}

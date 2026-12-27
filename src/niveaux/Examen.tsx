@@ -38,7 +38,7 @@ export function Examen(props: ProprietesExamen & {
         <h2>Examen : {props.titre}</h2>
         <ul>
           <li>Vous tracez sans aide : ni indice, ni vérification.</li>
-          <li>« Annuler » et la gomme restent disponibles.</li>
+          <li>« Annuler », « Ajuster » et « Effacer » restent disponibles.</li>
           <li>Le temps n’est pas limité. Il est affiché dans le bilan.</li>
           <li>La correction arrive à la fin, quand vous rendez votre tracé.</li>
         </ul>

@@ -98,6 +98,28 @@ export function traitFini(a: Point, b: Point, crayon: Crayon, marquer: boolean):
   return marquer ? [trait, petitTrait(b, a, b, 8, 'fin')] : [trait]
 }
 
+/** Droite passant par a et b, prolongée jusqu'aux bords de la feuille (décision D104). */
+export function droiteEntiere(a: Point, b: Point, crayon: Crayon, largeur: number, hauteur: number): Segment {
+  const n = distance(a, b)
+  const [ux, uy] = [(b.x - a.x) / n, (b.y - a.y) / n]
+  let [debut, fin] = [-Infinity, Infinity]
+  for (const [o, u, max] of [[a.x, ux, largeur], [a.y, uy, hauteur]] as const) {
+    if (Math.abs(u) < 1e-12) continue
+    const [k1, k2] = [-o / u, (max - o) / u]
+    debut = Math.max(debut, Math.min(k1, k2))
+    fin = Math.min(fin, Math.max(k1, k2))
+  }
+  // Les deux points cliqués restent toujours sur la droite, même hors de la feuille.
+  return segment(pointSurRegle(Math.min(debut, 0), a, b), pointSurRegle(Math.max(fin, n), a, b), crayon)
+}
+
+/** Centres des arcs, sans doublon : on peut s'y accrocher et ils restent visibles (décision D105). */
+export function centres(traits: readonly Trait[]): Point[] {
+  return traits
+    .flatMap((t) => (t.type === 'arc' ? [t.centre] : []))
+    .filter((c, i, tous) => tous.findIndex((d) => distance(c, d) <= EPSILON) === i)
+}
+
 /** Arc parcouru par la souris, du début jusqu'à l'endroit visé. Revenir en arrière le raccourcit. */
 export function arcSuivi(centre: Point, rayon: number, origine: number, parcouru: number, crayon: Crayon): Arc | null {
   const etendue = Math.min(TOUR, Math.abs(parcouru))

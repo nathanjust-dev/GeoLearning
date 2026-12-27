@@ -31,6 +31,19 @@ export function GuideCercle({ centre, sur, entier }: { centre: Point; sur: Point
   )
 }
 
+/** Angle mesuré : ses deux côtés et un petit arc entre eux. */
+export function GuideAngle({ sommet: s, a, b }: { sommet: Point; a: Point; b: Point }) {
+  const vers = (p: Point) => Math.atan2(p.y - s.y, p.x - s.x)
+  const sur = (t: number) => `${s.x + 30 * Math.cos(t)} ${s.y + 30 * Math.sin(t)}`
+  const sens = Math.sin(vers(b) - vers(a)) >= 0 ? 1 : 0
+  return (
+    <g className="guide" data-guide="angle">
+      <path d={`M${a.x} ${a.y}L${s.x} ${s.y}L${b.x} ${b.y}`} />
+      <path className="angle-droit" d={`M${sur(vers(a))}A30 30 0 0 ${sens} ${sur(vers(b))}`} />
+    </g>
+  )
+}
+
 /** Petit carré de l'angle droit, au pied de la perpendiculaire. */
 export function AngleDroit({ pied, base, vers }: { pied: Point; base: Pick<Segment, 'a' | 'b'>; vers: Point }) {
   const unite = (x: number, y: number) => {

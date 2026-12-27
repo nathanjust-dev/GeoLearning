@@ -3,6 +3,14 @@ import { ExamenMediatrice } from './niveaux/ExamenMediatrice'
 import { ExamenVirole } from './niveaux/ExamenVirole'
 import { NiveauMediatrice } from './niveaux/NiveauMediatrice'
 import { NiveauVirole } from './niveaux/NiveauVirole'
+import {
+  ExamenBissectrice,
+  ExamenReport,
+  ExamenSoixante,
+  NiveauBissectrice,
+  NiveauReport,
+  NiveauSoixante,
+} from './niveaux/NiveauxAngles'
 import { ExamenParallele, ExamenPerpendiculaire, NiveauParallele, NiveauPerpendiculaire } from './niveaux/NiveauxDroites'
 import type { ProprietesExamen, ProprietesNiveau } from './niveaux/types'
 import type { NomVignette } from './Vignette'
@@ -33,6 +41,12 @@ export interface Module {
   description: string
   sousModules: SousModule[]
 }
+
+/**
+ * Pendant le développement, tous les niveaux et examens sont ouverts (décision D111).
+ * À remettre à `false` avant de donner l'application à des élèves (décisions D74 et D75).
+ */
+export const TOUT_OUVERT: boolean = true
 
 export const estPret = (n: Niveau | Fiche): n is Niveau => 'Apprentissage' in n
 export const niveauxPrets = (m: Module) => m.sousModules.flatMap((s) => s.niveaux).filter(estPret)
@@ -77,9 +91,33 @@ export const PARCOURS: Module[] = [
       {
         nom: 'Angles',
         niveaux: [
-          { id: 'bissectrice', nom: 'Bissectrice', description: 'Partager un angle en deux.', vignette: 'bissectrice' },
-          { id: 'report-angle', nom: 'Report d’angle', description: 'Recopier un angle au compas.', vignette: 'angle' },
-          { id: 'angle-60', nom: 'Angle de 60°', description: 'Construire un angle remarquable.', vignette: 'soixante' },
+          {
+            id: 'bissectrice',
+            nom: 'Bissectrice',
+            description: 'Partager un angle en deux.',
+            vignette: 'bissectrice',
+            indispensable: false,
+            Apprentissage: NiveauBissectrice,
+            Examen: ExamenBissectrice,
+          },
+          {
+            id: 'report-angle',
+            nom: 'Report d’angle',
+            description: 'Recopier un angle au compas.',
+            vignette: 'angle',
+            indispensable: false,
+            Apprentissage: NiveauReport,
+            Examen: ExamenReport,
+          },
+          {
+            id: 'angle-60',
+            nom: 'Angle de 60°',
+            description: 'Construire un angle remarquable.',
+            vignette: 'soixante',
+            indispensable: false,
+            Apprentissage: NiveauSoixante,
+            Examen: ExamenSoixante,
+          },
         ],
       },
       {

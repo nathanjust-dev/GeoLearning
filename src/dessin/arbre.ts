@@ -1,15 +1,18 @@
 import { ajouterTrait } from '../geometrie/fusion'
 import { ajuster } from '../geometrie/ajuster'
-import { gommer } from '../geometrie/gomme'
-import type { Point, Trait } from '../geometrie/traits'
+import { boutProche, prolonger, type Bout } from '../geometrie/prolonger'
+import { TOUR, confondus, type Point, type Trait } from '../geometrie/traits'
 import { ecartTrait } from './gestes'
 
-/** Une ligne de l'arbre : un geste de l'élève, en plusieurs morceaux si la gomme y est passée. */
+export type Genre = 'segment' | 'droite' | 'equerre' | 'rond' | 'point'
+
+/** Une ligne de l'arbre : un geste de l'élève, en plusieurs morceaux si on l'a ajusté. */
 export interface Ligne {
   numero: number
   morceaux: readonly Trait[]
-  /** Tracée le long de l'équerre. */
-  equerre: boolean
+  genre: Genre
+  /** Point placé par l'élève. Il sert de repère, mais ne prouve aucune construction (D103). */
+  point?: Point
   nom?: string
   cachee?: boolean
 }
@@ -42,55 +45,92 @@ export const lignesVisibles = (a: Arbre) => a.lignes.slice(0, a.reprise).filter(
 export const traitsVisibles = (a: Arbre): readonly Trait[] =>
   a.lignes.some((l) => l.cachee) ? fondre(lignesVisibles(a)) : a.traits
 
-/** Le nouveau trait se place juste avant la barre de reprise. */
-export function ajouterLigne(a: Arbre, morceaux: readonly Trait[], equerre = false): Arbre {
+function inserer(a: Arbre, ligne: Omit<Ligne, 'numero'>): Arbre {
   const numero = Math.max(0, ...a.lignes.map((l) => l.numero)) + 1
   const lignes = [...a.lignes]
-  lignes.splice(a.reprise, 0, { numero, morceaux, equerre })
+  lignes.splice(a.reprise, 0, { numero, ...ligne })
   return construire(lignes, a.reprise + 1)
 }
 
-/** La gomme n'agit que sur ce qui est visible. Renvoie le même arbre si rien n'est touché. */
-export function gommerArbre(a: Arbre, centre: Point, rayon: number): Arbre {
-  const lignes = a.lignes.map((l, i) => {
-    if (i >= a.reprise || l.cachee) return l
-    const morceaux = gommer(l.morceaux, centre, rayon)
-    return morceaux === l.morceaux ? l : { ...l, morceaux }
-  })
-  if (lignes.every((l, i) => l === a.lignes[i])) return a
-  const vides = lignes.slice(0, a.reprise).filter((l) => l.morceaux.length === 0).length
-  return construire(
-    lignes.filter((l) => l.morceaux.length > 0),
-    a.reprise - vides,
-  )
+/** Le nouveau trait se place juste avant la barre de reprise. */
+export const ajouterLigne = (a: Arbre, morceaux: readonly Trait[], genre: Genre = 'segment'): Arbre =>
+  inserer(a, { morceaux, genre })
+
+/** Renvoie le même arbre si un point visible est déjà à cet endroit. */
+export const ajouterPoint = (a: Arbre, point: Point): Arbre =>
+  lignesVisibles(a).some((l) => l.point && confondus(l.point, point)) ? a : inserer(a, { morceaux: [], genre: 'point', point })
+
+/** Trait visible désigné par la souris. À égale distance, le plus récent l'emporte. */
+export interface Designe {
+  numero: number
+  morceau: number
 }
 
-/**
- * Retire la partie d'un trait comprise entre ses deux croisements voisins (décision D98). Le trait
- * désigné est le plus proche ; à égalité, le plus récent.
- */
+export function designer(
+  a: Arbre,
+  p: Point,
+  rayon: number,
+  convient: (t: Trait) => boolean = () => true,
+): Designe | null {
+  let vise: (Designe & { ecart: number }) | null = null
+  for (const l of lignesVisibles(a)) {
+    for (const [morceau, t] of l.morceaux.entries()) {
+      const ecart = ecartTrait(p, t)
+      if (convient(t) && ecart <= rayon && (!vise || ecart <= vise.ecart + 1e-6)) vise = { numero: l.numero, morceau, ecart }
+    }
+  }
+  return vise && { numero: vise.numero, morceau: vise.morceau }
+}
+
+const lire = (a: Arbre, { numero, morceau }: Designe) => a.lignes.find((l) => l.numero === numero)?.morceaux[morceau]
+
+/** Ce que le trait désigné peut croiser : les données et les autres traits visibles. */
+const autresTraits = (a: Arbre, fixes: readonly Trait[], trait: Trait) =>
+  [...fixes, ...lignesVisibles(a).flatMap((l) => l.morceaux)].filter((t) => t !== trait)
+
+function remplacer(a: Arbre, { numero, morceau }: Designe, par: readonly Trait[]): Arbre {
+  const lignes = a.lignes.map((l) =>
+    l.numero === numero ? { ...l, morceaux: l.morceaux.flatMap((t, i) => (i === morceau ? par : [t])) } : l,
+  )
+  return lignes.find((l) => l.numero === numero)!.morceaux.length === 0 ? supprimerLigne(a, numero) : construire(lignes, a.reprise)
+}
+
+/** Retire la partie d'un trait comprise entre ses deux croisements voisins (décision D98). */
 export function ajusterArbre(
   a: Arbre,
   p: Point,
   fixes: readonly Trait[],
   rayon: number,
 ): { arbre: Arbre; retire: Trait } | null {
-  let vise: { ligne: number; morceau: number; ecart: number } | null = null
-  a.lignes.forEach((l, ligne) => {
-    if (ligne >= a.reprise || l.cachee) return
-    l.morceaux.forEach((t, morceau) => {
-      const ecart = ecartTrait(p, t)
-      if (ecart <= rayon && (!vise || ecart <= vise.ecart + 1e-6)) vise = { ligne, morceau, ecart }
-    })
-  })
-  if (!vise) return null
-  const { ligne, morceau } = vise as { ligne: number; morceau: number }
-  const trait = a.lignes[ligne]!.morceaux[morceau]!
-  const autres = [...fixes, ...lignesVisibles(a).flatMap((l) => l.morceaux)].filter((t) => t !== trait)
-  const { retire, reste } = ajuster(trait, p, autres)
-  const morceaux = a.lignes[ligne]!.morceaux.flatMap((t, i) => (i === morceau ? reste : [t]))
-  const lignes = a.lignes.flatMap((l, i) => (i !== ligne ? [l] : morceaux.length > 0 ? [{ ...l, morceaux }] : []))
-  return { retire, arbre: construire(lignes, a.reprise - (a.lignes.length - lignes.length)) }
+  const vise = designer(a, p, rayon)
+  const trait = vise && lire(a, vise)
+  if (!trait) return null
+  const { retire, reste } = ajuster(trait, p, autresTraits(a, fixes, trait))
+  return { retire, arbre: remplacer(a, vise, reste) }
+}
+
+/** Bout de trait que l'on peut étirer. */
+export type Poignee = Designe & { bout: Bout }
+
+/** Un cercle entier n'a pas de bout : il ne gêne pas la saisie d'un trait voisin. */
+export function saisirBout(a: Arbre, p: Point, rayon: number): Poignee | null {
+  const vise = designer(a, p, rayon, (t) => boutProche(t, p) !== null)
+  const trait = vise && lire(a, vise)
+  const bout = trait && boutProche(trait, p)
+  return vise && bout ? { ...vise, bout } : null
+}
+
+/** Étire le trait jusqu'à l'endroit visé, le long de lui-même (décision D106). */
+export function prolongerArbre(
+  a: Arbre,
+  poignee: Poignee,
+  p: Point,
+  fixes: readonly Trait[],
+  rayon: number,
+): { arbre: Arbre; trait: Trait } | null {
+  const trait = lire(a, poignee)
+  const nouveau = trait && prolonger(trait, poignee.bout, p, autresTraits(a, fixes, trait), rayon)
+  return nouveau ? { trait: nouveau, arbre: remplacer(a, poignee, [nouveau]) } : null
 }
 
 export function supprimerLigne(a: Arbre, numero: number): Arbre {
@@ -112,17 +152,28 @@ export function reprendre(a: Arbre, reprise: number): Arbre {
   return r === a.reprise ? a : construire(a.lignes, r)
 }
 
+/** Cercle entier, et non une partie seulement. */
+export const estCercle = ({ morceaux: [t] }: Ligne) => t?.type === 'arc' && t.etendue >= TOUR - 1e-9
+
 /**
  * Nom affiché dans l'arbre. En examen, il reste neutre pour ne donner aucun indice (décision D91).
  * Le rayon n'est écrit que pour les pièces : la géométrie de base se fait sans mesurer (D13).
  */
 export function nommerLigne(l: Ligne, neutre: boolean, avecMesures: boolean): string {
   if (l.nom) return l.nom
-  if (neutre) return `Trait ${l.numero}`
+  if (neutre) return `${l.point ? 'Point' : 'Trait'} ${l.numero}`
   const t = l.morceaux[0]
   if (t?.type === 'arc') {
     const rayon = avecMesures ? `, R ${t.rayon.toLocaleString('fr-FR', { maximumFractionDigits: 1 })}` : ''
-    return `${t.etendue >= 2 * Math.PI - 1e-9 ? 'Cercle' : 'Arc'} ${l.numero}${rayon}`
+    return `${estCercle(l) ? 'Cercle' : 'Arc'} ${l.numero}${rayon}`
   }
-  return `${l.equerre ? 'Trait d’équerre' : 'Droite'} ${l.numero}`
+  return `${NOMS[l.genre]} ${l.numero}`
+}
+
+const NOMS: Record<Genre, string> = {
+  segment: 'Segment',
+  droite: 'Droite',
+  equerre: 'Trait d’équerre',
+  rond: 'Arc',
+  point: 'Point',
 }

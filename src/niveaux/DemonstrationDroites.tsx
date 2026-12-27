@@ -5,9 +5,9 @@ import { intersections } from '../geometrie/intersections'
 import { Demonstration, Traits, phase } from './Demonstration'
 
 /** Exemples animés, toujours sur une autre figure que celle de l'élève (décision D23). */
-interface Scene {
-  donnees: Trait
-  p: Point
+export interface Scene {
+  donnees: Trait[]
+  points: { nom: string; position: Point }[]
   /** Gestes de chaque étape du niveau. Ceux des étapes précédentes restent affichés. */
   etapes: Trait[][]
 }
@@ -24,8 +24,8 @@ function bout(t: Trait, k: number): Point {
   return { x: t.centre.x + t.rayon * Math.cos(a), y: t.centre.y + t.rayon * Math.sin(a) }
 }
 
-function Exemple({ scene, etape }: { scene: Scene; etape: number }) {
-  const { donnees, p, etapes } = scene
+export function Exemple({ scene, etape }: { scene: Scene; etape: number }) {
+  const { donnees, points, etapes } = scene
   const gestes = etapes[etape]!
   return (
     <Demonstration
@@ -46,14 +46,18 @@ function Exemple({ scene, etape }: { scene: Scene; etape: number }) {
               traits={[...etapes.slice(0, etape).flat(), ...gestes.slice(0, rang), ...(k > 0 ? [partiel(geste, k)] : [])]}
             />
             <g className="donnees">
-              <TraitCrayon trait={donnees} zoom={1} />
+              {donnees.map((d, i) => (
+                <TraitCrayon key={i} trait={d} zoom={1} />
+              ))}
             </g>
-            <g className="point" transform={`translate(${p.x} ${p.y})`}>
-              <path d="M-5 -5L5 5M-5 5L5 -5" />
-              <text x={-9} y={-10} textAnchor="end">
-                P
-              </text>
-            </g>
+            {points.map(({ nom, position: { x, y } }) => (
+              <g key={nom} className="point" transform={`translate(${x} ${y})`}>
+                <path d="M-5 -5L5 5M-5 5L5 -5" />
+                <text x={-9} y={-10} textAnchor="end">
+                  {nom}
+                </text>
+              </g>
+            ))}
             {geste.type === 'arc' && <GuideCercle centre={geste.centre} sur={bout(geste, k)} entier />}
             <Curseur position={bout(geste, k)} />
           </>
@@ -63,7 +67,7 @@ function Exemple({ scene, etape }: { scene: Scene; etape: number }) {
   )
 }
 
-const vers = (o: Point, q: Point, r: number, demi = 0.25) => arc(o, r, Math.atan2(q.y - o.y, q.x - o.x) - demi, 2 * demi)
+export const vers = (o: Point, q: Point, r: number, demi = 0.25) => arc(o, r, Math.atan2(q.y - o.y, q.x - o.x) - demi, 2 * demi)
 
 function scenePerpendiculaire(): Scene {
   const d = segment({ x: 25, y: 175 }, { x: 295, y: 200 })
@@ -72,8 +76,8 @@ function scenePerpendiculaire(): Scene {
   const [m, n] = intersections(c, d) as [Point, Point]
   const q = intersections(cercle(m, 95), cercle(n, 95)).sort((x, y) => x.y - y.y)[0]!
   return {
-    donnees: d,
-    p,
+    donnees: [d],
+    points: [{ nom: 'P', position: p }],
     etapes: [[c], [vers(m, q, 95), vers(n, q, 95)], [segment(p, { x: p.x + 1.3 * (q.x - p.x), y: p.y + 1.3 * (q.y - p.y) }, 'fort')]],
   }
 }
@@ -90,8 +94,8 @@ function sceneParallele(): Scene {
   const debut = Math.atan2(q.y - p.y, q.x - p.x) - 0.3
   const fin = Math.atan2(D.y - p.y, D.x - p.x) + 0.2
   return {
-    donnees: d,
-    p,
+    donnees: [d],
+    points: [{ nom: 'P', position: p }],
     etapes: [[arc(p, r, debut, fin - debut)], [vers(D, E, r), vers(E, q, r)], [segment(p, q, 'fort')]],
   }
 }

@@ -8,7 +8,7 @@ Elle vise tous les niveaux, surtout sur ordinateur, et à terme les écoles ayan
 
 _Section mise à jour à chaque changement._
 
-**Phase 3, étape 10 (outils de croquis, perpendiculaire et parallèle) faite, à valider par l'essai du porteur du projet.** Étape 9 validée, sauf l'aspect des instruments, refait à l'étape 10.
+**Phase 3, étape 11 (thème sombre partout, nouveaux outils, angles) faite, à valider par l'essai du porteur du projet.**
 
 ### Fait
 
@@ -24,17 +24,21 @@ _Section mise à jour à chaque changement._
 - Étape 9 : menu sombre en bibliothèque, écran de construction clair à trois volets, barre d'icônes, arbre de construction avec barre de reprise, tracé en deux clics, raccourcis, clic droit. Les niveaux à venir sont annoncés « Bientôt ».
 - Étape 10, outils : droite, cercle, arc, trait d'équerre, mesurer, longueur imposée et ajuster remplacent le compas, la règle, l'équerre et le crayon dessinés.
 - Étape 10, niveaux : perpendiculaire en un point et parallèle passant par un point, en apprentissage et en examen.
+- Étape 11, écran : thème bleu de traçage partout, barre avec noms et explications, bandeau des clics attendus.
+- Étape 11, outils : point, segment, droite entière, prolonger, effacer et mesure d'angle. Centres des cercles visibles. Gomme retirée.
+- Étape 11, niveaux : bissectrice, report d'angle et angle de 60°, en apprentissage et en examen.
 
 ### À faire ensuite
 
-1. Recueillir l'avis sur l'étape 10 et les réponses à la série 20 ([questions ouvertes](docs/questions-ouvertes.md)).
-2. Après accord, étape 11 : bissectrice, report d'angle, angle de 60°.
+1. Recueillir l'avis sur l'étape 11 et les réponses à la série 21 ([questions ouvertes](docs/questions-ouvertes.md)).
+2. Après accord, étape 12 : segment en parties égales, cercle en 6 et 12, report de cordes.
 
 ### Points signalés
 
-- La branche principale `main` s'arrête à l'étape 9 : l'étape 10 est sur `claude/practical-goldberg-1nxkco`. Toute copie suivante demande l'accord du porteur du projet.
+- **Tous les niveaux et examens sont ouverts pendant le développement.** Remettre `TOUT_OUVERT` à `false` dans `src/parcours.ts` avant de donner l'application à des élèves.
+- La branche principale `main` s'arrête à l'étape 10 : l'étape 11 est sur `claude/practical-goldberg-1nxkco`. Toute copie suivante demande l'accord du porteur du projet.
 - La progression reste dans le navigateur utilisé. Elle est perdue si l'on efface ses données, et peut l'être si l'on renomme ou déplace le fichier.
-- Les pièces s'ouvrent après les examens de médiatrice, perpendiculaire et parallèle, y compris pour qui avait déjà ouvert la virole.
+- Une fois l'ordre remis, les pièces s'ouvrent après les examens de médiatrice, perpendiculaire et parallèle.
 - Aucun relecteur du métier n'est identifié : voir les points à confirmer dans [docs/questions-ouvertes.md](docs/questions-ouvertes.md).
 
 ## Les documents
@@ -68,7 +72,7 @@ npm install
 
 - `src/parcours.ts` : la liste des modules, des sous-modules et des niveaux
 - `src/progression.ts` : la progression enregistrée et les règles de réussite
-- `src/geometrie/` : traits, intersections, fusion, gomme et ajustement, avec leurs tests
+- `src/geometrie/` : traits, intersections, fusion, ajustement et prolongement, avec leurs tests
 - `src/Menu.tsx`, `src/Vignette.tsx` : le menu et ses images
 - `src/dessin/` : l'écran de construction, l'arbre, les outils de croquis et le zoom
 - `src/calcul/` : la calculatrice, le contrôle des résultats et le calcul guidé
