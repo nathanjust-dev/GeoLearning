@@ -7,6 +7,7 @@ const ICONES: Record<Genre, NomIcone> = {
   droite: 'droite',
   equerre: 'perpendiculaire',
   rond: 'arc',
+  courbe: 'courbe',
   point: 'point',
 }
 

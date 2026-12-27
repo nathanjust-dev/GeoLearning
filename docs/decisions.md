@@ -319,3 +319,23 @@ Les icônes et les visuels restent originaux : on s'inspire de l'organisation de
 - **Bissectrice, report d'angle, angle de 60°** : toute méthode exacte est acceptée (D22). Pour le report et les 60°, les deux côtés de la demi-droite sont acceptés.
 - **Niveaux indispensables** : ces trois niveaux n'en font pas partie (D101).
 - **Outils non ajoutés** : parallèle, symétrie, décalage et rectangle, qui construiraient à la place de l'élève (D9).
+
+## Série 21 : étape 11 validée, beaucoup plus de tracés
+
+| N° | Sujet | Décision |
+|---|---|---|
+| D113 | Aspect | Thème, noms des outils et bandeau des clics validés. |
+| D114 | Trait d'axe | Troisième type de trait, en trait mixte, pour les axes et les centres. |
+| D115 | Noms des points | Écrits seulement si l'élève les nomme. |
+| D116 | Tracés complexes | Au moins 50 constructions en plus de la géométrie de base. Lecture de la demande : des niveaux où l'élève construit lui-même (D9), et non des formes toutes faites. |
+| D117 | Branche principale | L'étape 11 est copiée sur `main`. |
+
+### Tracés : réalisé à l'étape 12, à valider par l'essai
+
+- **Module « Tracés complexes »** : 66 niveaux en 10 familles, en apprentissage et en examen. Ils sont facultatifs et n'ouvrent aucune pièce. L'équerre, la mesure et la longueur imposée y sont permises.
+- **Géométrie de base** : segment en parties égales, cercle en 6 et 12, report de cordes, tangente, centre d'un arc et raccordement. Toujours au compas et à la règle (D13, D14).
+- **Outil Courbe** : trace une courbe régulière par les points cliqués. L'élève construit d'abord chaque point. Absent de la géométrie de base.
+- **Vérification** : toute méthode exacte est acceptée (D22). Si le résultat final est juste, les étapes le sont aussi. Une courbe doit passer par tous les points construits.
+- **Sources** : affichées à la fin de chaque niveau, avec « à confirmer par un professeur » si la méthode est déduite.
+- **Code** : chaque tracé est décrit une seule fois (`src/traces/`). La vérification, les indices, l'exemple animé, la correction et l'image du menu en découlent.
+- **Bandeau des clics** : toujours sur une ligne, pour que la feuille ne bouge plus sous la souris.

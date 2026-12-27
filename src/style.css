@@ -95,6 +95,7 @@ button:disabled {
 .zone-effacer,
 .zone-cercle,
 .zone-arc,
+.zone-courbe,
 .zone-perpendiculaire,
 .zone-mesurer,
 .zone-ajuster {
@@ -123,6 +124,12 @@ button:disabled {
 .trait-fort {
   stroke: var(--vif);
   stroke-width: 2.5;
+}
+
+.trait-axe {
+  stroke: var(--guide);
+  stroke-width: 1;
+  stroke-dasharray: 14 4 2 4;
 }
 
 .donnees .trait {
@@ -1045,6 +1052,24 @@ header {
   stroke-width: 2.2;
 }
 
+.vignette-figure path {
+  vector-effect: non-scaling-stroke;
+  stroke-width: 1.6;
+}
+
+.vignette-figure .resultat {
+  stroke-width: 2.6;
+}
+
+.precision {
+  font-weight: 600;
+}
+
+.source {
+  color: var(--doux);
+  font-size: 0.85em;
+}
+
 .carte-fermee .vignette {
   opacity: 0.4;
 }
@@ -1090,4 +1115,30 @@ header {
     flex: none;
     height: 70vh;
   }
+}
+
+/* Une seule ligne, toujours : si le bandeau grandissait, la feuille se décalerait sous la souris. */
+.outil-actif {
+  flex-wrap: nowrap;
+}
+
+.outil-actif > :not(p) {
+  flex-shrink: 0;
+}
+
+.outil-actif li {
+  white-space: nowrap;
+}
+
+.outil-actif p {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Les bulles des derniers boutons s'ouvrent vers la gauche, sinon la page déborde à droite. */
+.lot:nth-last-child(-n + 3) .bouton-icone::after {
+  right: 0;
+  left: auto;
 }

@@ -1,5 +1,5 @@
 import { memo } from 'react'
-import { TOUR, type Trait } from '../geometrie/traits'
+import { TOUR, morceauxCourbe, type Trait } from '../geometrie/traits'
 
 /** Trait net, à sa position exacte (décision D52). */
 export const TraitCrayon = memo(function TraitCrayon({ trait, zoom }: { trait: Trait; zoom: number }) {
@@ -10,6 +10,12 @@ export const TraitCrayon = memo(function TraitCrayon({ trait, zoom }: { trait: T
 export function chemin(trait: Trait, zoom: number): string {
   if (trait.type === 'segment') {
     return `M${trait.a.x * zoom} ${trait.a.y * zoom}L${trait.b.x * zoom} ${trait.b.y * zoom}`
+  }
+  if (trait.type === 'courbe') {
+    const e = (p: { x: number; y: number }) => `${p.x * zoom} ${p.y * zoom}`
+    return morceauxCourbe(trait)
+      .map(([a, u, v, b], i) => `${i ? '' : `M${e(a)}`}C${e(u)} ${e(v)} ${e(b)}`)
+      .join('')
   }
   const r = trait.rayon * zoom
   const point = (angle: number) =>

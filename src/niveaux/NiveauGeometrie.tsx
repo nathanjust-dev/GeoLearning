@@ -13,7 +13,7 @@ interface Verification {
 }
 
 /** Ce qui change d'un niveau de géométrie à l'autre. */
-interface Contenu {
+export interface Contenu {
   titre: string
   intro: ReactNode
   /** Figure fixe au premier essai (0), puis nouvelle à chaque fois (décision D25). */
@@ -22,6 +22,8 @@ interface Contenu {
   recommencer: string
   Exemple: ComponentType<{ etape: number }>
   boutonExemple: string
+  /** Équerre, mesure et longueur imposée, absentes de la géométrie de base (D13 et D14). */
+  outilsPieces?: boolean
 }
 
 /** Déroulement commun aux niveaux de géométrie en apprentissage. */
@@ -55,9 +57,10 @@ function Essai(props: ProprietesNiveau & { essai: number; contenu: Contenu; reco
   }
 
   return (
-    <Feuille donnees={exercice.donnees} dessin={dessin} reperes={erreur?.reperes} verifier={etape && verifier}>
+    <Feuille donnees={exercice.donnees} dessin={dessin} reperes={erreur?.reperes} outilsPieces={contenu.outilsPieces} verifier={etape && verifier}>
       <h2>{contenu.titre}</h2>
       <p>{contenu.intro}</p>
+      {exercice.precision && <p className="precision">{exercice.precision}</p>}
 
       <ol className="etapes">
         {exercice.etapes.map((e, i) => (
@@ -86,6 +89,7 @@ function Essai(props: ProprietesNiveau & { essai: number; contenu: Contenu; reco
               <strong>C’est juste.</strong>
             </p>
             {contenu.conclusion}
+            {exercice.remarque && <p>{exercice.remarque}</p>}
           </div>
         )}
       </div>

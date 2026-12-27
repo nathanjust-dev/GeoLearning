@@ -5,8 +5,10 @@ import { bouts } from '../geometrie/prolonger'
 import {
   EPSILON,
   cercle,
+  courbe,
   distance,
   normaliserAngle,
+  segment,
   type Crayon,
   type Point,
   type Segment,
@@ -70,7 +72,7 @@ export interface Etiquette {
 /** Endroit signalé par la correction. */
 export type Repere = { type: 'point'; point: Point } | { type: 'trait'; trait: Trait }
 
-type OutilDeTrace = 'point' | 'segment' | 'droite' | 'cercle' | 'arc' | 'perpendiculaire' | 'mesurer' | 'angle'
+type OutilDeTrace = 'courbe' | 'point' | 'segment' | 'droite' | 'cercle' | 'arc' | 'perpendiculaire' | 'mesurer' | 'angle'
 type Outil = 'selection' | OutilDeTrace | 'ajuster' | 'prolonger' | 'effacer' | 'main'
 
 /** Tracé en cours : les points déjà cliqués, et ceux que l'élève a survolés pour s'aligner. */
@@ -147,6 +149,15 @@ const OUTILS: FicheOutil[] = [
     aide: 'Une partie de cercle, comme un coup de compas : centre, début, fin.',
   },
   {
+    outil: 'courbe',
+    nom: 'Courbe',
+    court: 'Courbe',
+    touche: 'B',
+    lot: 'Tracer',
+    aide: 'Relier au moins trois points construits par une courbe lisse, comme au pistolet.',
+    pieces: true,
+  },
+  {
     outil: 'perpendiculaire',
     nom: 'Trait d’équerre',
     court: 'Équerre',
@@ -221,6 +232,7 @@ const DE_TRACE: readonly Outil[] = [
   'droite',
   'cercle',
   'arc',
+  'courbe',
   'perpendiculaire',
   'mesurer',
   'angle',
@@ -233,6 +245,7 @@ const GENRES: Partial<Record<Outil, Genre>> = {
   perpendiculaire: 'equerre',
   cercle: 'rond',
   arc: 'rond',
+  courbe: 'courbe',
 }
 
 const AUCUN_REPERE: readonly Repere[] = []
@@ -392,6 +405,8 @@ export function Feuille({
     else if (touche === 'escape') lacher()
     else if (touche === '1' || e.code === 'Digit1') setCrayon('fin')
     else if (touche === '2' || e.code === 'Digit2') setCrayon('fort')
+    else if (touche === '3' || e.code === 'Digit3') setCrayon('axe')
+    else if (touche === 'enter' && outil === 'courbe' && trace && trace.points.length >= 3) finirCourbe(trace.points)
     else if (touche === 'f') setVue(toutVoir(donnees, taille))
     else if (touche === 'i' && longueur.mm !== null) setImpose(!impose)
     else if (touche === 'l' && outilsPieces) champLongueur.current?.select()
@@ -530,6 +545,11 @@ export function Feuille({
     return null
   }
 
+  function finirCourbe(passe: readonly Point[]) {
+    enregistrer(ajouterLigne(arbre, [courbe(passe, crayon)], 'courbe'))
+    setTrace(null)
+  }
+
   /** Un clic : pose un point du tracé, ou le termine. Renvoie vrai si quelque chose est terminé. */
   function placer(libre: Point, v: Vue): boolean {
     if (outil === 'perpendiculaire' && !base) {
@@ -544,14 +564,28 @@ export function Feuille({
       if (avec !== arbre) enregistrer(avec)
       return true
     }
+    if (outil === 'courbe' && trace) {
+      const pres = (q: Point) => distance(q, point) * v.zoom <= SEUIL_MOUVEMENT
+      const suite = trace.points
+      if (pres(suite.at(-1)!)) {
+        if (suite.length < 3) return false
+        finirCourbe(suite)
+      } else if (suite.length >= 3 && pres(suite[0]!)) finirCourbe([...suite, suite[0]!])
+      else {
+        setTrace({ points: [...suite, point], survoles: [] })
+        return false
+      }
+      return true
+    }
     const traces = resultat(point, v, angle)
     if (traces) {
       if (traces.some((t) => !estDejaTrace(traits, t))) {
         enregistrer(ajouterLigne(arbre, traces, GENRES[outil]))
       }
       const rond = traces[0]!
-      // Le dernier rayon reste disponible, comme un compas gardé ouvert (décision D11).
-      if (rond.type === 'arc' && imposee === null && (!outilsPieces || longueur.mm === null)) retenir(rond.rayon)
+      // Le dernier rayon reste disponible, comme un compas gardé ouvert (décision D11). Il ne remplace
+      // jamais un résultat de calcul validé (décision D61).
+      if (rond.type === 'arc' && imposee === null && (!longueurProposee || longueur.mm === null)) retenir(rond.rayon)
       setTrace(null)
       return true
     }
@@ -649,7 +683,13 @@ export function Feuille({
   const deTrace = DE_TRACE.includes(outil)
   const choixBase = outil === 'perpendiculaire' && !base
   const visee = vue && souris && deTrace && !choixBase ? viserAvecOutil(souris, vue, parcouru) : null
-  const apercu = visee && vue ? resultat(visee.point, vue, parcouru) : null
+  const enCourbe = outil === 'courbe' ? (trace?.points ?? []) : []
+  const apercu =
+    visee && enCourbe.length > 0
+      ? apercuCourbe([...enCourbe, visee.point], crayon)
+      : visee && vue
+        ? resultat(visee.point, vue, parcouru)
+        : null
   const baseVisee = vue && souris && choixBase ? segmentSous(souris, tous, vue) : base
   const coupe = vue && souris && outil === 'ajuster' ? ajusterArbre(arbre, souris, fixes, CONTACT / vue.zoom) : null
   const aEffacer = vue && souris && outil === 'effacer' ? ligneSous(souris, vue) : null
@@ -671,7 +711,7 @@ export function Feuille({
   else if (visee && (outil === 'cercle' || outil === 'arc')) {
     const r = debutArc && depart ? distance(depart, debutArc) : (imposee ?? (depart && distance(depart, visee.point)))
     if (r) mesure = { nom: 'Rayon', symbole: 'R', valeur: r }
-  } else if (visee && depart && outil !== 'droite' && outil !== 'angle') {
+  } else if (visee && depart && outil !== 'droite' && outil !== 'angle' && outil !== 'courbe') {
     mesure = { nom: outil === 'mesurer' ? 'Écart' : 'Longueur', symbole: 'L', valeur: distance(depart, visee.point) }
   } else if (mesuree) {
     mesure = { nom: 'Écart', symbole: 'L', valeur: distance(mesuree.a, mesuree.b) }
@@ -737,6 +777,15 @@ export function Feuille({
                 aide="Pour le résultat final."
                 actif={crayon === 'fort'}
                 onClick={() => setCrayon('fort')}
+              />
+              <BoutonIcone
+                icone="axe"
+                nom="Trait d’axe"
+                court="Axe"
+                touche="3"
+                aide="Trait mixte, pour les axes de symétrie."
+                actif={crayon === 'axe'}
+                onClick={() => setCrayon('axe')}
               />
             </Lot>
             <Lot nom="Modifier">{outils.filter((o) => o.lot === 'Modifier').map(bouton)}</Lot>
@@ -1080,6 +1129,12 @@ function lireLongueur(texte: string): number | null {
 /** Raison de l'accrochage, écrite près du curseur (décision D96). */
 const NOMS_VISEE = { point: 'Point', aligne: 'Aligné', trait: 'Sur le trait', equerre: 'À 90°', libre: '' }
 
+/** Courbe en cours. Un point déjà posé, survolé de nouveau, n'en ajoute pas un second. */
+function apercuCourbe(passe: readonly Point[], crayon: Crayon): Trait[] {
+  const p = passe.filter((q, i) => i === 0 || distance(q, passe[i - 1]!) > EPSILON)
+  return p.length >= 3 ? [courbe(p, crayon)] : p.length === 2 ? [segment(p[0]!, p[1]!, crayon)] : []
+}
+
 /** Trait droit désigné par la souris, donné ou tracé. */
 function segmentSous(p: Point, traits: readonly Trait[], v: Vue): Segment | null {
   let meilleur: Segment | null = null
@@ -1106,6 +1161,8 @@ function etapesDe(
       return { etapes: imposee ? ['Centre'] : ['Centre', 'Point du cercle'], rang: clics }
     case 'arc':
       return { etapes: ['Centre', 'Début', 'Fin'], rang: clics }
+    case 'courbe':
+      return { etapes: ['Premier point', 'Points suivants, dans l’ordre', 'Double-clic pour finir'], rang: Math.min(clics, 1) }
     case 'perpendiculaire':
       return { etapes: ['Trait de référence', 'Départ', 'Arrivée'], rang: base ? 1 + clics : 0 }
     case 'angle':
@@ -1164,6 +1221,9 @@ function consigne(
       if (clics === 1)
         return `Cliquez le début de l’arc, ${etat.imposee ? 'le rayon est imposé' : 'il fixe aussi le rayon'}. ${finir}`
       return `Tournez autour du centre, puis cliquez la fin. Un tour complet donne le cercle entier. ${finir}`
+    case 'courbe':
+      if (clics === 0) return 'Cliquez le premier point de la courbe.'
+      return `Pour fermer la courbe, cliquez de nouveau le premier point. ${finir}`
     case 'perpendiculaire':
       if (!etat.base) return 'Cliquez le trait auquel vous voulez être perpendiculaire.'
       return clics === 0

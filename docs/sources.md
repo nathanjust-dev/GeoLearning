@@ -29,6 +29,93 @@ Les pièces et leurs sources sont dans [pieces.md](pieces.md). Chaque méthode u
 | Virole droite, calcul | Longueur développée = π × diamètre de fibre neutre, prise au milieu de l'épaisseur | Principe du calcul à la fibre neutre : Concours général TCI 2021, question 24, **lue**. Calcul π × D puis report : Wikilivres, **lu**. La position au milieu de l'épaisseur est la décision D8, **à confirmer par un professeur**. |
 | Virole droite, tracé | Rectangle : longueur développée, perpendiculaires, hauteur, contrôle par les diagonales | Déroulé validé par le porteur du projet (D31). **Aucune source lue** ne décrit encore ce contrôle par les diagonales : à trouver ou à confirmer par un professeur. |
 
+### Étape 12 : 72 constructions
+
+Les mêmes sources sont affichées à l'élève à la fin de chaque niveau. « Déduite » : la source lue donne la propriété utilisée, pas ce tracé tel quel. Il y en a 32. Toutes sont contrôlées par le calcul dans les tests ; leur usage en atelier reste à confirmer par un professeur ou un chaudronnier.
+
+| Niveau | Source lue | Méthode |
+|---|---|---|
+| Segment en parties égales | Euclide, VI.9 | Décrite dans la source |
+| Cercle en 6 et 12 | Coey, « Divide a Circle Into 12 Equal Parts » ; Euclide, IV.15 | Décrite dans la source |
+| Report de cordes | Longfield, Sheet Metal Drafting (report des divisions, comparé au calcul) | Décrite dans la source |
+| Tangente | Euclide, III.18 et I.11 | Décrite dans la source |
+| Centre d’un arc | Coey, « Draw an Arc Through Three Points » ; Euclide, III.1 et III.25 | Décrite dans la source |
+| Raccordement d’équerre | Euclide, III.18 et I.46 | **Déduite**, à confirmer |
+| Angle quelconque | Formule de la corde, contrôlée par le calcul ; Euclide, I.23 pour le report | **Déduite**, à confirmer |
+| Angle de 45° | Euclide, I.11 et I.9 ; Coey, « Bisect an Angle » | Décrite dans la source |
+| Angle de 30° | Euclide, I.1 et I.9 | Décrite dans la source |
+| Angle de 75° | Euclide, I.1, I.9 et I.11 | Décrite dans la source |
+| Angle de 135° | Euclide, I.11 et I.9 | Décrite dans la source |
+| Angle droit en trois | Euclide, I.1 ; Coey, « Divide a Circle Into 12 Equal Parts » | Décrite dans la source |
+| Somme de deux angles | Euclide, I.23 ; Coey, « Copy an Angle » | Décrite dans la source |
+| Triangle par trois côtés | Euclide, I.22 ; Coey, « Construct Triangles (Triangulation) » | Décrite dans la source |
+| Triangle équilatéral | Euclide, I.1 | Décrite dans la source |
+| Triangle, deux côtés et l’angle | Euclide, I.23 et I.3 | Décrite dans la source |
+| Triangle, un côté et deux angles | Euclide, I.23 | Décrite dans la source |
+| Triangle isocèle | Euclide, I.10 et I.11 | Décrite dans la source |
+| Triangle rectangle | Euclide, III.31 et IV.1 | Décrite dans la source |
+| Carré de côté donné | Euclide, I.46 | Décrite dans la source |
+| Carré de diagonale donnée | Euclide, IV.6 | Décrite dans la source |
+| Losange | Euclide, I.22 (deux fois) | **Déduite**, à confirmer |
+| Parallélogramme | Euclide, I.33 et I.34 (côtés opposés égaux et parallèles), avec I.22 | **Déduite**, à confirmer |
+| Carré de même aire | Euclide, II.14 | Décrite dans la source |
+| Triangle équilatéral inscrit | Euclide, IV.15 et IV.2 | Décrite dans la source |
+| Carré inscrit | Euclide, IV.6 | Décrite dans la source |
+| Carré autour d’un cercle | Euclide, IV.7 | Décrite dans la source |
+| Pentagone inscrit | Euclide, II.11, IV.10 et IV.11 | **Déduite**, à confirmer |
+| Pentagone de côté donné | Euclide, II.11, IV.10 et IV.11 | **Déduite**, à confirmer |
+| Hexagone de côté donné | Euclide, I.1 et IV.15 ; Coey, « Create a Hexagon » | Décrite dans la source |
+| Hexagone autour d’un cercle | Euclide, IV.12 (même principe) et IV.15 | **Déduite**, à confirmer |
+| Octogone inscrit | Euclide, IV.6, I.9 et III.30 | **Déduite**, à confirmer |
+| Décagone inscrit | Euclide, II.11 et IV.10 | **Déduite**, à confirmer |
+| Dodécagone inscrit | Coey, « Divide a Circle Into 12 Equal Parts » | Décrite dans la source |
+| Étoile à cinq branches | Euclide, IV.11 (diagonales du pentagone) | **Déduite**, à confirmer |
+| Étoile à six branches | Euclide, IV.15 et IV.2 | **Déduite**, à confirmer |
+| Tangentes depuis un point | Euclide, III.31 et III.18 ; III.17 donne une autre construction | **Déduite**, à confirmer |
+| Tangentes communes extérieures | Euclide, III.17, III.18 et III.31 | **Déduite**, à confirmer |
+| Tangentes communes croisées | Euclide, III.17, III.18 et III.31 | **Déduite**, à confirmer |
+| Cercle circonscrit | Euclide, IV.5 ; Coey, « Draw an Arc Through Three Points » | Décrite dans la source |
+| Cercle inscrit | Euclide, IV.4 | Décrite dans la source |
+| Milieu d’un arc | Euclide, III.30 ; Coey, « Bisect an Arc » | Décrite dans la source |
+| Arc capable | Euclide, III.33 | Décrite dans la source |
+| Cercle tangent à une droite | Euclide, III.19 et IV.5 | **Déduite**, à confirmer |
+| Raccord d’un angle quelconque | Euclide, III.18 et I.31 | **Déduite**, à confirmer |
+| Raccord droite et cercle | Euclide, III.12 et III.18 | **Déduite**, à confirmer |
+| Raccord extérieur de deux cercles | Euclide, III.12 | **Déduite**, à confirmer |
+| Raccord enveloppant | Euclide, III.11 | **Déduite**, à confirmer |
+| Doucine | Euclide, III.12, III.19 et IV.5 | **Déduite**, à confirmer |
+| Trou oblong | Euclide, III.18 | **Déduite**, à confirmer |
+| Plaque à coins arrondis | Euclide, III.18 et I.46 | **Déduite**, à confirmer |
+| Ellipse par deux cercles | Encyclopædia Britannica, 1911, « Ellipse », construction 1 (b) | Décrite dans la source |
+| Ellipse par ses foyers | Encyclopædia Britannica, 1911, « Ellipse », propriété des foyers et construction 2 | **Déduite**, à confirmer |
+| Ellipse approchée par quatre arcs | Encyclopædia Britannica, 1911, « Ellipse », construction 4 | Décrite dans la source |
+| Ovale de longueur donnée | Euclide, I.1 et III.11 | **Déduite**, à confirmer |
+| Ovale de largeur donnée | Euclide, III.11 | **Déduite**, à confirmer |
+| Ove | Euclide, III.11 | **Déduite**, à confirmer |
+| Anse de panier | Euclide, I.1 et III.11 ; la Britannica (1911, « Arch ») cite l’arc à trois centres sans donner le tracé | **Déduite**, à confirmer |
+| Ogive équilatérale | Encyclopædia Britannica, 1911, « Arch », forme 6 ; Euclide, I.1 | Décrite dans la source |
+| Ogive en lancette | Encyclopædia Britannica, 1911, « Arch », forme 8 | Décrite dans la source |
+| Ogive surbaissée | Encyclopædia Britannica, 1911, « Arch », forme 7 | Décrite dans la source |
+| Arc segmentaire | Encyclopædia Britannica, 1911, « Arch », forme 3 ; Euclide, IV.5 et III.25 | **Déduite**, à confirmer |
+| Arc surhaussé | Encyclopædia Britannica, 1911, « Arch », formes 2 et 5 | Décrite dans la source |
+| Arc en accolade | Encyclopædia Britannica, 1911, « Arch », forme 11 ; Euclide, III.12 | **Déduite**, à confirmer |
+| Parabole | Encyclopædia Britannica, 1911, « Parabola » (excentricité égale à 1, sommet au milieu) | **Déduite**, à confirmer |
+| Hyperbole | Encyclopædia Britannica, 1911, « Hyperbola » (différence des distances aux foyers) | **Déduite**, à confirmer |
+| Spirale d’Archimède | Encyclopædia Britannica, 1911, « Spiral » (rayon proportionnel à l’angle) | **Déduite**, à confirmer |
+| Fraction d’un segment | Euclide, VI.9 | Décrite dans la source |
+| Division proportionnelle | Euclide, VI.10 | Décrite dans la source |
+| Quatrième proportionnelle | Euclide, VI.12 | Décrite dans la source |
+| Moyenne proportionnelle | Euclide, VI.13 | Décrite dans la source |
+| Section d’or | Euclide, II.11 et VI.30 | Décrite dans la source |
+
+Documents ajoutés pour cette étape, **lus** pour les passages cités :
+
+- Euclide, *Éléments*, édition Todhunter (Wikisource, en anglais) : livres I à IV et VI.
+- Coey, *Pattern Development: Sheet Metal Level 1* (BCcampus, en anglais) : tracés de base.
+- [Encyclopædia Britannica, 1911](https://en.wikisource.org/wiki/1911_Encyclop%C3%A6dia_Britannica) (Wikisource, en anglais) : articles « Ellipse », « Parabola », « Hyperbola », « Spiral », « Arch ».
+
+**Non lus** : les manuels de dessin de `draftingmanuals.tpub.com`, `etc.usf.edu`, `gutenberg.org` et `archive.org`, ainsi que Wikipédia, sont bloqués par le réseau de la session. Il manque donc une source d'atelier pour les ovales, les raccordements et l'angle tracé par la corde. La formule de la corde, 2 × R × sin(angle ÷ 2), n'a été vue que dans des résumés de recherche, puis contrôlée par le calcul.
+
 La justesse de la construction est aussi vérifiée par le calcul dans les tests. Une source française ouverte et lue reste à ajouter.
 
 ## Différences entre les sources

@@ -13,7 +13,10 @@ import {
 } from './niveaux/NiveauxAngles'
 import { ExamenParallele, ExamenPerpendiculaire, NiveauParallele, NiveauPerpendiculaire } from './niveaux/NiveauxDroites'
 import type { ProprietesExamen, ProprietesNiveau } from './niveaux/types'
+import { niveauxDe } from './traces/niveaux'
+import { FAMILLES_BASE, FAMILLES_COMPLEXES } from './traces/familles'
 import type { NomVignette } from './Vignette'
+import type { Trait } from './geometrie/traits'
 
 /** Niveau prévu, montré dans le menu avant d'être réalisé. */
 export interface Fiche {
@@ -21,7 +24,8 @@ export interface Fiche {
   id: string
   nom: string
   description: string
-  vignette: NomVignette
+  /** Image dessinée à la main, ou tirée de la construction : données, puis résultat. */
+  vignette: NomVignette | { donnees: readonly Trait[]; resultat: readonly Trait[] }
 }
 
 export interface Niveau extends Fiche {
@@ -120,23 +124,14 @@ export const PARCOURS: Module[] = [
           },
         ],
       },
-      {
-        nom: 'Divisions',
-        niveaux: [
-          { id: 'division-segment', nom: 'Segment en parties égales', description: 'Diviser une longueur sans calcul.', vignette: 'segment' },
-          { id: 'division-cercle', nom: 'Cercle en 6 et 12', description: 'Préparer les divisions d’une virole.', vignette: 'cercle' },
-          { id: 'report-cordes', nom: 'Report de cordes', description: 'Comprendre pourquoi on calcule π × D.', vignette: 'cordes' },
-        ],
-      },
-      {
-        nom: 'Cercles et raccordements',
-        niveaux: [
-          { id: 'tangente', nom: 'Tangente', description: 'Mener une tangente à un cercle.', vignette: 'tangente' },
-          { id: 'centre-arc', nom: 'Centre d’un arc', description: 'Retrouver un centre perdu.', vignette: 'centre' },
-          { id: 'raccordement', nom: 'Raccordement', description: 'Relier deux droites par un arc.', vignette: 'raccord' },
-        ],
-      },
+      { nom: FAMILLES_BASE.divisions.nom, niveaux: niveauxDe(FAMILLES_BASE.divisions, ['division-segment', 'division-cercle']) },
+      { nom: FAMILLES_BASE.cercles.nom, niveaux: niveauxDe(FAMILLES_BASE.cercles) },
     ],
+  },
+  {
+    nom: 'Tracés complexes',
+    description: 'Des constructions pour s’entraîner. L’équerre, la mesure et la longueur imposée sont permises.',
+    sousModules: FAMILLES_COMPLEXES.map((f) => ({ nom: f.nom, niveaux: niveauxDe(f) })),
   },
   {
     nom: 'Pièces',

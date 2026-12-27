@@ -1,21 +1,24 @@
 # Questions ouvertes
 
-## En attente de réponse (série 21, après l'étape 11)
+## En attente de réponse (série 22, après l'étape 12)
 
-1. Thème et barre d'outils : couleurs, noms et bandeau des clics conviennent-ils ?
-2. Outils : lesquels manquent encore ? Texte ou étiquette, hachures, axe en trait mixte ?
-3. Points et centres : noms écrits automatiquement sur la feuille, ou seulement si l'élève les nomme ?
-4. Branche principale : y copier l'étape 11 ?
-5. Étape 12 : la commencer ?
+1. Tracés complexes : l'équerre, la mesure et la longueur imposée y sont permises. Est-ce le bon choix, ou faut-il tout faire au compas et à la règle ?
+2. Tracés : lesquels manquent, et lesquels sont inutiles en chaudronnerie ?
+3. Courbes : l'outil Courbe relie les points construits par l'élève. Convient-il ?
+4. Branche principale : y copier l'étape 12 ?
+5. Suite : commencer la virole coupée en biais (D20) ?
 
 ## À traiter ensuite
 
 - Remettre l'ordre des niveaux et la fermeture des examens avant de donner l'application à des élèves (D111).
 - Source française à lire pour la médiatrice, la perpendiculaire, la parallèle et les angles (voir [sources.md](sources.md)).
+- Source d'atelier à lire pour les ovales, les raccordements et l'angle par la corde : les sites repérés sont bloqués par le réseau de la session.
 - Sources à trouver pour les pièces proposées sans référence (voir [pieces.md](pieces.md)).
 
 ## À confirmer par un professeur ou un chaudronnier
 
+- Méthodes déduites de l'étape 12 (ovales, raccordements, tangentes communes…) : sont-elles celles de l'atelier ? Liste dans [sources.md](sources.md).
+- Arcs d'architecture (ogives, accolade, anse de panier) : utiles en chaudronnerie, ou à retirer ?
 - Parallèle : méthode réellement enseignée et utilisée en atelier. Le manuel de BCcampus reporte la distance par deux arcs et trace la droite qui les touche.
 - Bissectrice, report d'angle et 60° : méthodes et rayons réellement utilisés en atelier.
 - Liste des niveaux de géométrie indispensables (D101).

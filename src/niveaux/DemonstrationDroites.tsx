@@ -1,6 +1,6 @@
 import { Curseur, GuideCercle } from '../dessin/Guides'
 import { TraitCrayon } from '../dessin/TraitCrayon'
-import { arc, cercle, segment, type Point, type Trait } from '../geometrie/traits'
+import { arc, cercle, courbe, segment, type Point, type Trait } from '../geometrie/traits'
 import { intersections } from '../geometrie/intersections'
 import { Demonstration, Traits, phase } from './Demonstration'
 
@@ -10,27 +10,31 @@ export interface Scene {
   points: { nom: string; position: Point }[]
   /** Gestes de chaque étape du niveau. Ceux des étapes précédentes restent affichés. */
   etapes: Trait[][]
+  /** Partie de la feuille à montrer. */
+  cadre?: string
 }
 
 /** Début du trait, jusqu'à la fraction k. */
 function partiel(t: Trait, k: number): Trait {
+  if (t.type === 'courbe') return courbe(t.points.slice(0, Math.max(3, Math.ceil(k * t.points.length))), t.crayon)
   if (t.type === 'arc') return arc(t.centre, t.rayon, t.debut, t.etendue * k, t.crayon)
   return segment(t.a, { x: t.a.x + k * (t.b.x - t.a.x), y: t.a.y + k * (t.b.y - t.a.y) }, t.crayon)
 }
 
 function bout(t: Trait, k: number): Point {
+  if (t.type === 'courbe') return t.points[Math.round(k * (t.points.length - 1))]!
   if (t.type === 'segment') return { x: t.a.x + k * (t.b.x - t.a.x), y: t.a.y + k * (t.b.y - t.a.y) }
   const a = t.debut + k * t.etendue
   return { x: t.centre.x + t.rayon * Math.cos(a), y: t.centre.y + t.rayon * Math.sin(a) }
 }
 
 export function Exemple({ scene, etape }: { scene: Scene; etape: number }) {
-  const { donnees, points, etapes } = scene
+  const { donnees, points, etapes, cadre = '0 0 320 260' } = scene
   const gestes = etapes[etape]!
   return (
     <Demonstration
-      viewBox="0 0 320 260"
-      duree={1500 + 1900 * gestes.length}
+      viewBox={cadre}
+      duree={1500 + (gestes.length > 8 ? 900 : 1900) * gestes.length}
       description="Le geste montré sur une autre figure"
       legende="Exemple sur une autre figure."
     >

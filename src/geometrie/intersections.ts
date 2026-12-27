@@ -36,6 +36,7 @@ export function toutesIntersections(traits: readonly Trait[]): Point[] {
 }
 
 function candidats(t1: Trait, t2: Trait): Point[] {
+  if (t1.type === 'courbe' || t2.type === 'courbe') return []
   if (t1.type === 'segment') {
     return t2.type === 'segment' ? droiteDroite(t1, t2) : droiteCercle(t1, t2)
   }

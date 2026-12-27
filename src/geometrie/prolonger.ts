@@ -5,12 +5,13 @@ export type Bout = 'debut' | 'fin'
 
 /** Bout du trait le plus proche, ou null pour un cercle entier. */
 export function boutProche(t: Trait, p: Point): Bout | null {
-  if (t.type === 'arc' && t.etendue >= TOUR) return null
+  if (t.type === 'courbe' || (t.type === 'arc' && t.etendue >= TOUR)) return null
   const [a, b] = bouts(t)
   return distance(p, a) <= distance(p, b) ? 'debut' : 'fin'
 }
 
 export function bouts(t: Trait): [Point, Point] {
+  if (t.type === 'courbe') return [t.points[0]!, t.points.at(-1)!]
   if (t.type === 'segment') return [t.a, t.b]
   const sur = (a: number) => ({ x: t.centre.x + t.rayon * Math.cos(a), y: t.centre.y + t.rayon * Math.sin(a) })
   return [sur(t.debut), sur(t.debut + t.etendue)]
@@ -21,6 +22,7 @@ export function bouts(t: Trait): [Point, Point] {
  * sur un croisement proche. Null si le trait n'aurait plus de longueur.
  */
 export function prolonger(t: Trait, bout: Bout, p: Point, autres: readonly Trait[], rayon: number): Trait | null {
+  if (t.type === 'courbe') return null
   const proche = (support: Trait, libre: Point) =>
     autres
       .flatMap((a) => intersections(support, a))

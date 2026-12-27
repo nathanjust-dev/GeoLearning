@@ -58,7 +58,7 @@ export function Menu(props: {
         {TOUT_OUVERT && <p>Version de développement : tous les niveaux et examens sont ouverts.</p>}
         {!ouvert(rayon[0]) && (
           <p className="avis">
-            Les pièces s’ouvrent quand les niveaux indispensables de la géométrie de base sont réussis.
+            Ce module s’ouvre quand les niveaux indispensables de la géométrie de base sont réussis.
           </p>
         )}
         {!props.enregistrable && (
@@ -93,7 +93,7 @@ function Carte(props: {
   const examen = TOUT_OUVERT || examenOuvert(suivi)
   return (
     <li className={pret && ouvert ? 'carte' : 'carte carte-fermee'} data-testid={`niveau-${n.id}`}>
-      <Vignette nom={n.vignette} />
+      <Vignette image={n.vignette} />
       <div>
         <h3>
           {n.nom}

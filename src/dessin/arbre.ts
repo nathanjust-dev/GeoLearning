@@ -4,7 +4,7 @@ import { boutProche, prolonger, type Bout } from '../geometrie/prolonger'
 import { TOUR, confondus, type Point, type Trait } from '../geometrie/traits'
 import { ecartTrait } from './gestes'
 
-export type Genre = 'segment' | 'droite' | 'equerre' | 'rond' | 'point'
+export type Genre = 'segment' | 'droite' | 'equerre' | 'rond' | 'courbe' | 'point'
 
 /** Une ligne de l'arbre : un geste de l'élève, en plusieurs morceaux si on l'a ajusté. */
 export interface Ligne {
@@ -175,5 +175,6 @@ const NOMS: Record<Genre, string> = {
   droite: 'Droite',
   equerre: 'Trait d’équerre',
   rond: 'Arc',
+  courbe: 'Courbe',
   point: 'Point',
 }

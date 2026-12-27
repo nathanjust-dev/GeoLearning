@@ -8,7 +8,7 @@ Elle vise tous les niveaux, surtout sur ordinateur, et à terme les écoles ayan
 
 _Section mise à jour à chaque changement._
 
-**Phase 3, étape 11 (thème sombre partout, nouveaux outils, angles) faite, à valider par l'essai du porteur du projet.**
+**Phase 3, étape 12 (fin de la géométrie de base et 66 tracés complexes) faite, à valider par l'essai du porteur du projet.**
 
 ### Fait
 
@@ -27,18 +27,22 @@ _Section mise à jour à chaque changement._
 - Étape 11, écran : thème bleu de traçage partout, barre avec noms et explications, bandeau des clics attendus.
 - Étape 11, outils : point, segment, droite entière, prolonger, effacer et mesure d'angle. Centres des cercles visibles. Gomme retirée.
 - Étape 11, niveaux : bissectrice, report d'angle et angle de 60°, en apprentissage et en examen.
+- Étape 12, géométrie de base complète : segment en parties égales, cercle en 6 et 12, report de cordes, tangente, centre d'un arc, raccordement.
+- Étape 12, module « Tracés complexes » : 66 niveaux en apprentissage et en examen. Angles, triangles, quadrilatères, polygones, tangentes, raccordements, ovales et ellipses, arcs, courbes, proportions.
+- Étape 12, outils : Courbe et trait d'axe.
 
 ### À faire ensuite
 
-1. Recueillir l'avis sur l'étape 11 et les réponses à la série 21 ([questions ouvertes](docs/questions-ouvertes.md)).
-2. Après accord, étape 12 : segment en parties égales, cercle en 6 et 12, report de cordes.
+1. Recueillir l'avis sur l'étape 12 et les réponses à la série 22 ([questions ouvertes](docs/questions-ouvertes.md)).
+2. Après accord, première pièce suivante : virole coupée en biais (D20), après lecture d'une source.
 
 ### Points signalés
 
 - **Tous les niveaux et examens sont ouverts pendant le développement.** Remettre `TOUT_OUVERT` à `false` dans `src/parcours.ts` avant de donner l'application à des élèves.
-- La branche principale `main` s'arrête à l'étape 10 : l'étape 11 est sur `claude/practical-goldberg-1nxkco`. Toute copie suivante demande l'accord du porteur du projet.
+- La branche principale `main` s'arrête à l'étape 11 : l'étape 12 est sur `claude/practical-goldberg-1nxkco`. Toute copie suivante demande l'accord du porteur du projet.
 - La progression reste dans le navigateur utilisé. Elle est perdue si l'on efface ses données, et peut l'être si l'on renomme ou déplace le fichier.
 - Une fois l'ordre remis, les pièces s'ouvrent après les examens de médiatrice, perpendiculaire et parallèle.
+- 32 méthodes sont déduites de sources lues, sans y figurer telles quelles : elles sont à confirmer par un professeur (liste dans [docs/sources.md](docs/sources.md)).
 - Aucun relecteur du métier n'est identifié : voir les points à confirmer dans [docs/questions-ouvertes.md](docs/questions-ouvertes.md).
 
 ## Les documents
@@ -76,4 +80,5 @@ npm install
 - `src/Menu.tsx`, `src/Vignette.tsx` : le menu et ses images
 - `src/dessin/` : l'écran de construction, l'arbre, les outils de croquis et le zoom
 - `src/calcul/` : la calculatrice, le contrôle des résultats et le calcul guidé
-- `src/niveaux/` : les exercices, leur vérification, leurs indices et la correction d'examen
+- `src/traces/` : les tracés décrits geste par geste, leur vérification et le contrôle de leur exactitude
+- `src/niveaux/` : les premiers exercices, leur vérification, leurs indices et la correction d'examen

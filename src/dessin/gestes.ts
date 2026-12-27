@@ -6,6 +6,7 @@ import {
   type Point,
   type Segment,
   type Trait,
+  suivreCourbe,
 } from '../geometrie/traits'
 
 /** Point le plus proche dans le rayon d'accrochage, sinon null. */
@@ -61,6 +62,10 @@ export function petitTrait(centre: Point, a: Point, b: Point, taille: number, cr
 
 /** Distance du point à la partie réellement tracée du trait. */
 export function ecartTrait(p: Point, t: Trait): number {
+  if (t.type === 'courbe') {
+    const s = suivreCourbe(t)
+    return Math.min(...s.slice(1).map((b, i) => (distance(s[i]!, b) > 1e-6 ? ecartTrait(p, segment(s[i]!, b)) : Infinity)))
+  }
   if (t.type === 'segment') {
     const n = distance(t.a, t.b)
     const k = ((p.x - t.a.x) * (t.b.x - t.a.x) + (p.y - t.a.y) * (t.b.y - t.a.y)) / n

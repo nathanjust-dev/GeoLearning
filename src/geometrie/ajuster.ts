@@ -6,6 +6,7 @@ import { EPSILON, TOUR, arc, distance, normaliserAngle, segment, type Point, typ
  * traits qui le croisent. Sans croisement, tout le trait est retiré.
  */
 export function ajuster(t: Trait, p: Point, autres: readonly Trait[]): { retire: Trait; reste: Trait[] } {
+  if (t.type === 'courbe') return { retire: t, reste: [] }
   const croisements = autres.flatMap((a) => intersections(t, a))
 
   if (t.type === 'segment') {

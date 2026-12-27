@@ -16,6 +16,6 @@ test('chaque niveau a sa propre clé de progression', () => {
   expect(ids).toEqual(expect.arrayContaining(['mediatrice', 'virole-droite']))
 })
 
-test('chaque module peut être réussi : il a un niveau indispensable prêt', () => {
-  for (const m of PARCOURS) expect(niveauxPrets(m).some((n) => n.indispensable)).toBe(true)
+test('les modules obligatoires peuvent être réussis : ils ont un niveau indispensable prêt', () => {
+  for (const m of PARCOURS.filter((x) => x.nom !== 'Tracés complexes')) expect(niveauxPrets(m).some((n) => n.indispensable)).toBe(true)
 })

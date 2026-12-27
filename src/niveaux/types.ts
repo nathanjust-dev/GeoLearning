@@ -16,6 +16,10 @@ export interface Etape {
 
 export interface Exercice {
   donnees: Donnees
+  /** Cotes ou valeurs propres à ce tirage, ajoutées à l'énoncé. */
+  precision?: string
+  /** Ce que donnent ces valeurs, ajouté à la conclusion. */
+  remarque?: string
   etapes: Etape[]
 }
 
