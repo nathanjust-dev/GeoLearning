@@ -4,9 +4,12 @@ import {
   arc,
   distance,
   distanceDroite,
+  segment,
   type Arc,
   type Crayon,
   type Point,
+  type Segment,
+  type Trait,
 } from '../geometrie/traits'
 
 /** Point le plus proche dans le rayon d'accrochage, sinon null. */
@@ -21,6 +24,19 @@ export function accrocher(p: Point, points: readonly Point[], rayon: number): Po
     }
   }
   return meilleur
+}
+
+/**
+ * Endroit le plus proche sur un trait droit, pour aligner exactement la règle ou l'équerre sur
+ * une droite déjà tracée. Ce n'est pas un point de construction : le compas ne s'y accroche pas.
+ */
+export function alignerSurTrait(p: Point, traits: readonly Trait[], rayon: number): Point | null {
+  const projections = traits.flatMap((t) => {
+    if (t.type !== 'segment') return []
+    const k = ((p.x - t.a.x) * (t.b.x - t.a.x) + (p.y - t.a.y) * (t.b.y - t.a.y)) / distance(t.a, t.b)
+    return k >= 0 && k <= distance(t.a, t.b) ? [pointSurRegle(k, t.a, t.b)] : []
+  })
+  return accrocher(p, projections, rayon)
 }
 
 /**
@@ -46,6 +62,25 @@ export function avanceSurRegle(
 export function pointSurRegle(avance: number, a: Point, b: Point): Point {
   const k = avance / distance(a, b)
   return { x: a.x + k * (b.x - a.x), y: a.y + k * (b.y - a.y) }
+}
+
+/**
+ * Équerre posée sur la droite ab (décision D56) : renvoie le pied de la perpendiculaire
+ * passant par le point visé, et un second point de cette perpendiculaire, à 100 mm.
+ */
+export function perpendiculaire(a: Point, b: Point, vise: Point): [Point, Point] {
+  const longueur = distance(a, b)
+  const [ux, uy] = [(b.x - a.x) / longueur, (b.y - a.y) / longueur]
+  const avance = (vise.x - a.x) * ux + (vise.y - a.y) * uy
+  const pied = { x: a.x + avance * ux, y: a.y + avance * uy }
+  return [pied, { x: pied.x - 100 * uy, y: pied.y + 100 * ux }]
+}
+
+/** Petit trait en travers de la droite ab, pour marquer un point par croisement (décision D45). */
+export function petitTrait(centre: Point, a: Point, b: Point, taille: number, crayon: Crayon): Segment {
+  const k = taille / 2 / distance(a, b)
+  const [nx, ny] = [-(b.y - a.y) * k, (b.x - a.x) * k]
+  return segment({ x: centre.x - nx, y: centre.y - ny }, { x: centre.x + nx, y: centre.y + ny }, crayon)
 }
 
 /** Rotation du compas en cours : l'arc couvre tout ce que la mine a parcouru. */

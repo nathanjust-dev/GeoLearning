@@ -8,7 +8,7 @@ Elle vise tous les niveaux, surtout sur ordinateur, et à terme les écoles ayan
 
 _Section mise à jour à chaque changement._
 
-**Phase 2 (développement), étape 4 sur 8 validée. Étape 5 en cours.**
+**Phase 2 (développement), étape 5 sur 8 faite, à valider par l'essai du porteur du projet.**
 
 ### Fait
 
@@ -16,13 +16,16 @@ _Section mise à jour à chaque changement._
 - Étapes 1 et 2 : base du projet et calcul géométrique testé.
 - Étape 3 : feuille, compas, règle, deux crayons, gomme, annuler, rétablir, zoom.
 - Étape 4 : niveau de la médiatrice en mode apprentissage, avec vérification, indices et erreurs expliquées.
+- Étape 5 : calcul guidé, calculatrice, case de longueur, règle graduée et équerre, sur un écran d'essai. Traits nets.
 
 ### À faire ensuite
 
-- Étape 5 : calcul guidé, case de longueur, règle graduée, équerre.
+1. Recueillir l'avis sur l'étape 5 et les réponses à la série 13 ([questions ouvertes](docs/questions-ouvertes.md)).
+2. Après accord, étape 6 : la virole droite en apprentissage.
 
 ### Points signalés
 
+- L'écran « Essai des outils des pièces » et les deux boutons en haut sont provisoires. Seul le calcul y est vérifié, pas le tracé.
 - Le style et l'interface seront revus en phase 3.
 - Aucun relecteur du métier n'est identifié : voir les points à confirmer dans [docs/questions-ouvertes.md](docs/questions-ouvertes.md).
 
@@ -57,4 +60,5 @@ npm install
 
 - `src/geometrie/` : traits, intersections, fusion et gomme, avec leurs tests
 - `src/dessin/` : la feuille, les instruments, les gestes et le zoom
+- `src/calcul/` : la calculatrice, le contrôle des résultats et le calcul guidé
 - `src/niveaux/` : les exercices, leur vérification et leurs indices

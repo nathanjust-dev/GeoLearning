@@ -8,7 +8,6 @@ Les pièces et leurs sources sont dans [pieces.md](pieces.md). Chaque méthode u
 |---|---|---|---|
 | [Référentiel du Bac Pro Technicien en chaudronnerie industrielle](https://sti.eduscol.education.fr/sites/eduscol.education.fr.sti/files/Bac_Pro_Technicien_en_chaudronnerie_industrielle_-_Referentiels_du_diplome.pdf) | Éducation nationale | Savoir S2.4, développement des surfaces | Seuls les passages sur le traçage ont été lus ; version en vigueur à vérifier |
 | [Module 8, règles de dessin en chaudronnerie et en tuyauterie](https://ofppt.info/wp-content/uploads/2021/01/TSBECM_M08.pdf) | A. Khalfi, OFPPT | Plan du module | Extrait de 10 pages, sans la séquence sur le traçage |
-
 | [Sheet Metal Drafting](https://en.wikisource.org/wiki/Sheet_metal_drafting) (McGraw-Hill, 1921, en anglais) | E. M. Longfield | 52 problèmes, du cylindre aux transitions triangulées | Extraits des chapitres 1 à 15 lus ; chapitre 16 non ouvert. Domaine public aux États-Unis ; auteur mort en 1927 selon Wikisource. Mesures en pouces |
 | [Traçage en chaudronnerie et tuyauterie](https://fr.wikibooks.org/wiki/Tra%C3%A7age_en_chaudronnerie_et_tuyauterie) | Wikilivres, collectif | Cylindres, pyramides, cônes, carré-rond, sphères sécantes | Extraits lus ; œuvre collaborative à recouper ; chapitre sur l'épaisseur non rédigé. Licence CC BY-SA : ne pas recopier |
 | [Concours général des métiers TCI 2021](https://sti.eduscol.education.fr/sites/eduscol.education.fr.sti/files/concours-examens/16254/16254-cgm-tci-2021-ecrite-dossier-questionnaires-et-ressources.pdf) | Éducation nationale | Développé d'un tronc de cône calculé à la fibre neutre ; résultats attendus à ± 1 mm et ± 1° | Question 24 lue |
@@ -20,6 +19,7 @@ Les pièces et leurs sources sont dans [pieces.md](pieces.md). Chaque méthode u
 | Niveau | Méthode | Source |
 |---|---|---|
 | Médiatrice | Arcs de même ouverture, plus grande que la moitié du segment, depuis chaque extrémité ; droite par les deux croisements | Extrait de [Mechanical drawing for industrial and high schools](https://upload.wikimedia.org/wikipedia/commons/7/77/Mechanical_drawing_for_industrial_and_high_schools_(IA_mechanicaldrawin00leed).pdf), **vu seulement dans un résultat de recherche** : le téléchargement a été refusé (trop de requêtes). Longfield, chapitre 2, § 21, **lu**, emploie deux arcs qui se croisent pour partager un arc de cercle en deux. |
+| Virole droite, calcul | Longueur développée = π × diamètre de fibre neutre, prise au milieu de l'épaisseur | Principe du calcul à la fibre neutre : Concours général TCI 2021, question 24, **lue**. Calcul π × D puis report : Wikilivres, **lu**. La position au milieu de l'épaisseur est la décision D8, **à confirmer par un professeur**. |
 
 La justesse de la construction est aussi vérifiée par le calcul dans les tests. Une source française ouverte et lue reste à ajouter.
 

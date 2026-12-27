@@ -116,27 +116,24 @@ button:disabled {
   fill: #fdfdfb;
 }
 
-.trait path {
+.trait {
   fill: none;
   stroke-linecap: round;
-  stroke-linejoin: round;
 }
 
-.trait-fin path {
+.trait-fin {
   stroke: #3a3a3a;
-  stroke-width: 1.1;
-  stroke-opacity: 0.75;
+  stroke-width: 1;
 }
 
-.trait-fort path {
-  stroke: #111111;
-  stroke-width: 2.2;
-  stroke-opacity: 0.8;
+.trait-fort {
+  stroke: #000000;
+  stroke-width: 2.5;
 }
 
-.donnees .trait path {
+.donnees .trait {
   stroke: #1f4e79;
-  stroke-opacity: 0.8;
+  stroke-width: 1.5;
 }
 
 .point path {
@@ -312,7 +309,7 @@ button:disabled {
   stroke-dasharray: 5 4;
 }
 
-.reperes .trait path {
+.reperes .trait {
   stroke: #b42318;
   stroke-width: 2.5;
   stroke-opacity: 0.6;
@@ -336,4 +333,90 @@ button:disabled {
     flex: none;
     height: 70vh;
   }
+}
+
+.longueur {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+input,
+select {
+  box-sizing: border-box;
+  min-height: 2.25rem;
+  padding: 0 0.5rem;
+  font: inherit;
+  border: 1px solid #767676;
+  border-radius: 4px;
+}
+
+.longueur input {
+  width: 6rem;
+}
+
+.graduations {
+  stroke: #5b431a;
+  stroke-width: 1;
+}
+
+.chiffre {
+  fill: #5b431a;
+  font-size: 11px;
+}
+
+.repere-longueur path {
+  fill: #c2410c;
+}
+
+.repere-longueur text {
+  fill: #9a3412;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.base {
+  stroke: #8a6a32;
+  stroke-dasharray: 6 5;
+  pointer-events: none;
+}
+
+nav {
+  display: flex;
+  gap: 0.25rem;
+  margin-left: auto;
+}
+
+.reponse {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  align-items: center;
+}
+
+.reponse input {
+  width: 7rem;
+}
+
+.choix {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.25rem;
+}
+
+.calculatrice {
+  margin-top: 1rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid #c8c8c8;
+}
+
+.calculatrice input {
+  width: 100%;
+}
+
+.touches {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 0.25rem;
 }

@@ -152,3 +152,11 @@ Exemple : Ø extérieur 205, épaisseur 5, hauteur 150.
 | D54 | Calculatrice | Intégrée, avec une touche π. L'élève écrit lui-même son calcul. |
 | D55 | Arrondi | Résultat demandé au dixième de millimètre. 628 est refusé pour 628,3, avec une explication. |
 | D56 | Équerre | On clique deux points d'une droite, puis l'équerre glisse le long de cette droite jusqu'au point choisi. |
+
+### Gestes réalisés à l'étape 5, à valider par l'essai
+
+- **Longueur** : l'élève la tape dans la case, puis choisit « Régler le compas » ou « Repère sur la règle ». Changer la case retire le repère.
+- **Règle graduée** : le zéro se place au premier point cliqué. Un clic sur le repère le marque d'un petit trait.
+- **Alignement** : la règle et l'équerre s'alignent aussi sur un trait droit déjà tracé, pas seulement sur des points. Le compas, lui, ne s'y accroche pas.
+- **Équerre et règle graduée** : absentes du niveau de la médiatrice (D13 et D14).
+- **Aide au calcul** : formule expliquée, à compléter, ou sans aide (D16).

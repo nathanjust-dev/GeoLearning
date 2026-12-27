@@ -1,18 +1,22 @@
 import { useEffect, useMemo, useRef, useState, type PointerEvent } from 'react'
+import { ecrireNombre, lireNombre } from '../calcul/calcul'
 import { ajouterTrait, estDejaTrace } from '../geometrie/fusion'
 import { gommer } from '../geometrie/gomme'
 import { toutesIntersections } from '../geometrie/intersections'
 import { EPSILON, distance, segment, type Crayon, type Point, type Trait } from '../geometrie/traits'
 import {
   accrocher,
+  alignerSurTrait,
   arcDeRotation,
   avanceSurRegle,
   commencerRotation,
+  perpendiculaire,
+  petitTrait,
   pointSurRegle,
   tourner,
   type Rotation,
 } from './gestes'
-import { Compas, PointeCrayon, Regle } from './Instruments'
+import { Compas, Equerre, PointeCrayon, Regle } from './Instruments'
 import { TraitCrayon } from './TraitCrayon'
 import type { Dessin } from './useDessin'
 import { toutVoir, versEcran, versFeuille, zoomer, type Vue } from './vue'
@@ -28,7 +32,7 @@ export interface Donnees {
 /** Endroit signalé par la correction. */
 export type Repere = { type: 'point'; point: Point } | { type: 'trait'; trait: Trait }
 
-type Outil = 'compas' | 'regle' | 'gomme' | 'main'
+type Outil = 'compas' | 'regle' | 'equerre' | 'gomme' | 'main'
 
 type Geste =
   | { type: 'deplacer'; ecran: Point; vue: Vue }
@@ -37,7 +41,10 @@ type Geste =
   | { type: 'tourner'; rotation: Rotation }
   | { type: 'poser-regle' }
   | { type: 'orienter-regle' }
-  | { type: 'longer'; min: number; max: number }
+  | { type: 'poser-equerre' }
+  | { type: 'orienter-equerre' }
+  | { type: 'viser' }
+  | { type: 'longer'; a: Point; b: Point; points: readonly Point[]; min: number; max: number }
   | { type: 'gommer'; dernier: Point; traits: readonly Trait[] }
 
 /** Distances en pixels, donc indépendantes du zoom. */
@@ -48,6 +55,7 @@ const RAYON_GOMME = 9
 const OUTILS: { outil: Outil; nom: string }[] = [
   { outil: 'compas', nom: 'Compas' },
   { outil: 'regle', nom: 'Règle' },
+  { outil: 'equerre', nom: 'Équerre' },
   { outil: 'gomme', nom: 'Gomme' },
   { outil: 'main', nom: 'Déplacer' },
 ]
@@ -58,10 +66,13 @@ export function Feuille({
   donnees,
   dessin,
   reperes = AUCUN_REPERE,
+  outilsPieces = false,
 }: {
   donnees: Donnees
   dessin: Dessin
   reperes?: readonly Repere[]
+  /** Règle graduée, équerre et case de longueur, réservées aux pièces (décisions D13 et D14). */
+  outilsPieces?: boolean
 }) {
   const { traits, enregistrer, annuler, retablir } = dessin
   const zone = useRef<SVGSVGElement>(null)
@@ -74,6 +85,9 @@ export function Feuille({
   const [pointe, setPointe] = useState<Point | null>(null)
   const [ouverture, setOuverture] = useState<number | null>(null)
   const [regle, setRegle] = useState<{ a: Point; b: Point | null } | null>(null)
+  const [equerre, setEquerre] = useState<{ a: Point; b: Point | null; visee: Point | null } | null>(null)
+  const [saisie, setSaisie] = useState('')
+  const [repere, setRepere] = useState<number | null>(null)
 
   const [apercu, setApercu] = useState<Trait | null>(null)
   const [gommage, setGommage] = useState<readonly Trait[] | null>(null)
@@ -112,6 +126,7 @@ export function Feuille({
   useEffect(() => {
     const clavier = (e: KeyboardEvent) => {
       if (!(e.ctrlKey || e.metaKey) || geste.current) return
+      if (e.target instanceof HTMLInputElement) return
       const touche = e.key.toLowerCase()
       if (touche === 'z' && !e.shiftKey) annuler()
       else if (touche === 'y' || touche === 'z') retablir()
@@ -125,13 +140,44 @@ export function Feuille({
   function changerOutil(nouveau: Outil) {
     setOutil(nouveau)
     setRegle(null)
+    setEquerre(null)
     setPointe(null)
+  }
+
+  // La longueur saisie se reporte au choix avec le compas ou avec la règle (décision D3).
+  const nombre = lireNombre(saisie)
+  const longueur = nombre !== null && nombre > 0 ? nombre : null
+
+  function reglerCompas() {
+    changerOutil('compas')
+    setOuverture(longueur)
+  }
+
+  function basculerRepere() {
+    setRepere(repere === longueur ? null : longueur)
+    if (outil !== 'regle') changerOutil('regle')
+  }
+
+  /** Points sur lesquels le crayon s'arrête le long de la règle, repère de longueur compris. */
+  function pointsDeLaRegle(a: Point, b: Point): readonly Point[] {
+    return outilsPieces && repere !== null ? [...points, a, pointSurRegle(repere, a, b)] : points
   }
 
   // --- Gestes -------------------------------------------------------------------------
 
-  function aimanter(p: Point, v: Vue): Point {
-    return accrocher(p, points, ACCROCHAGE / v.zoom) ?? p
+  /** Vrai pendant la pose de la règle ou de la base de l'équerre, qui s'alignent sur les traits. */
+  const enPose =
+    (outil === 'regle' && !regle?.b) || (outil === 'equerre' && !equerre?.b)
+
+  function trouverCible(p: Point, v: Vue, pose: boolean): { point: Point; surTrait: boolean } | null {
+    const point = accrocher(p, points, ACCROCHAGE / v.zoom)
+    if (point) return { point, surTrait: false }
+    const aligne = pose ? alignerSurTrait(p, [...donnees.traits, ...traits], ACCROCHAGE / v.zoom) : null
+    return aligne && { point: aligne, surTrait: true }
+  }
+
+  function aimanter(p: Point, v: Vue, pose = enPose): Point {
+    return trouverCible(p, v, pose)?.point ?? p
   }
 
   function commencer(e: PointerEvent<SVGSVGElement>) {
@@ -158,14 +204,25 @@ export function Feuille({
       } else {
         action = { type: 'tourner', rotation: commencerRotation(angleDepuis(pointe, libre)) }
       }
+    } else if (outil === 'equerre') {
+      if (!equerre) {
+        setEquerre({ a: p, b: null, visee: null })
+        action = { type: 'poser-equerre' }
+      } else if (!equerre.b) {
+        action = { type: 'orienter-equerre' }
+      } else if (!equerre.visee) {
+        action = { type: 'viser' }
+      } else {
+        const [a, b] = perpendiculaire(equerre.a, equerre.b, equerre.visee)
+        action = commencerTrait(libre, a, b, [...points, a], vue)
+      }
     } else if (!regle) {
       setRegle({ a: p, b: null })
       action = { type: 'poser-regle' }
     } else if (!regle.b) {
       action = { type: 'orienter-regle' }
     } else {
-      const t = avanceSurRegle(libre, regle.a, regle.b, points, ACCROCHAGE / vue.zoom)
-      action = { type: 'longer', min: t, max: t }
+      action = commencerTrait(libre, regle.a, regle.b, pointsDeLaRegle(regle.a, regle.b), vue)
     }
     e.currentTarget.setPointerCapture(e.pointerId)
     geste.current = { depart: ecran, bouge: false, action }
@@ -192,17 +249,14 @@ export function Feuille({
       if (distance(ecran, versEcran(vue, pointe)) < 8) return
       action.rotation = tourner(action.rotation, angleDepuis(pointe, libre))
       setApercu(arcDeRotation(action.rotation, pointe, ouverture, crayon))
-    } else if (action.type === 'longer' && regle?.b) {
-      const t = avanceSurRegle(libre, regle.a, regle.b, points, ACCROCHAGE / vue.zoom)
-      action.min = Math.min(action.min, t)
-      action.max = Math.max(action.max, t)
+    } else if (action.type === 'longer') {
+      const { a, b } = action
+      const avance = avanceSurRegle(libre, a, b, action.points, ACCROCHAGE / vue.zoom)
+      action.min = Math.min(action.min, avance)
+      action.max = Math.max(action.max, avance)
       setApercu(
         action.max - action.min > EPSILON
-          ? segment(
-              pointSurRegle(action.min, regle.a, regle.b),
-              pointSurRegle(action.max, regle.a, regle.b),
-              crayon,
-            )
+          ? segment(pointSurRegle(action.min, a, b), pointSurRegle(action.max, a, b), crayon)
           : null,
       )
     } else if (action.type === 'gommer') {
@@ -238,8 +292,25 @@ export function Feuille({
     } else if (action.type === 'poser-regle' || action.type === 'orienter-regle') {
       const visee = action.type === 'orienter-regle' || bouge
       if (visee && regle && assezLoin(regle.a)) setRegle({ a: regle.a, b: p })
-    } else if (action.type === 'longer') {
-      if (!bouge) setRegle({ a: p, b: null })
+    } else if (action.type === 'poser-equerre' || action.type === 'orienter-equerre') {
+      const visee = action.type === 'orienter-equerre' || bouge
+      if (visee && equerre && assezLoin(equerre.a)) setEquerre({ a: equerre.a, b: p, visee: null })
+    } else if (action.type === 'viser') {
+      setEquerre((q) => q && { ...q, visee: p })
+    } else if (action.type === 'longer' && !bouge) {
+      if (outil === 'equerre') {
+        setEquerre((q) => q && { ...q, visee: p })
+      } else {
+        const marque = repere !== null && outilsPieces ? pointSurRegle(repere, action.a, action.b) : null
+        const clic = versFeuille(vue, positionEcran(e.currentTarget, e))
+        if (marque && distance(clic, marque) * vue.zoom <= ACCROCHAGE) {
+          const taille = Math.max(5, 16 / vue.zoom)
+          const trait = petitTrait(marque, action.a, action.b, taille, crayon)
+          if (!estDejaTrace(traits, trait)) enregistrer(ajouterTrait(traits, trait))
+        } else {
+          setRegle({ a: aimanter(clic, vue, true), b: null })
+        }
+      }
     } else if (action.type === 'gommer') {
       if (action.traits !== traits) enregistrer(action.traits)
     }
@@ -256,10 +327,10 @@ export function Feuille({
 
   // --- Affichage ----------------------------------------------------------------------
 
-  const cible = souris && vue && (outil === 'compas' || outil === 'regle') && !apercu
-    ? accrocher(souris, points, ACCROCHAGE / vue.zoom)
+  const cible = souris && vue && outil !== 'gomme' && outil !== 'main' && !apercu
+    ? trouverCible(souris, vue, enPose)
     : null
-  const vise = cible ?? souris
+  const vise = cible?.point ?? souris
 
   let mine: Point | null = null
   if (outil === 'compas' && pointe && vise) {
@@ -269,10 +340,23 @@ export function Feuille({
       mine = { x: pointe.x + ouverture * Math.cos(angle), y: pointe.y + ouverture * Math.sin(angle) }
     }
   }
-  let crayonRegle: Point | null = null
-  if (outil === 'regle' && regle?.b && souris && vue) {
-    const t = avanceSurRegle(souris, regle.a, regle.b, points, ACCROCHAGE / vue.zoom)
-    crayonRegle = pointSurRegle(t, regle.a, regle.b)
+  // Droite le long de laquelle le crayon peut tracer : bord de la règle ou de l'équerre.
+  const viseeEquerre = equerre?.b ? (equerre.visee ?? vise) : null
+  let bord: { a: Point; b: Point; points: readonly Point[] } | null = null
+  let perpendiculaireVisee: [Point, Point] | null = null
+  if (outil === 'regle' && regle?.b) {
+    bord = { a: regle.a, b: regle.b, points: pointsDeLaRegle(regle.a, regle.b) }
+  } else if (outil === 'equerre' && equerre?.b && viseeEquerre) {
+    perpendiculaireVisee = perpendiculaire(equerre.a, equerre.b, viseeEquerre)
+    if (equerre.visee) {
+      const [a, b] = perpendiculaireVisee
+      bord = { a, b, points: [...points, a] }
+    }
+  }
+  let positionCrayon: Point | null = null
+  if (bord && souris && vue) {
+    const avance = avanceSurRegle(souris, bord.a, bord.b, bord.points, ACCROCHAGE / vue.zoom)
+    positionCrayon = pointSurRegle(avance, bord.a, bord.b)
   }
   const e = (p: Point) => versEcran(vue!, p)
 
@@ -280,7 +364,7 @@ export function Feuille({
     <div className="atelier">
       <div className="outils" role="toolbar" aria-label="Outils">
         <div className="groupe">
-          {OUTILS.map((o) => (
+          {OUTILS.filter((o) => outilsPieces || o.outil !== 'equerre').map((o) => (
             <button
               key={o.outil}
               aria-pressed={outil === o.outil}
@@ -299,9 +383,15 @@ export function Feuille({
           </button>
         </div>
         <div className="groupe">
-          <button disabled={outil !== 'compas' || ouverture === null} onClick={() => setOuverture(null)}>
-            Changer l’ouverture
-          </button>
+          {outil === 'equerre' ? (
+            <button disabled={!equerre} onClick={() => setEquerre(null)}>
+              Changer de droite
+            </button>
+          ) : (
+            <button disabled={outil !== 'compas' || ouverture === null} onClick={() => setOuverture(null)}>
+              Changer l’ouverture
+            </button>
+          )}
           <button disabled={!dessin.peutAnnuler} onClick={annuler}>
             Annuler
           </button>
@@ -318,10 +408,36 @@ export function Feuille({
           </button>
           <button onClick={() => setVue(toutVoir(donnees, taille))}>Tout voir</button>
         </div>
+        {outilsPieces && (
+          <div className="groupe">
+            <label className="longueur">
+              Longueur (mm)
+              <input
+                inputMode="decimal"
+                value={saisie}
+                onChange={(ev) => {
+                  setSaisie(ev.target.value)
+                  // Un repère qui ne correspond plus à la case tromperait l'élève.
+                  setRepere(null)
+                }}
+              />
+            </label>
+            <button disabled={longueur === null} onClick={reglerCompas}>
+              Régler le compas
+            </button>
+            <button
+              disabled={longueur === null}
+              aria-pressed={longueur !== null && repere === longueur}
+              onClick={basculerRepere}
+            >
+              Repère sur la règle
+            </button>
+          </div>
+        )}
       </div>
 
       <p className="consigne" role="status">
-        {consigne(outil, pointe !== null, ouverture !== null, regle)}
+        {consigne({ outil, pointe, ouverture, regle, equerre, repere: outilsPieces ? repere : null })}
       </p>
 
       <svg
@@ -343,9 +459,24 @@ export function Feuille({
               width={donnees.largeur * vue.zoom}
               height={donnees.hauteur * vue.zoom}
             />
-            {/* La règle est dessinée sous les traits, pour ne jamais cacher celui que l'on trace. */}
+            {/* Règle et équerre sont dessinées sous les traits, pour ne jamais cacher celui que l'on trace. */}
             {outil === 'regle' && regle && (regle.b ?? vise) && (
-              <Regle a={e(regle.a)} b={e(regle.b ?? vise!)} crayon={crayonRegle && e(crayonRegle)} />
+              <Regle
+                a={e(regle.a)}
+                b={e(regle.b ?? vise!)}
+                crayon={positionCrayon && e(positionCrayon)}
+                graduation={outilsPieces ? { zoom: vue.zoom, repere } : undefined}
+              />
+            )}
+            {outil === 'equerre' && equerre && (equerre.b ?? vise) && (
+              <DroiteDeBase a={e(equerre.a)} b={e(equerre.b ?? vise!)} />
+            )}
+            {perpendiculaireVisee && equerre?.b && (
+              <Equerre
+                pied={e(perpendiculaireVisee[0])}
+                base={{ x: equerre.b.x - equerre.a.x, y: equerre.b.y - equerre.a.y }}
+                crayon={positionCrayon && e(positionCrayon)}
+              />
             )}
             <g transform={`translate(${vue.dx} ${vue.dy})`}>
               <g className="donnees">
@@ -379,14 +510,21 @@ export function Feuille({
               </g>
             ))}
 
-            {crayonRegle && <PointeCrayon position={e(crayonRegle)} crayon={crayon} />}
+            {positionCrayon && <PointeCrayon position={e(positionCrayon)} crayon={crayon} />}
             {outil === 'compas' && pointe && mine && (
               <Compas pointe={e(pointe)} mine={e(mine)} crayon={crayon} />
             )}
             {outil === 'gomme' && souris && (
               <circle className="gomme" cx={e(souris).x} cy={e(souris).y} r={RAYON_GOMME} />
             )}
-            {cible && <circle className="cible" cx={e(cible).x} cy={e(cible).y} r={8} />}
+            {cible && (
+              <circle
+                className="cible"
+                cx={e(cible.point).x}
+                cy={e(cible.point).y}
+                r={cible.surTrait ? 3 : 8}
+              />
+            )}
           </>
         )}
       </svg>
@@ -394,22 +532,58 @@ export function Feuille({
   )
 }
 
-function consigne(
-  outil: Outil,
-  pointePosee: boolean,
-  ouvertureReglee: boolean,
-  regle: { b: Point | null } | null,
-): string {
-  if (outil === 'gomme') return 'Maintenez le clic et frottez : seul le morceau touché s’efface.'
-  if (outil === 'main') return 'Maintenez le clic pour déplacer la feuille. La molette règle le zoom.'
-  if (outil === 'compas') {
-    if (!pointePosee) return 'Cliquez pour poser la pointe du compas.'
-    if (!ouvertureReglee) return 'Cliquez un deuxième point pour régler l’ouverture.'
-    return 'Maintenez le clic et tournez pour tracer. Un simple clic déplace la pointe, l’ouverture reste réglée.'
+/** Droite sur laquelle glisse l'équerre, prolongée en pointillé. */
+function DroiteDeBase({ a, b }: { a: Point; b: Point }) {
+  const n = distance(a, b)
+  if (n < 1) return null
+  const k = 3000 / n
+  const [dx, dy] = [(b.x - a.x) * k, (b.y - a.y) * k]
+  return <line className="base" x1={a.x - dx} y1={a.y - dy} x2={a.x + dx} y2={a.y + dy} />
+}
+
+function commencerTrait(p: Point, a: Point, b: Point, points: readonly Point[], vue: Vue): Geste {
+  const avance = avanceSurRegle(p, a, b, points, ACCROCHAGE / vue.zoom)
+  return { type: 'longer', a, b, points, min: avance, max: avance }
+}
+
+function consigne(etat: {
+  outil: Outil
+  pointe: Point | null
+  ouverture: number | null
+  regle: { b: Point | null } | null
+  equerre: { b: Point | null; visee: Point | null } | null
+  repere: number | null
+}): string {
+  const { outil, pointe, ouverture, regle, equerre, repere } = etat
+  switch (outil) {
+    case 'gomme':
+      return 'Maintenez le clic et frottez : seul le morceau touché s’efface.'
+    case 'main':
+      return 'Maintenez le clic pour déplacer la feuille. La molette règle le zoom.'
+    case 'compas':
+      if (!pointe) {
+        return ouverture === null
+          ? 'Cliquez pour poser la pointe du compas.'
+          : 'L’ouverture est réglée. Cliquez pour poser la pointe du compas.'
+      }
+      if (ouverture === null) return 'Cliquez un deuxième point pour régler l’ouverture.'
+      return 'Maintenez le clic et tournez pour tracer. Un simple clic déplace la pointe, l’ouverture reste réglée.'
+    case 'equerre':
+      if (!equerre) return 'Cliquez un premier point de la droite sur laquelle poser l’équerre.'
+      if (!equerre.b) return 'Cliquez un deuxième point de cette droite.'
+      if (!equerre.visee) return 'L’équerre glisse le long de la droite. Cliquez le point où la placer.'
+      return 'Maintenez le clic et longez l’équerre pour tracer. Un simple clic la place à un autre point.'
+    case 'regle':
+      if (!regle) {
+        return repere === null
+          ? 'Cliquez un premier point contre lequel poser la règle.'
+          : `Cliquez le point de départ de la mesure : le zéro de la règle s’y place. Repère à ${ecrireNombre(repere, 2)} mm.`
+      }
+      if (!regle.b) return 'Cliquez un deuxième point pour orienter la règle.'
+      return repere === null
+        ? 'Maintenez le clic et longez la règle pour tracer. Un simple clic repose la règle ailleurs.'
+        : 'Le crayon s’arrête sur le repère. Cliquez dessus pour le marquer d’un petit trait.'
   }
-  if (!regle) return 'Cliquez un premier point contre lequel poser la règle.'
-  if (!regle.b) return 'Cliquez un deuxième point pour orienter la règle.'
-  return 'Maintenez le clic et longez la règle pour tracer. Un simple clic repose la règle ailleurs.'
 }
 
 function positionEcran(element: Element, e: { clientX: number; clientY: number }): Point {
