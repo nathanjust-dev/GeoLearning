@@ -39,7 +39,7 @@ const couples = (traits: readonly Trait[], c1: Segment, c2: Segment): [Point, Po
       .map((n): [Point, Point] => [m, n]),
   )
 
-const DROITE = 'Choisissez le trait fort et l’outil Droite ou Segment. Cliquez'
+const DROITE = 'Prenez l’outil Droite ou Segment. Cliquez'
 
 /** Dernière étape, commune aux trois niveaux. */
 const derniere = (titre: string, consigne: string, recherche: Recherche): Etape => ({
@@ -108,7 +108,7 @@ export function creerBissectrice(c1: Segment, c2: Segment): ExerciceDroite {
         question: 'Vos deux repères forment un segment. Où sont les points situés à égale distance de ses deux bouts ?',
         methode: 'Depuis chaque repère, tracez un arc vers l’intérieur de l’angle, en gardant le même rayon avec le cadenas. Leur croisement est le point cherché.',
       },
-      derniere('La bissectrice', 'Tracez la bissectrice en trait fort, à partir du sommet S.', recherche),
+      derniere('La bissectrice', 'Tracez la bissectrice, à partir du sommet S.', recherche),
     ],
   }
 }
@@ -188,7 +188,7 @@ export function creerReport(c1: Segment, c2: Segment, base: Segment): ExerciceDr
         methode:
           'Avec l’outil Écartement, cliquez les deux croisements du modèle, puis gardez cet écart avec le cadenas. Tracez un arc centré sur le croisement de l’arc de T avec la demi-droite : il coupe l’arc de T au point cherché.',
       },
-      derniere('Le second côté', 'Tracez en trait fort le second côté de l’angle, à partir de T.', recherche),
+      derniere('Le second côté', 'Tracez le second côté de l’angle, à partir de T.', recherche),
     ],
   }
 }
@@ -250,7 +250,7 @@ export function creerSoixante(base: Segment): ExerciceDroite {
         question: 'Vous avez deux sommets du triangle. À quelle distance de chacun se trouve le troisième ?',
         methode: 'Cliquez comme centre le croisement de l’arc avec la demi-droite. Avec le même rayon, coupez le premier arc : c’est le troisième sommet.',
       },
-      derniere('L’angle de 60°', 'Tracez en trait fort le second côté de l’angle, à partir de O.', recherche),
+      derniere('L’angle de 60°', 'Tracez le second côté de l’angle, à partir de O.', recherche),
     ],
   }
 }

@@ -57,9 +57,9 @@ function communes(p: Plan, h: (b: number, m: number, M: number) => number, sens:
   p.construire(...couples.flat())
   p.etape(
     'Les tangentes',
-    'Tracez les deux tangentes en trait fort, d’un point de contact à l’autre.',
+    'Tracez les deux tangentes, d’un point de contact à l’autre.',
     'Quels contacts vont ensemble ?',
-    'Trait fort, outil Segment : joignez les deux contacts obtenus par la même construction.',
+    'Outil Segment : joignez les deux contacts obtenus par la même construction.',
   )
   p.tracer(...couples.map(([a, b]) => segment(a, b)))
 }
@@ -100,9 +100,9 @@ export const CERCLES: Trace[] = [
       p.construire(T, U)
       p.etape(
         'Les tangentes',
-        'Tracez les deux tangentes en trait fort, de P aux contacts.',
+        'Tracez les deux tangentes, de P aux contacts.',
         'Combien de tangentes partent d’un point extérieur ?',
-        'Trait fort, outil Segment : P à un contact, puis P à l’autre.',
+        'Outil Segment : P à un contact, puis P à l’autre.',
       )
       p.tracer(segment(P, T), segment(P, U))
     },
@@ -166,9 +166,9 @@ export const CERCLES: Trace[] = [
       p.construire(O)
       p.etape(
         'Le cercle',
-        'Tracez le cercle en trait fort.',
+        'Tracez le cercle.',
         'Quel sommet donne le rayon ?',
-        'Trait fort, outil Cercle : cliquez le centre, puis un sommet.',
+        'Outil Cercle : cliquez le centre, puis un sommet.',
       )
       p.tracer(cercle(O, R))
     },
@@ -214,9 +214,9 @@ export const CERCLES: Trace[] = [
       p.construire(T)
       p.etape(
         'Le cercle',
-        'Tracez le cercle en trait fort.',
+        'Tracez le cercle.',
         'Quel est son rayon ?',
-        'Trait fort, outil Cercle : cliquez le centre, puis le pied de la perpendiculaire.',
+        'Outil Cercle : cliquez le centre, puis le pied de la perpendiculaire.',
       )
       p.tracer(cercle(O, distance(O, T)))
     },
@@ -285,9 +285,9 @@ export const CERCLES: Trace[] = [
       p.construire(O)
       p.etape(
         'L’arc',
-        'Tracez l’arc en trait fort, de A à B, au-dessus de AB.',
+        'Tracez l’arc, de A à B, au-dessus de AB.',
         'Quelle partie du cercle est du bon côté ?',
-        'Trait fort, outil Arc : le centre, puis B, puis A en passant par le haut.',
+        'Outil Arc : le centre, puis B, puis A en passant par le haut.',
       )
       p.tracer(arcPar(O, B, A, pol(O, 1, 90)))
     },
@@ -326,16 +326,16 @@ export const CERCLES: Trace[] = [
       p.construire(O)
       p.etape(
         'Le cercle',
-        'Tracez le cercle en trait fort.',
+        'Tracez le cercle.',
         'Par quels points doit-il passer ?',
-        'Trait fort, outil Cercle : le centre, puis T.',
+        'Outil Cercle : le centre, puis T.',
       )
       p.tracer(cercle(O, distance(O, T)))
     },
   },
 ]
 
-const ARC = 'Trait fort, outil Arc : cliquez le centre, puis un point de contact, puis l’autre.'
+const ARC = 'Outil Arc : cliquez le centre, puis un point de contact, puis l’autre.'
 
 export const RACCORDEMENTS: Trace[] = [
   {
@@ -376,12 +376,7 @@ export const RACCORDEMENTS: Trace[] = [
       p.perpendiculaire(O, u, S, R + 4)
       p.perpendiculaire(O, S, v, R + 4)
       p.construire(T, U)
-      p.etape(
-        'L’arc',
-        'Tracez l’arc en trait fort, d’un contact à l’autre.',
-        'Quelle partie du cercle regarde le sommet ?',
-        ARC,
-      )
+      p.etape('L’arc', 'Tracez l’arc, d’un contact à l’autre.', 'Quelle partie du cercle regarde le sommet ?', ARC)
       p.tracer(arcPar(O, T, U, S))
     },
   },
@@ -429,12 +424,7 @@ export const RACCORDEMENTS: Trace[] = [
       p.ligne(O, C)
       p.perpendiculaire(C, b, a, r + 4)
       p.construire(T, U)
-      p.etape(
-        'L’arc',
-        'Tracez l’arc de raccord en trait fort, d’un contact à l’autre.',
-        'De quel côté l’arc est-il creux ?',
-        ARC,
-      )
+      p.etape('L’arc', 'Tracez l’arc de raccord, d’un contact à l’autre.', 'De quel côté l’arc est-il creux ?', ARC)
       p.tracer(arcPar(C, T, U, pol(C, r, (cap(C, O) + 270) / 2)))
     },
   },
@@ -480,7 +470,7 @@ export const RACCORDEMENTS: Trace[] = [
       p.construire(T, U)
       p.etape(
         'L’arc',
-        'Tracez l’arc de raccord en trait fort, d’un contact à l’autre.',
+        'Tracez l’arc de raccord, d’un contact à l’autre.',
         'Quelle partie du cercle est entre les deux ronds ?',
         ARC,
       )
@@ -530,7 +520,7 @@ export const RACCORDEMENTS: Trace[] = [
       p.construire(T, U)
       p.etape(
         'L’arc',
-        'Tracez l’arc en trait fort, d’un contact à l’autre, au-dessus des deux cercles.',
+        'Tracez l’arc, d’un contact à l’autre, au-dessus des deux cercles.',
         'Quelle partie du cercle coiffe les deux ronds ?',
         ARC,
       )
@@ -584,9 +574,9 @@ export const RACCORDEMENTS: Trace[] = [
       p.construire(C, D)
       p.etape(
         'La doucine',
-        'Tracez les deux arcs en trait fort.',
+        'Tracez les deux arcs.',
         'Où finit le premier arc ?',
-        'Trait fort, outil Arc : premier centre, A, milieu. Puis second centre, milieu, B.',
+        'Outil Arc : premier centre, A, milieu. Puis second centre, milieu, B.',
       )
       p.tracer(arcPar(C, A, J, pied(entre(A, J), A, a)), arcPar(D, J, B, { x: entre(J, B).x, y: B.y }))
     },
@@ -619,9 +609,9 @@ export const RACCORDEMENTS: Trace[] = [
       p.construire(A, B, C, D)
       p.etape(
         'Le contour',
-        'Tracez en trait fort les deux droites et les deux demi-cercles extérieurs.',
+        'Tracez les deux droites et les deux demi-cercles extérieurs.',
         'Quelles moitiés des cercles faut-il garder ?',
-        'Trait fort : deux segments, puis deux arcs. Chaque arc part d’un contact et finit à l’autre, par l’extérieur.',
+        'Deux segments, puis deux arcs. Chaque arc part d’un contact et finit à l’autre, par l’extérieur.',
       )
       p.tracer(segment(A, B), arcPar(Q, B, C, pol(Q, r, 0)), segment(C, D), arcPar(O, D, A, pol(O, r, 180)))
     },
@@ -672,9 +662,9 @@ export const RACCORDEMENTS: Trace[] = [
       p.construire(...coins.map((c) => c.centre))
       p.etape(
         'Le contour',
-        'Tracez le contour en trait fort : quatre droites et quatre arcs.',
+        'Tracez le contour : quatre droites et quatre arcs.',
         'Les coins d’origine font-ils partie du résultat ?',
-        'Trait fort : chaque segment va d’un contact au suivant, chaque arc relie les deux contacts d’un coin.',
+        'Chaque segment va d’un contact au suivant, chaque arc relie les deux contacts d’un coin.',
       )
       p.tracer(
         ...coins.flatMap((c, i) => [

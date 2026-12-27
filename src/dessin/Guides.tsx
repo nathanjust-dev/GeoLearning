@@ -52,12 +52,7 @@ export function AngleDroit({ pied, base, vers }: { pied: Point; base: Pick<Segme
   }
   const u = unite(base.b.x - base.a.x, base.b.y - base.a.y)
   const v = unite(vers.x - pied.x, vers.y - pied.y)
-  return (
-    <path
-      className="angle-droit"
-      d={`M${pied.x + u.x} ${pied.y + u.y}l${v.x} ${v.y}l${-u.x} ${-u.y}`}
-    />
-  )
+  return <path className="angle-droit" d={`M${pied.x + u.x} ${pied.y + u.y}l${v.x} ${v.y}l${-u.x} ${-u.y}`} />
 }
 
 /** Marque de l'accrochage : carré sur un point, croix sur un trait, petit point sinon. */
@@ -68,11 +63,16 @@ export function Marque({ position: { x, y }, sorte }: { position: Point; sorte: 
 }
 
 /** Étiquette près du curseur : raison de l'accrochage et mesure. */
-export function Bulle({ position, texte, largeur }: { position: Point; texte: string; largeur: number }) {
+export function Bulle(props: { position: Point; texte: string; largeur: number; saisie?: boolean }) {
+  const { position, texte, largeur, saisie } = props
   const l = texte.length * 6.6 + 14
   const x = position.x + 18 + l > largeur ? position.x - 18 - l : position.x + 18
   return (
-    <g className="bulle" data-testid="bulle" transform={`translate(${x} ${position.y + 14})`}>
+    <g
+      className={saisie ? 'bulle bulle-saisie' : 'bulle'}
+      data-testid="bulle"
+      transform={`translate(${x} ${position.y + 14})`}
+    >
       <rect width={l} height={21} rx={2} />
       <text x={l / 2} y={15} textAnchor="middle">
         {texte}

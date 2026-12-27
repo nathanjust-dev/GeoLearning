@@ -339,3 +339,22 @@ Les icônes et les visuels restent originaux : on s'inspire de l'organisation de
 - **Sources** : affichées à la fin de chaque niveau, avec « à confirmer par un professeur » si la méthode est déduite.
 - **Code** : chaque tracé est décrit une seule fois (`src/traces/`). La vérification, les indices, l'exemple animé, la correction et l'image du menu en découlent.
 - **Bandeau des clics** : toujours sur une ligne, pour que la feuille ne bouge plus sous la souris.
+
+## Série 22 : retours sur l'étape 12
+
+| N° | Sujet | Décision |
+|---|---|---|
+| D118 | Trait fort | Repasser le résultat n'est plus demandé. Il est accepté quel que soit le type de trait, même s'il dépasse, et un côté déjà donné n'est pas à retracer. Le trait fort reste disponible. Remplace D15 en partie, et retire le contour de D26 et de l'étape 7 de D31. |
+| D119 | Visuel du but | La figure à obtenir reste visible pendant tout le travail. |
+| D120 | Écran | Feuille la plus grande possible, dans l'esprit de SolidWorks : les volets ne doivent plus écraser le dessin. Remplace D87 en partie. |
+| D121 | Cote au clavier | Après le premier clic, on tape le rayon du cercle ou la longueur du segment, avant le deuxième clic. Complète D97. |
+
+### Interface spacieuse : réalisé à l'étape 13, à valider par l'essai
+
+- **Modèle « À obtenir »** : une autre figure, avec d'autres dimensions, sans traits de construction. En apprentissage, les points de l'étape sont en vert. En examen, le résultat seul. Un clic l'agrandit.
+- **Volets** : ils flottent sur le dessin et se replient. L'arbre est replié au départ. « Vérifier » rouvre la consigne.
+- **Barres** : menu et mode dans la barre d'outils, clics attendus et mesure dans une barre en bas, bouton plein écran.
+- **Cote** : Entrée ou un clic valide, Échap l'efface, Tab passe du rayon au diamètre. Marche aussi pour l'arc et le trait d'équerre, et avec les chiffres du haut d'un clavier français, sans Maj.
+- **Géométrie de base** : la cote tapée y est permise, ce qui assouplit D13 et D97.
+- **Raccourcis 1, 2 et 3** des types de trait : supprimés, car les chiffres servent aux cotes.
+- **Examen** : critère « Contour » retiré pour la virole, « Tracé final » pour les autres niveaux.

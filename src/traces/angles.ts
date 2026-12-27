@@ -1,5 +1,5 @@
 import { arc, distance, segment, type Point } from '../geometrie/traits'
-import { cap, cc, dd, entre, pol, type Plan } from './plan'
+import { cap, cc, cotes, dd, entre, pol, type Plan } from './plan'
 import type { Trace } from './registre'
 
 /** Demi-droite de départ, d'origine O. */
@@ -62,9 +62,9 @@ export const ANGLES: Trace[] = [
       p.construireA(0.15, N)
       p.etape(
         'Le second côté',
-        'Tracez en trait fort le second côté de l’angle, à partir de O.',
+        'Tracez le second côté de l’angle, à partir de O.',
         'Par quel point passe-t-il ?',
-        'Trait fort : cliquez O, puis le croisement des deux arcs, et prolongez.',
+        'Cliquez O, puis le croisement des deux arcs, et prolongez.',
       )
       cote(p, O, N, 150, 0.3)
     },
@@ -89,7 +89,7 @@ export const ANGLES: Trace[] = [
       p.construireSur(O, Y)
       p.etape(
         'La bissectrice',
-        'Partagez cet angle droit en deux, puis tracez le côté à 45° en trait fort.',
+        'Partagez cet angle droit en deux, puis tracez le côté à 45°.',
         'Quelle construction partage un angle en deux ?',
         'Un arc de centre O coupe les deux côtés. Deux arcs égaux depuis ces croisements se coupent sur la bissectrice.',
       )
@@ -115,7 +115,7 @@ export const ANGLES: Trace[] = [
       p.construireSur(O, Q)
       p.etape(
         'La bissectrice',
-        'Partagez cet angle en deux, puis tracez le côté à 30° en trait fort.',
+        'Partagez cet angle en deux, puis tracez le côté à 30°.',
         'De quels deux points faut-il être à égale distance ?',
         'Tracez deux arcs égaux depuis les deux croisements de votre premier arc, puis joignez O à leur croisement.',
       )
@@ -152,7 +152,7 @@ export const ANGLES: Trace[] = [
       p.construireSur(O, Q)
       p.etape(
         'La bissectrice',
-        'Partagez en deux l’angle compris entre 60° et 90°, puis tracez le côté à 75° en trait fort.',
+        'Partagez en deux l’angle compris entre 60° et 90°, puis tracez le côté à 75°.',
         'Quel est le milieu de 60 et de 90 ?',
         'Un arc de centre O coupe les deux directions. Deux arcs égaux depuis ces croisements se coupent sur le côté cherché.',
       )
@@ -181,7 +181,7 @@ export const ANGLES: Trace[] = [
       p.construireSur(O, Z)
       p.etape(
         'Les 45° de plus',
-        'Partagez en deux l’angle droit situé du côté de Y, puis tracez OZ en trait fort.',
+        'Partagez en deux l’angle droit situé du côté de Y, puis tracez OZ.',
         'De quel côté faut-il ajouter 45° ?',
         'Un arc de centre O coupe OY et la perpendiculaire. Deux arcs égaux depuis ces croisements donnent la direction.',
       )
@@ -215,9 +215,9 @@ export const ANGLES: Trace[] = [
       p.construireSur(S, T)
       p.etape(
         'Les deux droites',
-        'Tracez en trait fort les deux droites de partage, à partir de S.',
+        'Tracez les deux droites de partage, à partir de S.',
         'Par quels points passent-elles ?',
-        'Trait fort : joignez S à chacun des deux croisements.',
+        'Joignez S à chacun des deux croisements.',
       )
       cote(p, S, T, 180)
       cote(p, S, Q, 180)
@@ -246,7 +246,7 @@ export const ANGLES: Trace[] = [
       p.construireSur(O, Q)
       p.etape(
         'Le second angle',
-        'Reportez l’angle de sommet T à partir du côté obtenu, puis tracez le dernier côté en trait fort.',
+        'Reportez l’angle de sommet T à partir du côté obtenu, puis tracez le dernier côté.',
         'De quel côté faut-il repartir pour ajouter ?',
         'Même méthode, mais en partant du côté que vous venez de construire, et en tournant dans le même sens.',
       )
@@ -297,9 +297,9 @@ export const TRIANGLES: Trace[] = [
       p.construire(C)
       p.etape(
         'Le triangle',
-        'Tracez le triangle ABC en trait fort.',
-        'Combien de côtés faut-il repasser ?',
-        'Trait fort, outil Segment : A, B, C, puis retour en A.',
+        'Tracez le triangle ABC.',
+        'Combien de côtés manque-t-il ?',
+        'Outil Segment : A, B, C, puis retour en A.',
       )
       p.polygone(A, B, C)
     },
@@ -327,9 +327,9 @@ export const TRIANGLES: Trace[] = [
       p.construire(C)
       p.etape(
         'Le triangle',
-        'Tracez le triangle ABC en trait fort.',
-        'AB fait-il partie du résultat ?',
-        'Trait fort, outil Segment : repassez aussi AB.',
+        'Tracez le triangle ABC.',
+        'AB est déjà donné. Quels côtés manque-t-il ?',
+        'Outil Segment : A à C, puis C à B.',
       )
       p.polygone(A, B, C)
     },
@@ -371,9 +371,9 @@ export const TRIANGLES: Trace[] = [
       p.construire(B, C)
       p.etape(
         'Le triangle',
-        'Tracez le triangle ABC en trait fort.',
+        'Tracez le triangle ABC.',
         'Quel côté n’est pas encore tracé ?',
-        'Trait fort, outil Segment : A, B, C, puis retour en A.',
+        'Outil Segment : A, B, C, puis retour en A.',
       )
       p.polygone(A, B, C)
     },
@@ -409,13 +409,7 @@ export const TRIANGLES: Trace[] = [
       const V = p.report(...m2, B, A, -1, 215, 55)
       const C = dd(A, Q, B, V)
       p.construire(C)
-      p.etape(
-        'Le triangle',
-        'Tracez le triangle ABC en trait fort.',
-        'Où s’arrêtent les deux côtés construits ?',
-        'Trait fort, outil Segment : A, B, C, puis retour en A.',
-      )
-      p.polygone(A, B, C)
+      p.dejaTraces(...cotes([A, B, C]))
     },
   },
   {
@@ -451,9 +445,9 @@ export const TRIANGLES: Trace[] = [
       p.construire(C)
       p.etape(
         'Le triangle',
-        'Tracez le triangle en trait fort.',
+        'Tracez le triangle.',
         'La hauteur fait-elle partie du contour ?',
-        'Trait fort, outil Segment : A, B, le sommet, puis retour en A.',
+        'Outil Segment : A, B, le sommet, puis retour en A.',
       )
       p.polygone(A, B, C)
     },
@@ -493,9 +487,9 @@ export const TRIANGLES: Trace[] = [
       p.construire(C)
       p.etape(
         'Le triangle',
-        'Tracez le triangle ABC en trait fort.',
+        'Tracez le triangle ABC.',
         'Quel côté est l’hypoténuse ?',
-        'Trait fort, outil Segment : A, B, C, puis retour en A.',
+        'Outil Segment : A, B, C, puis retour en A.',
       )
       p.polygone(A, B, C)
     },
@@ -538,9 +532,9 @@ export const QUADRILATERES: Trace[] = [
       p.construire(C, D)
       p.etape(
         'Le carré',
-        'Tracez le carré ABCD en trait fort.',
-        'Combien de côtés reste-t-il à repasser ?',
-        'Trait fort, outil Segment : A, B, C, D, puis retour en A.',
+        'Tracez le carré ABCD.',
+        'Combien de côtés manque-t-il ?',
+        'Outil Segment : A, B, C, D, puis retour en A.',
       )
       p.polygone(A, B, C, D)
     },
@@ -577,9 +571,9 @@ export const QUADRILATERES: Trace[] = [
       p.construire(B, D)
       p.etape(
         'Le carré',
-        'Tracez le carré en trait fort.',
+        'Tracez le carré.',
         'Dans quel ordre joindre les sommets ?',
-        'Trait fort, outil Segment : A, puis un sommet voisin, puis C, puis le dernier.',
+        'Outil Segment : A, puis un sommet voisin, puis C, puis le dernier.',
       )
       p.polygone(A, B, C, D)
     },
@@ -609,9 +603,9 @@ export const QUADRILATERES: Trace[] = [
       p.construire(B, D)
       p.etape(
         'Le losange',
-        'Tracez le losange en trait fort.',
+        'Tracez le losange.',
         'La diagonale fait-elle partie du contour ?',
-        'Trait fort, outil Segment : A, B, C, D, puis retour en A.',
+        'Outil Segment : A, B, C, D, puis retour en A.',
       )
       p.polygone(A, B, C, D)
     },
@@ -642,9 +636,9 @@ export const QUADRILATERES: Trace[] = [
       p.construire(C)
       p.etape(
         'Le parallélogramme',
-        'Tracez le contour ABCD en trait fort.',
+        'Tracez le contour ABCD.',
         'Quels côtés étaient déjà donnés ?',
-        'Trait fort, outil Segment : repassez aussi AB et AD.',
+        'Outil Segment : B à C, puis C à D.',
       )
       p.polygone(A, B, C, D)
     },
@@ -696,7 +690,7 @@ export const QUADRILATERES: Trace[] = [
       p.construire(H)
       p.etape(
         'Le carré',
-        'Construisez le carré à droite de cette hauteur et tracez-le en trait fort.',
+        'Construisez le carré à droite de cette hauteur et tracez-le.',
         'Quel côté du carré connaissez-vous maintenant ?',
         'Reportez la hauteur trouvée sur la droite AB, à partir de B. Deux arcs de même ouverture donnent le quatrième sommet.',
       )

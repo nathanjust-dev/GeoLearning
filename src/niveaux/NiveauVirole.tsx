@@ -19,6 +19,8 @@ import {
   type Mesures,
 } from './developpeVirole'
 import { Indices } from './Indices'
+import { Reponse } from './Reponse'
+import { Modele } from './Modele'
 import { verifierExercice, type Bilan, type ProprietesNiveau } from './types'
 
 /** Étapes faites dans le panneau, avant de tracer. */
@@ -94,6 +96,7 @@ function Essai({ essai, termine, recommencer }: ProprietesNiveau & { essai: numb
         Tracez le développé de cette virole en tôle. Les vues sont à l’échelle, les cotes en
         millimètres. Tolérance : ± {TOLERANCE} mm. Le jeu de soudage est négligé.
       </p>
+      <Modele modele="virole" />
 
       <ol className="etapes">
         {[...PREPARATION, ...etapes.map((e) => e.titre)].map((titre, i) => (
@@ -162,20 +165,17 @@ function Essai({ essai, termine, recommencer }: ProprietesNiveau & { essai: numb
         </>
       )}
 
-      <div role="status">
+      <Reponse a={verification}>
         {pret && !verification && (
           <p className="reussite">Calcul juste. La longueur est déjà dans la case « Longueur ». Passez au tracé, à partir du point A.</p>
         )}
         {actuelle?.progres && !reussi && (
-          <p className="reussite">
-            {tracees === 4 && !mesures.passe
-              ? 'Les diagonales sont égales : le rectangle est bien d’équerre. Passez à la suite.'
-              : 'Étape réussie. Passez à la suivante.'}
-          </p>
+          <p className="reussite">Étape réussie. Passez à la suivante.</p>
         )}
         {erreur && <p className="erreur">{erreur.message}</p>}
         {reussi && (
           <div className="reussite">
+            {!mesures.passe && <p>Les diagonales sont égales : le rectangle est bien d’équerre.</p>}
             <p>
               <strong>C’est juste.</strong> Le développé de la virole est un rectangle : sa longueur
               est le tour mesuré au milieu de l’épaisseur, sa largeur est la hauteur de la virole.
@@ -183,7 +183,7 @@ function Essai({ essai, termine, recommencer }: ProprietesNiveau & { essai: numb
             <p>Une fois cintrée, les côtés DA et BC se rejoignent : c’est là que l’on soude.</p>
           </div>
         )}
-      </div>
+      </Reponse>
       {reussi && (
         <button className="principal" onClick={recommencer}>
           Recommencer avec d’autres cotes

@@ -35,10 +35,10 @@ export type Exigence =
   /** Condition propre à l'exercice, avec son message. */
   | { type: 'condition'; remplie: (points: readonly Point[]) => boolean; message: string }
   /**
-   * Trait fort attendu, exactement d'un bout à l'autre. S'il n'est pas borné, c'est une droite ou un
-   * côté d'angle : il doit seulement être bien aligné et recouvrir les points de `passe`.
+   * Trait du résultat, à recouvrir d'un bout à l'autre par n'importe quel trait, même plus long (D118).
+   * S'il n'est pas borné, c'est une droite ou un côté d'angle : il suffit de recouvrir les points de `passe`.
    */
-  | { type: 'fort'; trait: Trait; passe: Point[]; borne: boolean; tolerance?: number }
+  | { type: 'trait'; trait: Trait; passe: Point[]; borne: boolean; tolerance?: number }
 
 export interface EtapeTrace {
   titre: string
@@ -89,6 +89,10 @@ export function arcPar(c: Point, a: Point, b: Point, m: Point): Arc {
   return arc(c, distance(c, a), angle(d), normaliserAngle(angle(f) - angle(d)))
 }
 
+/** Côtés d'un polygone, dans l'ordre des sommets. */
+export const cotes = (s: readonly Point[]) => s.map((p, i) => segment(p, s[(i + 1) % s.length]!))
+
+/** Le résultat ressort en orange sur les modèles et les corrections. */
 const fort = <T extends Trait>(t: T): T => ({ ...t, crayon: 'fort' })
 
 // --- Plan ----------------------------------------------------------------------------------
@@ -290,12 +294,19 @@ export class Plan {
     const f = fort(t)
     this.resultat.push(f)
     this.geste(f, appuis)
-    this.courante.exigences.push({ type: 'fort', trait: f, passe, borne, tolerance })
+    this.courante.exigences.push({ type: 'trait', trait: f, passe, borne, tolerance })
   }
   /** Traits du contour : exactement d'un point à l'autre. */
   tracer(...traits: Trait[]): void {
     for (const t of traits) {
       this.finir(t, true, t.type === 'segment' ? [t.a, t.b] : t.type === 'arc' ? [t.centre] : [...t.points], [])
+    }
+  }
+  /** Traits du résultat que la construction a déjà dessinés : rien à repasser (D118). */
+  dejaTraces(...traits: Trait[]): void {
+    for (const t of traits.map(fort)) {
+      this.resultat.push(t)
+      this.courante.exigences.push({ type: 'trait', trait: t, passe: [], borne: true })
     }
   }
   /** Repères du résultat, pour l'image et la correction : ils ne sont pas à tracer. */
@@ -304,7 +315,7 @@ export class Plan {
       this.resultat.push(fort(segment(pol(q, taille / 2, direction), pol(q, -taille / 2, direction))))
   }
   polygone(...s: Point[]): void {
-    this.tracer(...s.map((p, i) => segment(p, s[(i + 1) % s.length]!)))
+    this.tracer(...cotes(s))
   }
   /** Droite ou côté d'angle : elle peut dépasser, mais doit recouvrir `passe`. */
   tracerDroite(a: Point, b: Point, appuis: Point[] = [a, b], passe: Point[] = appuis, tolerance?: number): void {

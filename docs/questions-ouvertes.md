@@ -1,12 +1,17 @@
 # Questions ouvertes
 
-## En attente de réponse (série 22, après l'étape 12)
+## En attente de réponse (série 23, après l'étape 13)
 
-1. Tracés complexes : l'équerre, la mesure et la longueur imposée y sont permises. Est-ce le bon choix, ou faut-il tout faire au compas et à la règle ?
-2. Tracés : lesquels manquent, et lesquels sont inutiles en chaudronnerie ?
-3. Courbes : l'outil Courbe relie les points construits par l'élève. Convient-il ?
-4. Branche principale : y copier l'étape 12 ?
-5. Suite : commencer la virole coupée en biais (D20) ?
+1. Modèle « À obtenir » : il montre le résultat sur une autre figure, et les points de l'étape en vert en apprentissage. En examen, le résultat seul. Est-ce le bon dosage ?
+2. Cote tapée au clavier : la garder aussi en géométrie de base, qui se fait sinon sans mesurer (D13) ?
+3. Branche principale : y copier les étapes 12 et 13 ?
+4. Suite : commencer la virole coupée en biais (D20) ?
+
+### Restées sans réponse (étape 12)
+
+- Tracés complexes : l'équerre, la mesure et la longueur imposée y sont permises. Est-ce le bon choix, ou faut-il tout faire au compas et à la règle ?
+- Tracés : lesquels manquent, et lesquels sont inutiles en chaudronnerie ?
+- Courbes : l'outil Courbe relie les points construits par l'élève. Convient-il ?
 
 ## À traiter ensuite
 
@@ -28,6 +33,7 @@
 - Jeu de soudage au joint d'une virole : faut-il le déduire de la longueur développée ?
 - Plages de cotes réalistes pour chaque pièce. Pour la virole droite, valeurs provisoires : Ø 120 à 250, épaisseur 2 à 6, hauteur 80 à 200.
 - Contrôle d'un rectangle par ses diagonales : pratique réelle en atelier, au compas ou à la règle.
+- Contour repassé en trait fort : pratique d'atelier réelle ? L'application ne l'exige plus (D118).
 - Barème éventuel pour l'examen.
 - Tolérances de traçage réalistes en atelier.
 - Version en vigueur des référentiels CAP et Bac Pro.

@@ -26,8 +26,7 @@ describe('virole : tracés acceptés', () => {
     expect(bilan(t.base).faites).toBe(1)
     expect(bilan([...t.base, ...t.montants]).faites).toBe(2)
     expect(bilan(rectangle).faites).toBe(3)
-    expect(bilan([...rectangle, ...t.diagonales]).faites).toBe(4)
-    expect(bilan([...rectangle, ...t.diagonales, ...t.contour])).toEqual({ faites: 5, erreur: null })
+    expect(bilan([...rectangle, ...t.diagonales])).toEqual({ faites: 4, erreur: null })
   })
   test('longueur reportée au compas', () => {
     expect(bilan([arc(A, 628.3, -0.02, 0.04)]).faites).toBe(1)
@@ -36,17 +35,14 @@ describe('virole : tracés acceptés', () => {
     const m = String(Math.round(Math.hypot(628.3, 150))).replace('.', ',')
     expect(bilan(rectangle, { ac: m, bd: m, passe: false }).faites).toBe(4)
   })
-  test('contrôle des diagonales passé : le contour reste demandé', () => {
-    const passe = { ...RIEN, passe: true }
-    expect(bilan(rectangle, passe).faites).toBe(4)
-    expect(bilan([...rectangle, ...t.contour], passe).faites).toBe(5)
-  })
+  test('contrôle des diagonales passé : le tracé est fini, sans rien repasser (D118)', () =>
+    expect(bilan(rectangle, { ...RIEN, passe: true })).toEqual({ faites: 4, erreur: null }))
   test('hauteur reportée une fois, puis côté du haut à l’équerre', () => {
     expect(bilan([...t.base, ...t.montants, t.hauteurs[0]!, t.haut]).faites).toBe(3)
   })
   test('traits inutiles : sans effet', () => {
     const c = [cercle({ x: 100, y: 100 }, 40), segment({ x: 20, y: 20 }, { x: 300, y: 90 })]
-    expect(bilan([...c, ...rectangle, ...t.diagonales, ...t.contour]).faites).toBe(5)
+    expect(bilan([...c, ...rectangle, ...t.diagonales]).faites).toBe(4)
   })
   test('300 viroles, des deux côtés de la ligne, dans la feuille', () => {
     for (let i = 1; i <= 300; i++) {
@@ -57,8 +53,8 @@ describe('virole : tracés acceptés', () => {
       expect(ligne.b.x - a.x).toBeGreaterThan(longueurDeveloppee(v) + 20)
       for (const sens of [1, -1]) {
         const x = tracer(v, a, { sens })
-        const traits = [...x.base, ...x.montants, ...x.hauteurs, x.haut, ...x.diagonales, ...x.contour]
-        expect(bilan(traits, RIEN, v, depart)).toEqual({ faites: 5, erreur: null })
+        const traits = [...x.base, ...x.montants, ...x.hauteurs, x.haut, ...x.diagonales]
+        expect(bilan(traits, RIEN, v, depart)).toEqual({ faites: 4, erreur: null })
       }
       const plat = tracer(v, a)
       for (const p of [a, plat.b, plat.c, plat.d]) {
@@ -121,13 +117,6 @@ describe('virole : erreurs expliquées', () => {
     attendre(rectangle, 3, /AC et de BD/, { ...RIEN, ac: '600', bd: '600' })
     attendre(rectangle, 3, /BD ne correspond/, { ...RIEN, ac: '646', bd: '640' })
     attendre(rectangle, 3, /deux longueurs/, { ...RIEN, ac: '646' })
-  })
-  test('contour : absent, incomplet, qui dépasse', () => {
-    const fini = [...rectangle, ...t.diagonales]
-    attendre(fini, 4, /pas encore en trait fort/)
-    attendre([...fini, ...t.contour.slice(0, 3)], 4, /le côté DA/)
-    const trop = segment(A, { x: t.b.x + 8, y: t.b.y }, 'fort')
-    attendre([...fini, ...t.contour.slice(1), trop], 4, /AB dépasse/)
   })
   test('constructions gommées : l’étape n’est plus validée', () => {
     expect(bilan([...t.base, ...t.montants, t.haut]).faites).toBe(2)

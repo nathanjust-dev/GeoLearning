@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { MODELE_MEDIATRICE } from './DemonstrationMediatrice'
 import { Examen } from './Examen'
 import { corrigerMediatrice, solutionMediatrice } from './correction'
 import { creerMediatrice, segmentDeDepart } from './mediatrice'
@@ -19,10 +20,11 @@ function Epreuve(props: ProprietesExamen & { essai: number; nouveau: () => void 
       titre="la médiatrice d’un segment"
       enonce={
         <p>
-          Construisez la médiatrice de AB à la règle et au compas. Laissez vos constructions visibles et
-          tracez la médiatrice en trait fort, de part et d’autre de AB.
+          Construisez la médiatrice de AB à la règle et au compas. Laissez vos constructions visibles. La
+          droite doit traverser AB.
         </p>
       }
+      modele={MODELE_MEDIATRICE}
       donnees={donnees}
       corriger={(traits) => corrigerMediatrice(traits, a, b)}
       solution={() => solutionMediatrice(a, b)}

@@ -4,7 +4,7 @@ export interface Point {
   y: number
 }
 
-/** Trait fin pour construire, trait fort pour le contour final (D15), trait mixte pour les axes (D113). */
+/** Trait fin par défaut, trait fort au choix de l'élève (D15, D118), trait mixte pour les axes (D114). */
 export type Crayon = 'fin' | 'fort' | 'axe'
 
 export interface Segment {

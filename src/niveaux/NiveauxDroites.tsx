@@ -1,8 +1,9 @@
 import { useState } from 'react'
 import { corrigerDroite } from './correction'
-import { DemonstrationParallele, DemonstrationPerpendiculaire } from './DemonstrationDroites'
+import { DemonstrationParallele, DemonstrationPerpendiculaire, MODELE_PARALLELE, MODELE_PERPENDICULAIRE } from './DemonstrationDroites'
 import { cibleRetenue, creerParallele, creerPerpendiculaire, figureParallele, figurePerpendiculaire, type ExerciceDroite } from './droites'
 import { Examen } from './Examen'
+import type { FigureModele } from './Modele'
 import { NiveauGeometrie } from './NiveauGeometrie'
 import type { ProprietesExamen, ProprietesNiveau } from './types'
 
@@ -23,6 +24,7 @@ const PERPENDICULAIRE = {
     </>
   ),
   Exemple: DemonstrationPerpendiculaire,
+  modele: MODELE_PERPENDICULAIRE,
 }
 
 const PARALLELE = {
@@ -37,6 +39,7 @@ const PARALLELE = {
     </>
   ),
   Exemple: DemonstrationParallele,
+  modele: MODELE_PARALLELE,
 }
 
 export const NiveauPerpendiculaire = (props: ProprietesNiveau) => <NiveauGeometrie {...props} contenu={PERPENDICULAIRE} />
@@ -47,6 +50,7 @@ export interface Sujet {
   enonce: string
   explication: string
   creer: (essai: number) => ExerciceDroite
+  modele: FigureModele
 }
 
 export function ExamenDroite({ sujet, ...props }: ProprietesExamen & { sujet: Sujet }) {
@@ -60,7 +64,8 @@ function Epreuve({ sujet, essai, ...props }: ProprietesExamen & { sujet: Sujet; 
     <Examen
       {...props}
       titre={sujet.titre}
-      enonce={<p>{sujet.enonce} Laissez vos constructions visibles et tracez le résultat en trait fort.</p>}
+      enonce={<p>{sujet.enonce} Laissez vos constructions visibles.</p>}
+      modele={sujet.modele}
       donnees={exercice.donnees}
       corriger={(traits) => corrigerDroite(traits, exercice)}
       solution={(traits) => [cibleRetenue(traits, exercice.recherche)]}
@@ -74,12 +79,14 @@ const SUJET_PERPENDICULAIRE: Sujet = {
   enonce: 'Élevez en P la perpendiculaire à la droite donnée, à la règle et au compas.',
   explication: 'Un cercle de centre P donne deux repères sur la droite. Deux arcs de même rayon, depuis ces repères, se croisent sur la perpendiculaire.',
   creer: PERPENDICULAIRE.creer,
+  modele: MODELE_PERPENDICULAIRE,
 }
 const SUJET_PARALLELE: Sujet = {
   titre: 'la parallèle passant par un point',
   enonce: 'Tracez la parallèle à la droite donnée qui passe par P, à la règle et au compas.',
   explication: 'Trois arcs de même rayon suffisent : depuis P, depuis son croisement avec la droite, puis depuis le point suivant de la droite. Ils donnent le quatrième sommet d’un losange.',
   creer: PARALLELE.creer,
+  modele: MODELE_PARALLELE,
 }
 
 export const ExamenPerpendiculaire = (props: ProprietesExamen) => <ExamenDroite {...props} sujet={SUJET_PERPENDICULAIRE} />

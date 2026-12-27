@@ -205,7 +205,7 @@ function trouverRectangles(traits: readonly Trait[], montants: Montants[], haute
       const d = sommets(m.a, m.depuisA, s)[0]
       const c = sommets(m.b, m.depuisB, s)[0]
       if (!c || !d) continue
-      // Le côté du haut, fin et fort, ne prouve pas lui-même que la hauteur a été reportée.
+      // Le côté du haut ne prouve pas lui-même que la hauteur a été reportée.
       const cotesDuHaut = traits.filter((t) => estSegment(t) && passePar(t, c) && passePar(t, d))
       const marque = (p: Point, cotes: Segment[]) =>
         marques(traits, cotes, cotesDuHaut).some((q) => distance(p, q) <= PRECISION)
@@ -310,14 +310,6 @@ export function etapesVirole(v: Virole, depart: Depart, mesures: Mesures): Etape
       question: 'Si le tracé penche un peu, les deux diagonales restent-elles égales ?',
       methode:
         'Pour mesurer : prenez « Mesurer », cliquez A puis C et lisez la cote. Faites de même de B vers D et écrivez les deux longueurs. Au compas : mesurez AC, cliquez le cadenas, puis tracez un petit arc vers C depuis A et un autre vers D depuis B.',
-    },
-    {
-      titre: 'Repasser le contour',
-      consigne: 'Repassez les quatre côtés du développé en trait fort, d’un coin à l’autre.',
-      verifier: (traits) => verifierContour(traits, cible, depart),
-      question: 'Comment distinguer, sur la tôle, la ligne à couper des traits de construction ?',
-      methode:
-        'Choisissez « Trait fort ». Libérez le cadenas. Avec Segment, cliquez un coin puis le suivant, en attendant le carré vert.',
     },
   ]
 }
@@ -499,59 +491,4 @@ function passeSous(t: Arc, p: Point): boolean {
   const marge = TOLERANCE / t.rayon
   const angle = normaliserAngle(Math.atan2(p.y - t.centre.y, p.x - t.centre.x) - t.debut)
   return angle <= t.etendue + marge || angle >= TOUR - marge
-}
-
-function verifierContour(traits: readonly Trait[], cible: Cible, depart: Depart): Resultat {
-  const { rectangles } = analyser(traits, cible, depart)
-  const essais = rectangles.map((r) => jugerContour(traits, r).resultat)
-  return essais.find((e) => e.juste) ?? essais[0]!
-}
-
-/** Contour en trait fort d'un rectangle, avec le nombre de côtés repassés en entier. */
-export function jugerContour(traits: readonly Trait[], r: Rectangle): { resultat: Resultat; faits: number } {
-  const cotes: [string, Point, Point][] = [
-    ['AB', r.a, r.b],
-    ['BC', r.b, r.c],
-    ['CD', r.c, r.d],
-    ['DA', r.d, r.a],
-  ]
-  const forts = traits.filter((t): t is Segment => estSegment(t) && t.crayon === 'fort')
-  const manquants: string[] = []
-  const reperes: Repere[] = []
-  const trop: { nom: string; trait: Segment }[] = []
-  for (const [nom, p, q] of cotes) {
-    const surLigne = forts.filter((s) => passePar(s, p) && passePar(s, q))
-    const u = direction(p, q)
-    const bornes = (s: Segment) => {
-      const [k1, k2] = [produit(p, s.a, u), produit(p, s.b, u)]
-      return [Math.min(k1, k2), Math.max(k1, k2)] as const
-    }
-    const longueur = distance(p, q)
-    const entier = surLigne.find((s) => bornes(s)[0] <= TOLERANCE && bornes(s)[1] >= longueur - TOLERANCE)
-    if (!entier) {
-      manquants.push(nom)
-      reperes.push(...surPoints([p, q]))
-    } else if (bornes(entier)[0] < -TOLERANCE || bornes(entier)[1] > longueur + TOLERANCE) {
-      trop.push({ nom, trait: entier })
-    }
-  }
-  return { resultat: conclure(), faits: 4 - manquants.length }
-
-  function conclure(): Resultat {
-    const t = trop[0]
-    if (t) {
-      return faux(
-        `Le trait fort du côté ${t.nom} dépasse les coins : on couperait trop loin. Il faut s’arrêter sur le coin.`,
-        surTraits([t.trait]),
-      )
-    }
-    if (manquants.length === 0) return JUSTE
-    if (manquants.length === 4) {
-      return faux('Le contour n’est pas encore en trait fort. Choisissez « Trait fort », puis repassez les quatre côtés.')
-    }
-    return faux(
-      `Il manque du trait fort sur ${manquants.length === 1 ? 'le côté' : 'les côtés'} ${manquants.join(', ')}. Chaque trait doit aller d’un coin à l’autre.`,
-      reperes,
-    )
-  }
 }

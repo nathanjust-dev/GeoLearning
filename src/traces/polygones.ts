@@ -1,9 +1,8 @@
 import { cercle, distance, segment, type Point } from '../geometrie/traits'
-import { cap, cc, dd, entre, pol, reguliers, type Plan } from './plan'
+import { cap, cc, cotes, dd, entre, pol, reguliers, type Plan } from './plan'
 import type { Hasard, Trace } from './registre'
 
-const CONTOUR =
-  'Trait fort, outil Segment : cliquez les sommets dans l’ordre, en attendant à chaque fois le carré vert.'
+const CONTOUR = 'Outil Segment : cliquez les sommets dans l’ordre, en attendant à chaque fois le carré vert.'
 
 /** Cercle donné, de centre O, avec un premier sommet A. */
 function cercleDonne(h: Hasard, p: Plan, r = h(110, 85, 120)) {
@@ -66,7 +65,7 @@ export const POLYGONES: Trace[] = [
       const G = diametre(p, O, A)
       p.coup(G, O, [s[1]!, s[2]!])
       p.construire(s[1]!, s[2]!)
-      p.etape('Le triangle', 'Tracez le triangle en trait fort.', 'Le point opposé à A est-il un sommet ?', CONTOUR)
+      p.etape('Le triangle', 'Tracez le triangle.', 'Le point opposé à A est-il un sommet ?', CONTOUR)
       p.polygone(...s)
     },
   },
@@ -89,7 +88,7 @@ export const POLYGONES: Trace[] = [
       diametre(p, O, A)
       p.perpendiculaire(O, O, A, r + 8, r + 8)
       p.construire(s[1]!, s[2]!, s[3]!)
-      p.etape('Le carré', 'Tracez le carré en trait fort.', 'Dans quel ordre joindre les quatre points ?', CONTOUR)
+      p.etape('Le carré', 'Tracez le carré.', 'Dans quel ordre joindre les quatre points ?', CONTOUR)
       p.polygone(...s)
     },
   },
@@ -121,8 +120,7 @@ export const POLYGONES: Trace[] = [
       )
       for (const c of contacts) p.perpendiculaire(c, O, c, r + 8, r + 8)
       p.construire(...sommets)
-      p.etape('Le carré', 'Tracez le carré en trait fort, de coin en coin.', 'Où s’arrêtent les côtés ?', CONTOUR)
-      p.polygone(...sommets)
+      p.dejaTraces(...cotes(sommets))
     },
   },
   {
@@ -151,7 +149,7 @@ export const POLYGONES: Trace[] = [
       p.coup(s[1]!, A, [s[2]!])
       p.coup(s[4]!, A, [s[3]!])
       p.construire(...s.slice(1))
-      p.etape('Le pentagone', 'Tracez le pentagone en trait fort.', 'Les cinq côtés sont-ils égaux ?', CONTOUR)
+      p.etape('Le pentagone', 'Tracez le pentagone.', 'Les cinq côtés sont-ils égaux ?', CONTOUR)
       p.polygone(...s)
     },
   },
@@ -206,7 +204,7 @@ export const POLYGONES: Trace[] = [
       p.coup(B, A, [C])
       p.coup(A, B, [E])
       p.construire(C, D, E)
-      p.etape('Le pentagone', 'Tracez le pentagone en trait fort.', 'AB fait-il partie du contour ?', CONTOUR)
+      p.etape('Le pentagone', 'Tracez le pentagone.', 'AB fait-il partie du contour ?', CONTOUR)
       p.polygone(A, B, C, D, E)
     },
   },
@@ -245,7 +243,7 @@ export const POLYGONES: Trace[] = [
       p.coup(v[2]!, O, [v[3]!])
       p.coup(v[5]!, O, [v[4]!])
       p.construire(...v.slice(2))
-      p.etape('L’hexagone', 'Tracez l’hexagone en trait fort.', 'Combien de côtés faut-il repasser ?', CONTOUR)
+      p.etape('L’hexagone', 'Tracez l’hexagone.', 'Combien de côtés faut-il tracer ?', CONTOUR)
       p.polygone(...v)
     },
   },
@@ -281,13 +279,7 @@ export const POLYGONES: Trace[] = [
       p.ligne(contacts[2]!, contacts[5]!)
       for (const c of contacts) p.perpendiculaire(c, O, c, 0.58 * r + 8, 0.58 * r + 8)
       p.construire(...sommets)
-      p.etape(
-        'L’hexagone',
-        'Tracez l’hexagone en trait fort, de coin en coin.',
-        'Où se croisent deux tangentes voisines ?',
-        CONTOUR,
-      )
-      p.polygone(...sommets)
+      p.dejaTraces(...cotes(sommets))
     },
   },
   {
@@ -326,7 +318,7 @@ export const POLYGONES: Trace[] = [
         p.ligne(O, q, r + 8, 4)
       }
       p.construire(s[1]!, s[3]!, s[5]!, s[7]!)
-      p.etape('L’octogone', 'Tracez l’octogone en trait fort.', 'Combien de sommets, dans quel ordre ?', CONTOUR)
+      p.etape('L’octogone', 'Tracez l’octogone.', 'Combien de sommets, dans quel ordre ?', CONTOUR)
       p.polygone(...s)
     },
   },
@@ -355,7 +347,7 @@ export const POLYGONES: Trace[] = [
         if (k < 4) p.coup(s[10 - k]!, c, [s[9 - k]!])
       }
       p.construire(...s.slice(1))
-      p.etape('Le décagone', 'Tracez le décagone en trait fort.', 'Combien de côtés faut-il repasser ?', CONTOUR)
+      p.etape('Le décagone', 'Tracez le décagone.', 'Combien de côtés faut-il tracer ?', CONTOUR)
       p.polygone(...s)
     },
   },
@@ -389,7 +381,7 @@ export const POLYGONES: Trace[] = [
       p.construire(...s.slice(1))
       p.etape(
         'Le dodécagone',
-        'Tracez le dodécagone en trait fort.',
+        'Tracez le dodécagone.',
         'Les points sont-ils tous à la même distance de leurs voisins ?',
         CONTOUR,
       )
@@ -411,19 +403,13 @@ export const POLYGONES: Trace[] = [
       const dedans = s.map((_, i) => dd(s[i]!, s[(i + 2) % 5]!, s[(i + 1) % 5]!, s[(i + 4) % 5]!))
       p.etape(
         'Les diagonales',
-        'Tracez les cinq diagonales en trait fin.',
+        'Tracez les cinq diagonales.',
         'À quels sommets un sommet n’est-il pas encore relié ?',
         'Outil Segment : joignez chaque sommet aux deux sommets qui ne sont pas ses voisins.',
       )
       s.forEach((q, i) => p.ligne(q, s[(i + 2) % 5]!))
       p.construire(...dedans)
-      p.etape(
-        'Le contour de l’étoile',
-        'Repassez en trait fort les dix segments du contour, sans l’intérieur.',
-        'Où le contour change-t-il de direction ?',
-        'Trait fort : d’une pointe au croisement voisin, puis à la pointe suivante. L’intérieur de l’étoile reste en trait fin.',
-      )
-      p.polygone(...s.flatMap((q, i) => [q, dedans[i]!]))
+      p.dejaTraces(...cotes(s.flatMap((q, i) => [q, dedans[i]!])))
     },
   },
   {
@@ -450,19 +436,13 @@ export const POLYGONES: Trace[] = [
       p.construire(...s.slice(1))
       p.etape(
         'Les deux triangles',
-        'Tracez en trait fin les deux triangles équilatéraux.',
+        'Tracez les deux triangles équilatéraux.',
         'Quels sommets faut-il joindre : les voisins, ou un sur deux ?',
         'Joignez un point sur deux, en partant de A, puis de son voisin.',
       )
       s.forEach((q, i) => p.ligne(q, s[(i + 2) % 6]!))
       p.construire(...dedans)
-      p.etape(
-        'Le contour de l’étoile',
-        'Repassez le contour en trait fort, sans l’intérieur.',
-        'Où le contour change-t-il de direction ?',
-        'Trait fort : de chaque pointe au croisement voisin, puis à la pointe suivante.',
-      )
-      p.polygone(...s.flatMap((q, i) => [q, dedans[i]!]))
+      p.dejaTraces(...cotes(s.flatMap((q, i) => [q, dedans[i]!])))
     },
   },
 ]

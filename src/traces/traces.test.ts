@@ -78,6 +78,13 @@ describe.each(TOUS)('$nom', ({ t, base }) => {
     }
   })
 
+  it('accepte un tracé fait entièrement au trait fin (D118)', () => {
+    const p = creerPlan(t, base, 0)
+    const fins = tous(p).map((g): Trait => ({ ...g, crayon: 'fin' }))
+    expect(verifierExercice(exerciceDe(p).etapes, fins).faites).toBe(p.etapes.length)
+    expect(corrigerTrace(p, fins).every((c) => c.etat === 'juste')).toBe(true)
+  })
+
   it('refuse un tracé décalé de moins d’un demi-millimètre', () => {
     const p = creerPlan(t, base, 0)
     const decale = tous(p).map((g): Trait => {

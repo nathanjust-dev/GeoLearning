@@ -1,8 +1,10 @@
-import { useState, type ReactNode } from 'react'
+import { useContext, useState, type ReactNode } from 'react'
+import { Entete } from '../dessin/Entete'
 import { Feuille, type Donnees, type Etiquette } from '../dessin/Feuille'
 import { useDessin } from '../dessin/useDessin'
 import type { Trait } from '../geometrie/traits'
 import { ecrireDuree, type Critere } from './correction'
+import { Modele, type FigureModele } from './Modele'
 import type { ProprietesExamen } from './types'
 
 const compter = (criteres: Critere[]) => criteres.filter((c) => c.etat === 'juste').length
@@ -10,48 +12,61 @@ const compter = (criteres: Critere[]) => criteres.filter((c) => c.etat === 'just
 const ETATS = { juste: 'Juste', 'a-revoir': 'À revoir', 'non-evalue': 'Non évalué' }
 
 /** Déroulement commun à tous les examens : règles, tracé sans aide, puis correction complète. */
-export function Examen(props: ProprietesExamen & {
-  titre: string
-  enonce: ReactNode
-  donnees: Donnees
-  corriger: (traits: readonly Trait[]) => Critere[]
-  solution: (traits: readonly Trait[]) => Trait[]
-  /** Noms à écrire sur la figure corrigée. */
-  noms?: (traits: readonly Trait[]) => Etiquette[]
-  /** Réponses demandées à côté du tracé, comme un calcul. */
-  reponses?: ReactNode
-  explication: ReactNode
-  outilsPieces?: boolean
-  longueurProposee?: { texte: string }
-  nouveau: () => void
-}) {
+export function Examen(
+  props: ProprietesExamen & {
+    titre: string
+    enonce: ReactNode
+    /** Le résultat visé, sans repère d'étape. */
+    modele: FigureModele | 'virole'
+    donnees: Donnees
+    corriger: (traits: readonly Trait[]) => Critere[]
+    solution: (traits: readonly Trait[]) => Trait[]
+    /** Noms à écrire sur la figure corrigée. */
+    noms?: (traits: readonly Trait[]) => Etiquette[]
+    /** Réponses demandées à côté du tracé, comme un calcul. */
+    reponses?: ReactNode
+    explication: ReactNode
+    outilsPieces?: boolean
+    longueurProposee?: { texte: string }
+    nouveau: () => void
+  },
+) {
   const { signaler } = props
+  const entete = useContext(Entete)
   const dessin = useDessin()
   const [debut, setDebut] = useState<number | null>(null)
-  const [bilan, setBilan] = useState<{ criteres: Critere[]; duree: number; solution: Trait[]; noms?: Etiquette[] } | null>(null)
+  const [bilan, setBilan] = useState<{
+    criteres: Critere[]
+    duree: number
+    solution: Trait[]
+    noms?: Etiquette[]
+  } | null>(null)
   const [confirmer, setConfirmer] = useState(false)
   const [superposer, setSuperposer] = useState(true)
 
   if (debut === null) {
     return (
-      <div className="accueil-examen">
-        <h2>Examen : {props.titre}</h2>
-        <ul>
-          <li>Vous tracez sans aide : ni indice, ni vérification.</li>
-          <li>« Annuler », « Ajuster » et « Effacer » restent disponibles.</li>
-          <li>Le temps n’est pas limité. Il est affiché dans le bilan.</li>
-          <li>La correction arrive à la fin, quand vous rendez votre tracé.</li>
-        </ul>
-        <button
-          className="principal"
-          onClick={() => {
-            setDebut(Date.now())
-            signaler(true)
-          }}
-        >
-          Commencer l’examen
-        </button>
-      </div>
+      <>
+        <header>{entete}</header>
+        <div className="accueil-examen">
+          <h2>Examen : {props.titre}</h2>
+          <ul>
+            <li>Vous tracez sans aide : ni indice, ni vérification.</li>
+            <li>« Annuler », « Ajuster » et « Effacer » restent disponibles.</li>
+            <li>Le temps n’est pas limité. Il est affiché dans le bilan.</li>
+            <li>La correction arrive à la fin, quand vous rendez votre tracé.</li>
+          </ul>
+          <button
+            className="principal"
+            onClick={() => {
+              setDebut(Date.now())
+              signaler(true)
+            }}
+          >
+            Commencer l’examen
+          </button>
+        </div>
+      </>
     )
   }
 
@@ -70,19 +85,23 @@ export function Examen(props: ProprietesExamen & {
   const enAttente = dessin.arbre.lignes.length - dessin.arbre.reprise
   const justes = bilan ? compter(bilan.criteres) : 0
   return (
-    <Feuille donnees={props.donnees}
-        dessin={dessin}
-        outilsPieces={props.outilsPieces}
-        longueurProposee={props.longueurProposee}
-        verrouillee={bilan !== null}
-        correction={bilan && superposer ? bilan.solution : undefined}
-        etiquettes={bilan?.noms}
-        reperes={bilan?.criteres.flatMap((c) => c.reperes)} nomsNeutres>
+    <Feuille
+      donnees={props.donnees}
+      dessin={dessin}
+      outilsPieces={props.outilsPieces}
+      longueurProposee={props.longueurProposee}
+      verrouillee={bilan !== null}
+      correction={bilan && superposer ? bilan.solution : undefined}
+      etiquettes={bilan?.noms}
+      reperes={bilan?.criteres.flatMap((c) => c.reperes)}
+      nomsNeutres
+    >
       <h2>Examen : {props.titre}</h2>
       {props.enonce}
 
       {!bilan && (
         <>
+          <Modele modele={props.modele} />
           {props.reponses}
           <div className="rendre">
             {confirmer ? (
@@ -90,8 +109,8 @@ export function Examen(props: ProprietesExamen & {
                 <p>Rendre votre tracé ? Vous ne pourrez plus le modifier.</p>
                 {enAttente > 0 && (
                   <p className="erreur">
-                    {enAttente > 1 ? `${enAttente} traits sont` : 'Un trait est'} en attente sous la barre de
-                    reprise et ne {enAttente > 1 ? 'compteront' : 'comptera'} pas.
+                    {enAttente > 1 ? `${enAttente} traits sont` : 'Un trait est'} en attente sous la barre de reprise et
+                    ne {enAttente > 1 ? 'compteront' : 'comptera'} pas.
                   </p>
                 )}
                 <button className="principal" onClick={rendre}>

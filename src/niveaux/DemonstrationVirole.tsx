@@ -51,7 +51,7 @@ const NOMS = [
   { nom: 'D', p: D, dy: -6 },
 ]
 
-const GESTES: ((t: number) => ReactNode)[] = [longueur, perpendiculaires, hauteur, diagonales, contour]
+const GESTES: ((t: number) => ReactNode)[] = [longueur, perpendiculaires, hauteur, diagonales]
 
 function longueur(t: number) {
   const k = phase(t, 0.2, 0.7)
@@ -117,22 +117,6 @@ function diagonales(t: number) {
     <>
       <Traits traits={[...base, ...montants, ...HAUTEURS, ...traits]} />
       {guide}
-    </>
-  )
-}
-
-function contour(t: number) {
-  const coins = [A, B, C, D, A]
-  const avance = phase(t, 0.08, 0.96) * 4
-  const cote = Math.min(3, Math.floor(avance))
-  const [p, q] = [coins[cote]!, coins[cote + 1]!]
-  const crayon = entre(p, q, avance - cote)
-  const forts = coins.slice(0, cote).map((c, i) => segment(c, coins[i + 1]!, 'fort'))
-  if (avance > cote) forts.push(segment(p, crayon, 'fort'))
-  return (
-    <>
-      <Traits traits={[...base, ...montants, ...HAUTEURS, ...forts]} />
-      <Curseur position={crayon} />
     </>
   )
 }

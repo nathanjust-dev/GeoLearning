@@ -192,9 +192,9 @@ export const CERCLES_BASE: Trace[] = [
       p.construireSur(T, x)
       p.etape(
         'La tangente',
-        'Tracez la tangente en trait fort. Elle passe par T et dépasse des deux côtés.',
+        'Tracez la tangente. Elle passe par T et dépasse des deux côtés.',
         'Par quels points construits doit-elle passer ?',
-        'Choisissez le trait fort et l’outil Droite, puis cliquez T et votre croisement.',
+        'Prenez l’outil Droite, puis cliquez T et votre croisement.',
       )
       p.tracerDroite(pol(T, 90, t + 90), pol(T, -90, t + 90), [T, x], [pol(T, 20, t + 90), pol(T, -20, t + 90)])
     },
@@ -239,9 +239,9 @@ export const CERCLES_BASE: Trace[] = [
       p.construire(O)
       p.etape(
         'Le cercle complet',
-        'Tracez le cercle entier en trait fort.',
+        'Tracez le cercle entier.',
         'Quel point du cercle connaissez-vous déjà ?',
-        'Trait fort, outil Cercle : cliquez le centre trouvé, puis A.',
+        'Outil Cercle : cliquez le centre trouvé, puis A.',
       )
       p.tracer(cercle(O, R))
     },
@@ -280,9 +280,9 @@ export const CERCLES_BASE: Trace[] = [
       p.construire(C)
       p.etape(
         'L’arc de raccordement',
-        'Tracez l’arc en trait fort, d’un point de contact à l’autre.',
+        'Tracez l’arc, d’un point de contact à l’autre.',
         'Où l’arc commence-t-il et où finit-il exactement ?',
-        'Trait fort, outil Arc : cliquez le centre, puis un point de contact, puis l’autre.',
+        'Outil Arc : cliquez le centre, puis un point de contact, puis l’autre.',
       )
       p.tracer(arcPar(C, T, U, S))
     },

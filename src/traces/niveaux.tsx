@@ -1,13 +1,13 @@
 import { useMemo, useState } from 'react'
-import { distance, type Point } from '../geometrie/traits'
 import { Exemple, type Scene } from '../niveaux/DemonstrationDroites'
 import { Examen } from '../niveaux/Examen'
+import type { FigureModele } from '../niveaux/Modele'
 import { NiveauGeometrie, type Contenu } from '../niveaux/NiveauGeometrie'
 import type { ProprietesExamen, ProprietesNiveau } from '../niveaux/types'
 import type { Niveau } from '../parcours'
 import { FEUILLE, insecables, type Plan } from './plan'
 import { EXEMPLE, creerPlan, type Famille, type Trace } from './registre'
-import { corrigerTrace, exerciceDe, reperesLe } from './verification'
+import { corrigerTrace, exerciceDe } from './verification'
 
 function sceneDe(plan: Plan): Scene {
   return {
@@ -15,6 +15,17 @@ function sceneDe(plan: Plan): Scene {
     points: plan.points,
     etapes: plan.etapes.map((e) => e.gestes.map((g) => g.trait)),
     cadre: `0 0 ${FEUILLE.largeur} ${FEUILLE.hauteur}`,
+  }
+}
+
+/** La figure de l'exemple, sans ses constructions, et les points que chaque étape fait trouver (D119). */
+function modeleDe(trace: Trace, base: boolean): FigureModele {
+  const plan = creerPlan(trace, base, EXEMPLE)
+  return {
+    donnees: plan.donnes,
+    points: plan.points,
+    resultat: plan.resultat,
+    reperes: plan.etapes.map((e) => e.exigences.flatMap((x) => (x.type === 'point' ? [x.point] : []))),
   }
 }
 
@@ -43,12 +54,14 @@ function contenuDe(trace: Trace, base: boolean): Contenu {
     },
     boutonExemple: 'Voir le geste sur une autre figure',
     outilsPieces: !base,
+    modele: modeleDe(trace, base),
   }
 }
 
 function ExamenTrace({ trace, base, ...props }: ProprietesExamen & { trace: Trace; base: boolean }) {
   const [essai, setEssai] = useState(1)
   const plan = useMemo(() => creerPlan(trace, base, essai), [trace, base, essai])
+  const modele = useMemo(() => modeleDe(trace, base), [trace, base])
   return (
     <Examen
       key={essai}
@@ -58,9 +71,10 @@ function ExamenTrace({ trace, base, ...props }: ProprietesExamen & { trace: Trac
         <>
           <p>{insecables(trace.enonce)}</p>
           {plan.precision && <p className="precision">{plan.precision}</p>}
-          <p>Laissez vos constructions visibles et tracez le résultat en trait fort.</p>
+          <p>Laissez vos constructions visibles.</p>
         </>
       }
+      modele={modele}
       donnees={plan.donnees}
       corriger={(traits) => corrigerTrace(plan, traits)}
       solution={() => plan.resultat}
@@ -101,13 +115,4 @@ export function niveauxDe(famille: Famille, indispensables: readonly string[] = 
       Examen: (props: ProprietesExamen) => <ExamenTrace {...props} trace={trace} base={famille.base} />,
     }
   })
-}
-
-/** Cadre qui contient toute la figure, aux proportions des vignettes. */
-export function cadreDe({ donnees, resultat }: Exclude<Niveau['vignette'], string>): string {
-  const points: Point[] = [...donnees, ...resultat].flatMap((t) => reperesLe(t, 6))
-  const [x1, x2] = [Math.min(...points.map((p) => p.x)), Math.max(...points.map((p) => p.x))]
-  const [y1, y2] = [Math.min(...points.map((p) => p.y)), Math.max(...points.map((p) => p.y))]
-  const marge = 0.08 * distance({ x: x1, y: y1 }, { x: x2, y: y2 }) + 6
-  return `${x1 - marge} ${y1 - marge} ${x2 - x1 + 2 * marge} ${y2 - y1 + 2 * marge}`
 }

@@ -60,7 +60,7 @@ describe('bissectrice', () => {
     attendre(ex, [a, petit(m, c1.b, 70), petit(n, c2.b, 70)], 1, /trop courts/)
     attendre(ex, [a, petit(m, S), petit(n, S)], 1, /se croisent en S/)
     attendre(ex, base, 2, /aucune droite/)
-    attendre(ex, [...base, segment(S, q)], 2, /trait fort/)
+    juste(ex, [...base, segment(S, q)])
     attendre(ex, [...base, segment(S, vers(S, q, -1), 'fort')], 2, /mauvais côté/)
     attendre(ex, [...base, segment(vers(S, q, 0.5), q, 'fort')], 2, /n’atteint pas S/)
     attendre(ex, [...base, segment(S, { x: q.x + 1, y: q.y }, 'fort')], 2, /à l’œil/)
@@ -80,7 +80,7 @@ describe('bissectrice', () => {
   })
   test('bilan d’examen', () => {
     expect(etats([...base, segment(S, q, 'fort')], ex)).toEqual(['juste', 'juste', 'juste'])
-    expect(etats([...base, segment(S, q)], ex)).toEqual(['juste', 'juste', 'a-revoir'])
+    expect(etats([...base, segment(S, vers(S, q, 0.05))], ex)).toEqual(['juste', 'juste', 'a-revoir'])
     expect(etats([], ex)).toEqual(['a-revoir', 'a-revoir', 'non-evalue'])
   })
 })
@@ -119,7 +119,7 @@ describe('report d’angle', () => {
     attendre(ex, [aS, aT], 1, /Quel écart/)
     attendre(ex, [aS, aT, cercle(u, e + 3)], 1, /n’est pas l’écart/)
     attendre(ex, [aS, aT, petit(u, T, e)], 1, /ne coupe pas encore/)
-    attendre(ex, fait('fin'), 2, /trait fort/)
+    juste(ex, fait('fin'))
     attendre(ex, [aS, aT, petit(u, q), segment(T, { x: q.x + 1, y: q.y }, 'fort')], 2, /à l’œil/)
   })
   test('200 figures au hasard : angles égaux, dans la feuille', () => {
@@ -166,7 +166,7 @@ describe('angle de 60°', () => {
     attendre(ex, [a], 1, /Continuez/)
     attendre(ex, [a, cercle(m, 80)], 1, /rayon a changé/)
     attendre(ex, [petit(O, m), petit(m, q)], 1, /ne se croisent pas encore/)
-    attendre(ex, [a, petit(m, q), segment(O, q)], 2, /trait fort/)
+    juste(ex, [a, petit(m, q), segment(O, q)])
   })
   test('200 figures au hasard : 60° exactement, des deux côtés', () => {
     for (let i = 1; i <= 200; i++) {

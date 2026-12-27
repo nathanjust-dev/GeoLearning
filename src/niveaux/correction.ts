@@ -5,7 +5,6 @@ import { distance, segment, type Point, type Trait } from '../geometrie/traits'
 import {
   TOLERANCE,
   cibleDe,
-  jugerContour,
   nommerCoins,
   pointsSurLigne,
   tousLesRectangles,
@@ -52,7 +51,6 @@ export function corrigerVirole(traits: readonly Trait[], v: Virole, depart: Depa
       reponse,
       construire(traits, v, depart),
       nonEvalue('Cotes', 'Aucun rectangle construit n’a été reconnu : il n’y a rien à mesurer.'),
-      nonEvalue('Contour', 'Le contour ne peut pas être jugé sans un rectangle construit.'),
     ]
   }
 
@@ -79,7 +77,6 @@ export function corrigerVirole(traits: readonly Trait[], v: Virole, depart: Depa
     reponse,
     juste('Construction', 'Les coins viennent de vrais croisements et les angles sont droits.'),
     cotes,
-    selon('Contour', jugerContour(traits, r).resultat, 'Les quatre côtés sont en trait fort, d’un coin à l’autre.'),
   ]
 }
 
@@ -88,15 +85,14 @@ function corrigerCalcul(calcul: string, v: Virole): Critere {
   return selon('Calcul', controler(calcul, longueurDeveloppee(v), erreursLongueur(v)), 'La longueur développée est juste.')
 }
 
-/** Figure à juger : d'abord celle qui porte le contour en trait fort, puis la plus proche des cotes. */
+/** Figure à juger : la plus proche des cotes. */
 function figureRetenue(traits: readonly Trait[], v: Virole, depart: Depart): Rectangle | undefined {
   const { longueur, hauteur } = cibleDe(v)
   const notes = tousLesRectangles(traits, depart).map((r) => ({
     r,
-    faits: jugerContour(traits, r).faits,
     ecart: Math.abs(distance(r.a, r.b) - longueur) + Math.abs(distance(r.a, r.d) - hauteur),
   }))
-  return notes.sort((x, y) => y.faits - x.faits || x.ecart - y.ecart)[0]?.r
+  return notes.sort((x, y) => x.ecart - y.ecart)[0]?.r
 }
 
 /** Sans rectangle reconnu : ce qui manque, jugé sur la longueur que l'élève a lui-même reportée. */
@@ -148,7 +144,7 @@ const mm = (n: number) => `${ecrireNombre(n, 1)}\u00a0mm`
 
 // --- Droites à construire -------------------------------------------------------------
 
-/** Bilan commun : la construction, la place de la droite, puis son tracé en trait fort. */
+/** Bilan commun : la construction, la place de la droite, puis sa longueur. */
 function bilanDroite(
   traits: readonly Trait[],
   etapes: readonly Etape[],
@@ -177,7 +173,7 @@ export function corrigerMediatrice(traits: readonly Trait[], a: Point, b: Point)
   return bilanDroite(traits, creerMediatrice(a, b).etapes, droitesExactes(traits, a, b).exacts.length > 0, {
     construction: 'Deux points sont construits à égale distance de A et de B.',
     position: 'La droite passe exactement par la médiatrice.',
-    trace: 'La médiatrice est en trait fort et traverse AB.',
+    trace: 'La médiatrice traverse AB.',
   })
 }
 
@@ -186,7 +182,7 @@ export function corrigerDroite(traits: readonly Trait[], exercice: ExerciceDroit
   return bilanDroite(traits, exercice.etapes, exercice.recherche.cibles.some((c) => droitesPlacees(traits, c).length > 0), {
     construction: 'Un second point de la droite est construit exactement.',
     position: 'La droite est exactement à sa place.',
-    trace: `La droite est en trait fort et passe par ${exercice.recherche.nomP}.`,
+    trace: `La droite est assez longue et passe par ${exercice.recherche.nomP}.`,
   })
 }
 

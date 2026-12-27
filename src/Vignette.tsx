@@ -1,6 +1,6 @@
 import { chemin } from './dessin/TraitCrayon'
 import type { Fiche } from './parcours'
-import { cadreDe } from './traces/niveaux'
+import { cadreDe } from './traces/cadre'
 
 /**
  * Images du menu : la figure de départ et le résultat seulement. Les traits de construction n'y

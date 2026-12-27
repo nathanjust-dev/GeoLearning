@@ -1,4 +1,5 @@
 import { useCallback, useRef, useState } from 'react'
+import { Entete } from './dessin/Entete'
 import { BoutonIcone } from './dessin/Icone'
 import { Menu } from './Menu'
 import { TOUT_OUVERT, type Niveau } from './parcours'
@@ -37,35 +38,36 @@ export function App() {
     )
   }
   const examenFerme = !TOUT_OUVERT && !examenOuvert(suiviDe(progression, ecran.niveau.id))
+  const entete = (
+    <>
+      <BoutonIcone icone="menu" nom="Menu" onClick={() => aller(null)} />
+      <nav aria-label="Mode">
+        <button aria-pressed={!ecran.examen} onClick={() => aller({ ...ecran, examen: false })}>
+          Apprentissage
+        </button>
+        <button
+          aria-pressed={ecran.examen}
+          disabled={examenFerme}
+          title={examenFerme ? 'Terminez d’abord l’apprentissage' : undefined}
+          onClick={() => aller({ ...ecran, examen: true })}
+        >
+          Examen
+        </button>
+      </nav>
+    </>
+  )
   return (
-    <main>
-      <header>
-        <BoutonIcone icone="menu" nom="Menu" onClick={() => aller(null)} />
-        <strong>{ecran.niveau.nom}</strong>
-        <nav aria-label="Mode">
-          <button aria-pressed={!ecran.examen} onClick={() => aller({ ...ecran, examen: false })}>
-            Apprentissage
-          </button>
-          <button
-            aria-pressed={ecran.examen}
-            disabled={examenFerme}
-            title={examenFerme ? 'Terminez d’abord l’apprentissage' : undefined}
-            onClick={() => aller({ ...ecran, examen: true })}
-          >
-            Examen
-          </button>
-        </nav>
-      </header>
-      {ecran.examen ? (
-        <ecran.niveau.Examen
-          signaler={signaler}
-          rendu={(bilan) => modifier((p) => ajouterExamen(p, ecran.niveau.id, bilan))}
-        />
-      ) : (
-        <ecran.niveau.Apprentissage
-          termine={() => modifier((p) => ajouterApprentissage(p, ecran.niveau.id))}
-        />
-      )}
-    </main>
+    <Entete.Provider value={entete}>
+      <main>
+        {ecran.examen ? (
+          <ecran.niveau.Examen
+            signaler={signaler}
+            rendu={(bilan) => modifier((p) => ajouterExamen(p, ecran.niveau.id, bilan))}
+          />
+        ) : (
+          <ecran.niveau.Apprentissage termine={() => modifier((p) => ajouterApprentissage(p, ecran.niveau.id))} />
+        )}
+      </main>
+    </Entete.Provider>
   )
 }

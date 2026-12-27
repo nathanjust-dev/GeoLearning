@@ -36,9 +36,10 @@ function Epreuve(props: ProprietesExamen & { essai: number; nouveau: () => void 
         <p>
           Tracez le développé de cette virole en tôle, à partir de A, sur la ligne donnée. Les vues sont à
           l’échelle, les cotes en millimètres. Tolérance : ± {TOLERANCE} mm. Le jeu de soudage est négligé.
-          Laissez vos constructions visibles et repassez le contour en trait fort.
+          Laissez vos constructions visibles.
         </p>
       }
+      modele="virole"
       donnees={donnees}
       outilsPieces
       longueurProposee={longueur}

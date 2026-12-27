@@ -85,10 +85,7 @@ export function verifierDroite(traits: readonly Trait[], r: Recherche): Resultat
     return estSurTrait(p, s) && [s.a, s.b].some((q) => distance(q, p) >= LONGUEUR_MIN - PRECISION && distance(q, loin) < distance(q, p))
   }
   const exacts = cibles.flatMap((c) => droitesPlacees(traits, c).map((s) => ({ s, c })))
-  if (exacts.some(({ s, c }) => s.crayon === 'fort' && complet(s, c))) return JUSTE
-  if (exacts.some(({ s, c }) => complet(s, c))) {
-    return faux('La droite est bien placée. Il reste à la repasser en trait fort : c’est le résultat, pas une construction.', surTraits(exacts.map(({ s }) => s)))
-  }
+  if (exacts.some(({ s, c }) => complet(s, c))) return JUSTE
   if (exacts.length > 0) {
     return faux(
       demi
@@ -139,10 +136,10 @@ export function creerPerpendiculaire(d: Segment, p: Point): ExerciceDroite {
     },
     {
       titre: 'La perpendiculaire',
-      consigne: 'Tracez en trait fort la perpendiculaire à la droite, à partir de P.',
+      consigne: 'Tracez la perpendiculaire à la droite, à partir de P.',
       verifier: (traits) => verifierDroite(traits, recherche),
       question: 'Quels sont les deux points par lesquels elle doit passer ?',
-      methode: 'Choisissez le trait fort et l’outil Droite. Cliquez P, puis votre croisement, en attendant à chaque fois le carré vert.',
+      methode: 'Prenez l’outil Droite. Cliquez P, puis votre croisement, en attendant à chaque fois le carré vert.',
     },
   ]
   return { donnees: feuille(d, p), etapes, recherche }
@@ -227,10 +224,10 @@ export function creerParallele(d: Segment, p: Point): ExerciceDroite {
     },
     {
       titre: 'La parallèle',
-      consigne: 'Tracez en trait fort la parallèle à la droite donnée, passant par P.',
+      consigne: 'Tracez la parallèle à la droite donnée, passant par P.',
       verifier: (traits) => verifierDroite(traits, recherche),
       question: 'Quels sont les deux points par lesquels elle doit passer ?',
-      methode: 'Choisissez le trait fort et l’outil Droite. Cliquez P, puis votre croisement, en attendant à chaque fois le carré vert.',
+      methode: 'Prenez l’outil Droite. Cliquez P, puis votre croisement, en attendant à chaque fois le carré vert.',
     },
   ]
   return { donnees: feuille(d, p), etapes, recherche }

@@ -21,7 +21,8 @@ Chaque étape se termine par un arrêt : bilan, essai, questions. La suivante ne
 | 9. Interface | Menu en bibliothèque, trois volets, icônes, arbre, tracé en deux clics, raccourcis | Validée, instruments à refaire (série 19) |
 | 10. Outils et droites | Outils de croquis, puis perpendiculaire et parallèle en apprentissage et en examen | Copiée sur `main` ; outils complétés à l'étape 11 (série 20) |
 | 11. Thème, outils et angles | Thème sombre partout, nouveaux outils, barre explicite ; bissectrice, report d'angle et 60° en apprentissage et en examen | Validée, copiée sur `main` (série 21) |
-| 12. Divisions, cercles et tracés complexes | Fin de la géométrie de base (6 niveaux, dont ceux prévus à l'étape 13), module « Tracés complexes » (66 niveaux), outil Courbe et trait d'axe | Faite, à valider par l'essai |
+| 12. Divisions, cercles et tracés complexes | Fin de la géométrie de base (6 niveaux, dont ceux prévus à l'étape 13), module « Tracés complexes » (66 niveaux), outil Courbe et trait d'axe | Faite, retours traités à l'étape 13 |
+| 13. Interface spacieuse | Dessin en plein écran et volets flottants, modèle « À obtenir », cotes tapées au clavier, trait fort non exigé (série 22) | Faite, à valider par l'essai |
 | Suite | Pièces, à partir de la virole coupée en biais (D20) | À découper |
 
-L'étape 13 (tangente, centre d'un arc, raccordement) a été faite avec l'étape 12. Une source est lue et notée avant de créer chaque niveau.
+La tangente, le centre d'un arc et le raccordement, prévus à part, ont été faits avec l'étape 12. Une source est lue et notée avant de créer chaque niveau.

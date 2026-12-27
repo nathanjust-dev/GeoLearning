@@ -2,6 +2,7 @@ import { Curseur, GuideCercle, Marque } from '../dessin/Guides'
 import { TraitCrayon } from '../dessin/TraitCrayon'
 import { arc, segment, type Point, type Trait } from '../geometrie/traits'
 import { Demonstration, Traits, phase } from './Demonstration'
+import type { FigureModele } from './Modele'
 
 /** Le geste est montré sur un autre segment, jamais sur le dessin de l'élève (décision D23). */
 const C: Point = { x: 190, y: 190 }
@@ -87,4 +88,15 @@ function GesteDroite({ t }: { t: number }) {
       <Curseur position={crayon} />
     </>
   )
+}
+
+const [HAUT, BAS] = [croisement(1), croisement(-1)]
+export const MODELE_MEDIATRICE: FigureModele = {
+  donnees: [segment(C, D)],
+  points: [
+    { nom: 'C', position: C },
+    { nom: 'D', position: D },
+  ],
+  resultat: [segment(HAUT, BAS, 'fort')],
+  reperes: [[HAUT], [BAS], []],
 }

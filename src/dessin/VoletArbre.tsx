@@ -25,6 +25,7 @@ export function VoletArbre(props: {
   neutre: boolean
   avecMesures: boolean
   verrouille: boolean
+  replier: () => void
 }) {
   const { arbre, changer, choisi, choisir, survoler, renomme, renommer, verrouille } = props
   const liste = useRef<HTMLUListElement>(null)
@@ -78,6 +79,15 @@ export function VoletArbre(props: {
 
   return (
     <aside className="volet-arbre" aria-label="Arbre de construction">
+      <button
+        type="button"
+        className="replier"
+        aria-label="Replier l’arbre"
+        title="Replier l’arbre"
+        onClick={props.replier}
+      >
+        <Icone nom="replier" />
+      </button>
       <h3>Arbre de construction</h3>
       <ul ref={liste} onPointerLeave={() => survoler(null)}>
         <li className="ligne-arbre fixe">

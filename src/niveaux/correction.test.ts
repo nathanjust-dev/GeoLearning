@@ -10,7 +10,7 @@ const { depart } = feuilleVirole(V)
 const A = depart.a
 const complet = (o: Parameters<typeof tracer>[2] = {}, v = V, d = depart) => {
   const t = tracer(v, d.a, o)
-  return [...t.base, ...t.montants, ...t.hauteurs, t.haut, ...t.contour]
+  return [...t.base, ...t.montants, ...t.hauteurs, t.haut]
 }
 const corriger = (traits: Trait[], calcul = 'π × 200') => corrigerVirole(traits, V, depart, calcul)
 const etats = (traits: Trait[], calcul?: string) => corriger(traits, calcul).map((c) => c.etat)
@@ -20,8 +20,8 @@ const N = 'non-evalue'
 
 describe('examen de la virole', () => {
   test('tracé juste, sans contrôle des diagonales', () => {
-    expect(etats(complet())).toEqual([J, J, J, J])
-    expect(etats(complet({ sens: -1 }), '628,3')).toEqual([J, J, J, J])
+    expect(etats(complet())).toEqual([J, J, J])
+    expect(etats(complet({ sens: -1 }), '628,3')).toEqual([J, J, J])
   })
   test('200 viroles au hasard', () => {
     for (let i = 1; i <= 200; i++) {
@@ -29,47 +29,39 @@ describe('examen de la virole', () => {
       const f = feuilleVirole(v)
       const calcul = `π × (${v.diametreExterieur} − ${v.epaisseur})`
       const c = corrigerVirole(complet({}, v, f.depart), v, f.depart, calcul)
-      expect(c.map((x) => x.etat)).toEqual([J, J, J, J])
+      expect(c.map((x) => x.etat)).toEqual([J, J, J])
     }
   })
-  test('erreur de calcul bien reportée : la construction et le contour restent justes', () => {
+  test('erreur de calcul bien reportée : la construction reste juste', () => {
     const c = corriger(complet({ longueur: 644 }), 'π × 205')
-    expect(c.map((x) => x.etat)).toEqual([R, J, R, J])
+    expect(c.map((x) => x.etat)).toEqual([R, J, R])
     expect(c[2]!.message).toMatch(/644\smm pour 628,3.*fidèle à votre calcul/)
   })
   test('mauvais diamètre au report seulement', () =>
     expect(corriger(complet({ longueur: 644 }))[2]!.message).toMatch(/diamètre extérieur/))
-  test('calcul juste, mauvais report', () => expect(etats(complet({ longueur: 600 }))).toEqual([J, J, R, J]))
+  test('calcul juste, mauvais report', () => expect(etats(complet({ longueur: 600 }))).toEqual([J, J, R]))
   test('mauvaise hauteur', () => {
     const c = corriger(complet({ h1: 140, h2: 140 }))
-    expect(c.map((x) => x.etat)).toEqual([J, J, R, J])
+    expect(c.map((x) => x.etat)).toEqual([J, J, R])
     expect(c[2]!.message).toMatch(/hauteur 140\smm pour 150/)
   })
-  test('calcul non écrit', () => expect(etats(complet(), '')).toEqual([R, J, J, J]))
-  test('contour oublié ou incomplet', () => {
-    const t = complet()
-    expect(etats(t.slice(0, -4))).toEqual([J, J, J, R])
-    expect(corriger(t.slice(0, -1))[3]!.message).toMatch(/le côté DA/)
-  })
+  test('calcul non écrit', () => expect(etats(complet(), '')).toEqual([R, J, J]))
   test('feuille vide', () => {
-    expect(etats([], '')).toEqual([R, R, N, N])
+    expect(etats([], '')).toEqual([R, R, N])
     expect(corriger([])[1]!.message).toMatch(/Aucun point/)
   })
   test('une seule perpendiculaire', () => {
     const t = tracer(V, A)
     const c = corriger([...t.base, t.montants[0]!])
-    expect(c.map((x) => x.etat)).toEqual([J, R, N, N])
+    expect(c.map((x) => x.etat)).toEqual([J, R, N])
     expect(c[1]!.message).toMatch(/Et en B/)
   })
   test('perpendiculaire absente avec une mauvaise longueur : jugée sur cette longueur', () =>
     expect(corriger(tracer(V, A, { longueur: 600 }).base)[1]!.message).toMatch(/pas encore de perpendiculaire/))
   test('hauteurs différentes : pas un rectangle', () =>
-    expect(etats(complet({ h1: 150, h2: 140 }))).toEqual([J, R, N, N]))
-  test('figure en trait fort jugée en priorité', () => {
-    const bon = tracer(V, A)
-    const traits = [...complet({ longueur: 600 }), ...bon.base, ...bon.montants, ...bon.hauteurs, bon.haut]
-    expect(corriger(traits)[2]!.message).toMatch(/Longueur 600\smm/)
-  })
+    expect(etats(complet({ h1: 150, h2: 140 }))).toEqual([J, R, N]))
+  test('deux figures : la plus proche des cotes est jugée', () =>
+    expect(corriger([...complet({ longueur: 600 }), ...complet()])[2]!.message).toMatch(/Longueur 628,3\smm/))
   test('la solution a les bonnes cotes, du côté choisi par l’élève', () => {
     for (const sens of [1, -1]) {
       const s = solutionVirole(complet({ sens }), V, depart).map((t) => (t.type === 'segment' ? t : null)!)
@@ -81,7 +73,7 @@ describe('examen de la virole', () => {
     const traits = complet()
     for (let i = 1; i <= 25; i++) traits.push(cercle({ x: A.x + 20 * i, y: A.y }, 15 + 5 * i))
     const t0 = performance.now()
-    expect(etats(traits)).toEqual([J, J, J, J])
+    expect(etats(traits)).toEqual([J, J, J])
     expect(performance.now() - t0).toBeLessThan(1500)
   })
 })
@@ -93,7 +85,8 @@ describe('examen de la médiatrice', () => {
   const e = (traits: Trait[]) => corrigerMediatrice(traits, a, b).map((c) => c.etat)
   test('bilan par critère', () => {
     expect(e([...arcs, segment(p, q, 'fort')])).toEqual([J, J, J])
-    expect(e([...arcs, segment(p, q)])).toEqual([J, J, R])
+    expect(e([...arcs, segment(p, q)])).toEqual([J, J, J])
+    expect(e([...arcs, segment(p, { x: p.x + 0.1 * (q.x - p.x), y: p.y + 0.1 * (q.y - p.y) })])).toEqual([J, J, R])
     expect(e(arcs)).toEqual([J, R, N])
     expect(e([])).toEqual([R, R, N])
     expect(e([...arcs, segment(p, { x: q.x + 1, y: q.y }, 'fort')])).toEqual([J, R, N])

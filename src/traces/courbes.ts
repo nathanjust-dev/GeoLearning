@@ -2,9 +2,8 @@ import { arc, courbe, distance, segment, type Point } from '../geometrie/traits'
 import { arcPar, cap, cc, dd, entre, pol, type Plan } from './plan'
 import type { Hasard, Trace } from './registre'
 
-const COURBE =
-  'Trait fort, outil Courbe : cliquez les points dans l’ordre, avec le carré vert, puis terminez par un double-clic.'
-const ARCS = 'Trait fort, outil Arc : pour chaque arc, le centre, le début, puis la fin.'
+const COURBE = 'Outil Courbe : cliquez les points dans l’ordre, avec le carré vert, puis terminez par un double-clic.'
+const ARCS = 'Outil Arc : pour chaque arc, le centre, le début, puis la fin.'
 const demiCercle = (c: Point, r: number) => arc(c, r, -Math.PI - 0.03, Math.PI + 0.06)
 
 /** Les deux axes d'une ellipse, donnés, de centre C. */
@@ -75,7 +74,7 @@ export const OVALES: Trace[] = [
       p.construire(...T.map(E))
       p.etape(
         'L’ellipse',
-        'Tracez l’ellipse en trait fort par les douze points, bouts des axes compris.',
+        'Tracez l’ellipse par les douze points, bouts des axes compris.',
         'Par quels quatre points l’ellipse passe-t-elle forcément ?',
         COURBE.replace('par un double-clic', 'en cliquant de nouveau le premier'),
       )
@@ -140,7 +139,7 @@ export const OVALES: Trace[] = [
       })
       p.etape(
         'L’ellipse',
-        'Tracez l’ellipse en trait fort par les dix points et par A et A′.',
+        'Tracez l’ellipse par les dix points et par A et A′.',
         'Dans quel ordre faut-il tourner ?',
         COURBE.replace('par un double-clic', 'en cliquant de nouveau le premier'),
       )
@@ -239,7 +238,7 @@ export const OVALES: Trace[] = [
       p.ligne(O3, O1, 0, distance(O1, L) + 5)
       p.ligne(O3, O2, 0, distance(O2, N) + 5)
       p.construire(O2, O3, K, L, N)
-      p.etape('L’ovale', 'Tracez les quatre arcs en trait fort.', 'Où chaque arc commence-t-il et finit-il ?', ARCS)
+      p.etape('L’ovale', 'Tracez les quatre arcs.', 'Où chaque arc commence-t-il et finit-il ?', ARCS)
       p.tracer(arcPar(O, J, K, B), arcPar(O2, K, N, A), arcPar(O3, N, L, B2), arcPar(O1, L, J, A2))
     },
   },
@@ -289,7 +288,7 @@ export const OVALES: Trace[] = [
       p.ligne(E, D, 0, r + 6)
       p.ligne(E, C, 0, r + 6)
       p.construire(...T)
-      p.etape('L’ovale', 'Tracez les quatre arcs en trait fort.', 'Quel centre sert pour l’arc du haut ?', ARCS)
+      p.etape('L’ovale', 'Tracez les quatre arcs.', 'Quel centre sert pour l’arc du haut ?', ARCS)
       p.tracer(
         arcPar(F, T[0], T[1], pol(F, r, 90)),
         arcPar(D, T[1], T[2], B),
@@ -341,12 +340,7 @@ export const OVALES: Trace[] = [
       p.ligne(A, E, 0, plus)
       p.ligne(A, D, 0, plus)
       p.construire(...T)
-      p.etape(
-        'L’ovale',
-        'Tracez les quatre arcs en trait fort.',
-        'Quel point est le centre du grand arc du haut ?',
-        ARCS,
-      )
+      p.etape('L’ovale', 'Tracez les quatre arcs.', 'Quel point est le centre du grand arc du haut ?', ARCS)
       p.tracer(
         arcPar(B, T[0], T[1], A),
         arcPar(E, T[1], T[2], pol(E, r, 0)),
@@ -392,7 +386,7 @@ export const OVALES: Trace[] = [
       p.ligne(A, D, 0, plus)
       p.ligne(B, D, 0, plus)
       p.construire(T, U)
-      p.etape('L’ove', 'Tracez les quatre arcs en trait fort.', 'Quelle moitié du cercle fait partie de l’ove ?', ARCS)
+      p.etape('L’ove', 'Tracez les quatre arcs.', 'Quelle moitié du cercle fait partie de l’ove ?', ARCS)
       p.tracer(
         arcPar(C, A, B, pol(C, r, -90)),
         arcPar(A, B, T, pol(A, 2 * r, 20)),
@@ -447,12 +441,7 @@ export const OVALES: Trace[] = [
       p.ligne(F, C, 0, r + 6)
       p.ligne(F, D, 0, r + 6)
       p.construire(T, U)
-      p.etape(
-        'L’anse de panier',
-        'Tracez les trois arcs en trait fort.',
-        'Dans quel ordre passe-t-on les trois centres ?',
-        ARCS,
-      )
+      p.etape('L’anse de panier', 'Tracez les trois arcs.', 'Dans quel ordre passe-t-on les trois centres ?', ARCS)
       p.tracer(arcPar(C, A, T, pol(C, r, 150)), arcPar(F, T, U, pol(F, r, 90)), arcPar(D, U, B, pol(D, r, 30)))
     },
   },
@@ -484,7 +473,7 @@ function brise(h: Hasard, p: Plan, rapport: number, ou: string) {
   p.construire(O, Q)
   p.etape(
     'Le sommet',
-    'Tracez les deux arcs en trait fin, l’un par A, l’autre par B : ils se croisent au sommet.',
+    'Tracez les deux arcs, l’un par A, l’autre par B : ils se croisent au sommet.',
     'Quel rayon garde-t-on pour les deux arcs ?',
     'Arc de centre le point de droite, passant par A. Arc de centre le point de gauche, passant par B.',
   )
@@ -492,13 +481,7 @@ function brise(h: Hasard, p: Plan, rapport: number, ou: string) {
   p.geste(arcPar(O, A, pol(O, R, 180 - angle - 6), S), [O, A])
   p.geste(arcPar(Q, B, pol(Q, R, angle + 6), S), [Q, B])
   p.construire(S)
-  p.etape(
-    'L’arc brisé',
-    'Repassez les deux arcs en trait fort, de A au sommet et de B au sommet.',
-    'Où les deux arcs s’arrêtent-ils ?',
-    ARCS,
-  )
-  p.tracer(arcPar(O, A, S, entre(A, S)), arcPar(Q, B, S, entre(B, S)))
+  p.dejaTraces(arcPar(O, A, S, entre(A, S)), arcPar(Q, B, S, entre(B, S)))
 }
 
 export const ARCS_BRISES: Trace[] = [
@@ -523,12 +506,7 @@ export const ARCS_BRISES: Trace[] = [
       p.coup(A, B, [S])
       p.coup(B, A, [S])
       p.construire(S)
-      p.etape(
-        'L’ogive',
-        'Tracez les deux arcs en trait fort.',
-        'L’arc qui part de B a-t-il son centre en A ou en B ?',
-        ARCS,
-      )
+      p.etape('L’ogive', 'Tracez les deux arcs.', 'L’arc qui part de B a-t-il son centre en A ou en B ?', ARCS)
       p.tracer(arcPar(A, B, S, entre(B, S)), arcPar(B, A, S, entre(A, S)))
     },
   },
@@ -586,7 +564,7 @@ export const ARCS_BRISES: Trace[] = [
       const c = distance(A, S)
       p.mediatrice(A, S, distance(entre(A, S), O) - 0.46 * c + 10, 4)
       p.construire(O)
-      p.etape('L’arc', 'Tracez l’arc en trait fort, de A à B.', 'Par quel point intermédiaire doit-il passer ?', ARCS)
+      p.etape('L’arc', 'Tracez l’arc, de A à B.', 'Par quel point intermédiaire doit-il passer ?', ARCS)
       p.tracer(arcPar(O, A, B, S))
     },
   },
@@ -626,9 +604,9 @@ export const ARCS_BRISES: Trace[] = [
       p.construire(O)
       p.etape(
         'Le contour',
-        'Tracez en trait fort les deux montants et le demi-cercle.',
+        'Tracez les deux montants et le demi-cercle.',
         'Le segment AB fait-il partie de l’arc ?',
-        'Trait fort : A jusqu’au premier point, le demi-cercle, puis le second point jusqu’à B.',
+        'A jusqu’au premier point, le demi-cercle, puis le second point jusqu’à B.',
       )
       p.tracer(segment(A, C), arcPar(O, C, D, pol(O, 1, 90)), segment(D, B))
     },
@@ -680,7 +658,7 @@ export const ARCS_BRISES: Trace[] = [
       p.ligne(K, L)
       p.coup(K, M, [S])
       p.construire(S)
-      p.etape('L’accolade', 'Tracez les quatre arcs en trait fort.', 'De quel centre part chaque arc ?', ARCS)
+      p.etape('L’accolade', 'Tracez les quatre arcs.', 'De quel centre part chaque arc ?', ARCS)
       p.tracer(
         arcPar(C, A, M, pol(C, r, 150)),
         arcPar(K, M, S, pol(K, r, -30)),
@@ -737,7 +715,7 @@ export const COURBES: Trace[] = [
       p.construire(...haut, ...bas)
       p.etape(
         'La parabole',
-        'Tracez la parabole en trait fort, d’un bout à l’autre, en passant par le sommet.',
+        'Tracez la parabole, d’un bout à l’autre, en passant par le sommet.',
         'Dans quel ordre parcourt-on les neuf points ?',
         COURBE,
       )
@@ -777,7 +755,7 @@ export const COURBES: Trace[] = [
       p.construire(...haut, ...bas)
       p.etape(
         'L’hyperbole',
-        'Tracez la branche en trait fort, d’un bout à l’autre, en passant par A′.',
+        'Tracez la branche, d’un bout à l’autre, en passant par A′.',
         'Quel point de l’axe fait partie de la courbe ?',
         COURBE,
       )
@@ -809,7 +787,7 @@ export const COURBES: Trace[] = [
       )
       P.forEach((q, i) => p.coup(O, e * (i + 1), [q]))
       p.construire(...P)
-      p.etape('La spirale', 'Tracez la spirale en trait fort, de O au huitième point.', 'D’où part la courbe ?', COURBE)
+      p.etape('La spirale', 'Tracez la spirale, de O au huitième point.', 'D’où part la courbe ?', COURBE)
       p.tracer(courbe([O, ...P]))
     },
   },
@@ -908,18 +886,13 @@ export const PROPORTIONS: Trace[] = [
         'La parallèle',
         'Joignez le bout de a au bout de c, puis menez la parallèle par le bout de b.',
         'Quelle droite relie les longueurs qui se correspondent ?',
-        'Segment entre les bouts de a et de c. La parallèle se trace avec deux traits d’équerre. Elle coupe la demi-droite du haut.',
+        'Segment entre les bouts de a et de c. La parallèle se trace avec deux traits d’équerre. Elle coupe la demi-droite du haut : x va du bout de c à ce croisement.',
       )
       p.ligne(G, H)
       p.parallele(E, G, H, 4, distance(E, F) + 6)
       p.construire(F)
-      p.etape(
-        'La longueur x',
-        'Tracez la longueur x en trait fort, sur la demi-droite du haut.',
-        'Où commence x : en D, ou au bout de c ?',
-        'Trait fort, outil Segment : du bout de c au croisement avec la parallèle.',
-      )
-      p.tracer(segment(H, F))
+      // La demi-droite donnée porte déjà x : il suffit d'en construire le bout.
+      p.resultat.push(segment(H, F, 'fort'))
     },
   },
   {
@@ -950,9 +923,9 @@ export const PROPORTIONS: Trace[] = [
       p.construire(M)
       p.etape(
         'La hauteur x',
-        'Élevez la perpendiculaire en B jusqu’au demi-cercle, puis tracez x en trait fort.',
+        'Élevez la perpendiculaire en B jusqu’au demi-cercle : c’est x.',
         'Où s’arrête la hauteur ?',
-        'Trait d’équerre en B, assez haut pour couper le demi-cercle. Repassez en trait fort de B au croisement.',
+        'Trait d’équerre en B, assez haut pour couper le demi-cercle. x va de B au croisement.',
       )
       p.perpendiculaire(B, A, C, distance(B, D) + 10)
       p.construire(D)

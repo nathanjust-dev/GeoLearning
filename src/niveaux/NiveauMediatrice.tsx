@@ -1,4 +1,4 @@
-import { DemonstrationMediatrice } from './DemonstrationMediatrice'
+import { DemonstrationMediatrice, MODELE_MEDIATRICE } from './DemonstrationMediatrice'
 import { creerMediatrice, segmentDeDepart } from './mediatrice'
 import { NiveauGeometrie } from './NiveauGeometrie'
 import type { ProprietesNiveau } from './types'
@@ -22,6 +22,7 @@ const CONTENU = {
   ),
   recommencer: 'Recommencer avec un autre segment',
   Exemple: DemonstrationMediatrice,
+  modele: MODELE_MEDIATRICE,
   boutonExemple: 'Voir le geste sur un autre segment',
 }
 

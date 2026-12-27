@@ -64,7 +64,7 @@ describe('perpendiculaire', () => {
     attendre(ex, [c, petit(m, p, 80), petit(n, p, 80)], 1, /trop courts/)
     const t = [c, cercle(m, 80), cercle(n, 80)]
     attendre(ex, t, 2, /aucune droite/)
-    attendre(ex, [...t, droite('fin')], 2, /trait fort/)
+    expect(verifierExercice(ex.etapes, [...t, droite('fin')]).faites).toBe(3)
     const k = (x: number): Point => ({ x: p.x + x * (q.x - p.x), y: p.y + x * (q.y - p.y) })
     attendre(ex, [...t, segment(k(0.5), k(1), 'fort')], 2, /n’atteint pas P/)
     attendre(ex, [...t, segment(p, { x: q.x + 1, y: q.y }, 'fort')], 2, /à l’œil/)
@@ -123,7 +123,7 @@ describe('parallèle', () => {
     attendre(ex, [c, petit(D, E)], 1, /trois sommets/)
     attendre(ex, [petit(p, D), petit(D, E), petit(E, Q)], 1, /dernier croisement/)
     const t = [c, petit(D, E), petit(E, Q)]
-    attendre(ex, [...t, segment(p, Q)], 2, /trait fort/)
+    expect(verifierExercice(ex.etapes, [...t, segment(p, Q)]).faites).toBe(3)
     attendre(ex, [...t, segment(p, { x: Q.x, y: Q.y + 1 }, 'fort')], 2, /à l’œil/)
   })
   test('200 figures au hasard : juste, dans la feuille', () => {
@@ -140,7 +140,8 @@ describe('parallèle', () => {
     const e = (t: Trait[]) => corrigerDroite(t, ex).map((x) => x.etat)
     const t = [c, petit(D, E), petit(E, Q)]
     expect(e([...t, segment(p, Q, 'fort')])).toEqual(['juste', 'juste', 'juste'])
-    expect(e([...t, segment(p, Q)])).toEqual(['juste', 'juste', 'a-revoir'])
+    expect(e([...t, segment(p, Q)])).toEqual(['juste', 'juste', 'juste'])
+    expect(e([...t, segment(p, { x: p.x + 0.05 * (Q.x - p.x), y: p.y + 0.05 * (Q.y - p.y) })])).toEqual(['juste', 'juste', 'a-revoir'])
     expect(e(t)).toEqual(['juste', 'a-revoir', 'non-evalue'])
     expect(e([])).toEqual(['a-revoir', 'a-revoir', 'non-evalue'])
     expect(e([segment(p, Q, 'fort')])).toEqual(['a-revoir', 'juste', 'juste'])

@@ -3,6 +3,8 @@ import { Feuille } from '../dessin/Feuille'
 import { useDessin } from '../dessin/useDessin'
 import type { Trait } from '../geometrie/traits'
 import { Indices } from './Indices'
+import { Reponse } from './Reponse'
+import { Modele, type FigureModele } from './Modele'
 import { verifierExercice, type Bilan, type Exercice, type ProprietesNiveau } from './types'
 
 interface Verification {
@@ -22,6 +24,7 @@ export interface Contenu {
   recommencer: string
   Exemple: ComponentType<{ etape: number }>
   boutonExemple: string
+  modele: FigureModele
   /** Équerre, mesure et longueur imposée, absentes de la géométrie de base (D13 et D14). */
   outilsPieces?: boolean
 }
@@ -29,7 +32,9 @@ export interface Contenu {
 /** Déroulement commun aux niveaux de géométrie en apprentissage. */
 export function NiveauGeometrie({ termine, contenu }: ProprietesNiveau & { contenu: Contenu }) {
   const [essai, setEssai] = useState(0)
-  return <Essai key={essai} essai={essai} contenu={contenu} termine={termine} recommencer={() => setEssai((n) => n + 1)} />
+  return (
+    <Essai key={essai} essai={essai} contenu={contenu} termine={termine} recommencer={() => setEssai((n) => n + 1)} />
+  )
 }
 
 function Essai(props: ProprietesNiveau & { essai: number; contenu: Contenu; recommencer: () => void }) {
@@ -57,10 +62,17 @@ function Essai(props: ProprietesNiveau & { essai: number; contenu: Contenu; reco
   }
 
   return (
-    <Feuille donnees={exercice.donnees} dessin={dessin} reperes={erreur?.reperes} outilsPieces={contenu.outilsPieces} verifier={etape && verifier}>
+    <Feuille
+      donnees={exercice.donnees}
+      dessin={dessin}
+      reperes={erreur?.reperes}
+      outilsPieces={contenu.outilsPieces}
+      verifier={etape && verifier}
+    >
       <h2>{contenu.titre}</h2>
       <p>{contenu.intro}</p>
       {exercice.precision && <p className="precision">{exercice.precision}</p>}
+      <Modele modele={contenu.modele} etape={faites} />
 
       <ol className="etapes">
         {exercice.etapes.map((e, i) => (
@@ -80,7 +92,7 @@ function Essai(props: ProprietesNiveau & { essai: number; contenu: Contenu; reco
         </>
       )}
 
-      <div role="status">
+      <Reponse a={verification}>
         {actuelle?.progres && !reussi && <p className="reussite">Étape réussie. Passez à la suivante.</p>}
         {erreur && <p className="erreur">{erreur.message}</p>}
         {reussi && (
@@ -92,7 +104,7 @@ function Essai(props: ProprietesNiveau & { essai: number; contenu: Contenu; reco
             {exercice.remarque && <p>{exercice.remarque}</p>}
           </div>
         )}
-      </div>
+      </Reponse>
       {reussi && (
         <button className="principal" onClick={recommencer}>
           {contenu.recommencer}

@@ -1,6 +1,6 @@
 import { arc, cercle, distance, segment, type Point, type Segment, type Trait } from '../geometrie/traits'
 import { intersections } from '../geometrie/intersections'
-import { Exemple, vers, type Scene } from './DemonstrationDroites'
+import { Exemple, modeleDeScene, vers, type Scene } from './DemonstrationDroites'
 
 const rayon = (o: Point, degres: number, l: number): Segment => {
   const a = (degres * Math.PI) / 180
@@ -18,7 +18,7 @@ function sceneBissectrice(): Scene {
   const a = coup(s, 110, 2, 98)
   const [m, n] = [croisement(a, c1), croisement(a, c2)]
   const q = intersections(cercle(m, 95), cercle(n, 95)).sort((x, y) => distance(y, s) - distance(x, s))[0]!
-  return { donnees: [c1, c2], points: [{ nom: 'S', position: s }], etapes: [[a], [vers(m, q, 95), vers(n, q, 95)], [resultat(s, q)]] }
+  return { donnees: [c1, c2], points: [{ nom: 'S', position: s }], reperes: [[m, n], [q], []], etapes: [[a], [vers(m, q, 95), vers(n, q, 95)], [resultat(s, q)]] }
 }
 
 function sceneReport(): Scene {
@@ -34,6 +34,7 @@ function sceneReport(): Scene {
       { nom: 'S', position: s },
       { nom: 'T', position: t },
     ],
+    reperes: [[m, n, u], [q], []],
     etapes: [[aS, aT], [vers(m, n, e, 0.2), vers(u, q, e)], [resultat(t, q)]],
   }
 }
@@ -44,7 +45,7 @@ function sceneSoixante(): Scene {
   const a = coup(o, 130, -12, 72)
   const m = croisement(a, base)
   const q = croisement(cercle(m, 130), a)
-  return { donnees: [base], points: [{ nom: 'O', position: o }], etapes: [[a], [vers(m, q, 130)], [resultat(o, q)]] }
+  return { donnees: [base], points: [{ nom: 'O', position: o }], reperes: [[m], [q], []], etapes: [[a], [vers(m, q, 130)], [resultat(o, q)]] }
 }
 
 const BISSECTRICE = sceneBissectrice()
@@ -54,3 +55,6 @@ const SOIXANTE = sceneSoixante()
 export const DemonstrationBissectrice = ({ etape }: { etape: number }) => <Exemple scene={BISSECTRICE} etape={etape} />
 export const DemonstrationReport = ({ etape }: { etape: number }) => <Exemple scene={REPORT} etape={etape} />
 export const DemonstrationSoixante = ({ etape }: { etape: number }) => <Exemple scene={SOIXANTE} etape={etape} />
+export const MODELE_BISSECTRICE = modeleDeScene(BISSECTRICE)
+export const MODELE_REPORT = modeleDeScene(REPORT)
+export const MODELE_SOIXANTE = modeleDeScene(SOIXANTE)

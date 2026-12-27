@@ -44,11 +44,11 @@ export function creerMediatrice(a: Point, b: Point): Exercice {
       },
       {
         titre: 'La médiatrice',
-        consigne: 'Tracez la médiatrice en trait fort. Elle doit traverser le segment AB.',
+        consigne: 'Tracez la médiatrice. Elle doit traverser le segment AB.',
         verifier: (traits) => verifierDroite(traits, a, b),
         question: 'Combien de points faut-il pour tracer une droite sans hésiter ?',
         methode:
-          'Choisissez le trait fort et l’outil Droite. Cliquez un croisement, puis l’autre, en attendant à chaque fois le carré vert.',
+          'Prenez l’outil Droite. Cliquez un croisement, puis l’autre, en attendant à chaque fois le carré vert.',
       },
     ],
   }
@@ -130,13 +130,7 @@ function verifierDroite(traits: readonly Trait[], a: Point, b: Point): Resultat 
   }
 
   const { exacts, traverse } = droitesExactes(traits, a, b)
-  if (exacts.some((s) => s.crayon === 'fort' && traverse(s))) return JUSTE
-  if (exacts.some(traverse)) {
-    return faux(
-      'La droite est bien placée. Il reste à la repasser en trait fort, de part et d’autre de AB : c’est le résultat, pas une construction.',
-      surTraits(exacts),
-    )
-  }
+  if (exacts.some(traverse)) return JUSTE
   if (exacts.length > 0) {
     return faux('La droite est bien placée, mais elle s’arrête avant de traverser AB. Prolongez-la.', surTraits(exacts))
   }

@@ -70,9 +70,9 @@ describe('médiatrice : erreurs expliquées', () => {
   test('un seul croisement', () =>
     attendre([arc(A, 80, Math.PI, Math.PI), cercle(B, 80)], 1, /il est seul/))
   test('pas de droite', () => attendre(cercles(80), 2, /aucune droite/))
-  test('trait fin', () => {
+  test('le résultat n’a pas à être repassé en trait fort (D118)', () => {
     const c = cercles(80)
-    attendre([...c, droite(c, 'fin')], 2, /trait fort/)
+    expect(bilan([...c, droite(c, 'fin')]).faites).toBe(3)
   })
   test('droite trop courte', () => {
     const c = cercles(80)

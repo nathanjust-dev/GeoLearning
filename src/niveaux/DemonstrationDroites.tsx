@@ -3,6 +3,7 @@ import { TraitCrayon } from '../dessin/TraitCrayon'
 import { arc, cercle, courbe, segment, type Point, type Trait } from '../geometrie/traits'
 import { intersections } from '../geometrie/intersections'
 import { Demonstration, Traits, phase } from './Demonstration'
+import type { FigureModele } from './Modele'
 
 /** Exemples animés, toujours sur une autre figure que celle de l'élève (décision D23). */
 export interface Scene {
@@ -10,9 +11,19 @@ export interface Scene {
   points: { nom: string; position: Point }[]
   /** Gestes de chaque étape du niveau. Ceux des étapes précédentes restent affichés. */
   etapes: Trait[][]
+  /** Points que chaque étape fait trouver, pour le modèle « À obtenir ». */
+  reperes?: Point[][]
   /** Partie de la feuille à montrer. */
   cadre?: string
 }
+
+/** La même figure, sans ses constructions : la dernière étape trace le résultat. */
+export const modeleDeScene = ({ donnees, points, etapes, reperes }: Scene): FigureModele => ({
+  donnees,
+  points,
+  resultat: etapes.at(-1)!,
+  reperes,
+})
 
 /** Début du trait, jusqu'à la fraction k. */
 function partiel(t: Trait, k: number): Trait {
@@ -82,6 +93,7 @@ function scenePerpendiculaire(): Scene {
   return {
     donnees: [d],
     points: [{ nom: 'P', position: p }],
+    reperes: [[m, n], [q], []],
     etapes: [[c], [vers(m, q, 95), vers(n, q, 95)], [segment(p, { x: p.x + 1.3 * (q.x - p.x), y: p.y + 1.3 * (q.y - p.y) }, 'fort')]],
   }
 }
@@ -100,6 +112,7 @@ function sceneParallele(): Scene {
   return {
     donnees: [d],
     points: [{ nom: 'P', position: p }],
+    reperes: [[D], [q], []],
     etapes: [[arc(p, r, debut, fin - debut)], [vers(D, E, r), vers(E, q, r)], [segment(p, q, 'fort')]],
   }
 }
@@ -109,3 +122,5 @@ const PARALLELE = sceneParallele()
 
 export const DemonstrationPerpendiculaire = ({ etape }: { etape: number }) => <Exemple scene={PERPENDICULAIRE} etape={etape} />
 export const DemonstrationParallele = ({ etape }: { etape: number }) => <Exemple scene={PARALLELE} etape={etape} />
+export const MODELE_PERPENDICULAIRE = modeleDeScene(PERPENDICULAIRE)
+export const MODELE_PARALLELE = modeleDeScene(PARALLELE)

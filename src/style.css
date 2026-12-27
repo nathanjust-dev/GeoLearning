@@ -189,6 +189,16 @@ button:disabled {
   stroke: var(--bord);
 }
 
+.bulle-saisie rect {
+  fill: var(--vif);
+  fill-opacity: 1;
+  stroke: none;
+}
+
+.bulle.bulle-saisie text {
+  fill: #2a1602;
+}
+
 .bulle text {
   fill: var(--texte);
   font-size: 12px;
@@ -220,7 +230,7 @@ button:disabled {
 }
 
 .etapes {
-  margin: 0.75rem 0;
+  margin: 0.5rem 0;
   padding-left: 1.5rem;
 }
 
@@ -457,8 +467,9 @@ header nav button {
 
 .outils {
   display: flex;
-  flex-wrap: wrap;
-  padding: 0.3rem 0.3rem 0.2rem;
+  align-items: center;
+  min-height: 50px;
+  padding: 2px 0.3rem;
   background: var(--plan);
   border-bottom: 1px solid var(--bord);
 }
@@ -469,10 +480,9 @@ header nav button {
 
 .lot {
   display: flex;
-  flex-direction: column;
+  gap: 1px;
   align-items: center;
-  gap: 0.1rem;
-  padding: 0 0.4rem;
+  padding: 0 0.3rem;
   border-right: 1px solid var(--bord);
 }
 
@@ -480,16 +490,7 @@ header nav button {
   border: 0;
 }
 
-.lot > div {
-  display: flex;
-  gap: 2px;
-  align-items: center;
-}
 
-.lot > span {
-  color: var(--doux);
-  font-size: 0.75rem;
-}
 
 .icone {
   display: block;
@@ -540,9 +541,9 @@ header nav button {
   align-content: center;
   gap: 0.1rem;
   width: auto;
-  min-width: 3.4rem;
-  height: 46px;
-  padding: 0 0.3rem;
+  min-width: 3rem;
+  height: 44px;
+  padding: 0 0.2rem;
 }
 
 .bouton-nomme > span {
@@ -558,16 +559,16 @@ header nav button {
   font-size: 0.75rem;
 }
 
-/* Clics attendus par l'outil choisi, juste sous la barre. */
+/* Barre d'état, sous le dessin : clics attendus par l'outil choisi, et mesure en direct. */
 .outil-actif {
   display: flex;
   gap: 0.6rem;
   align-items: center;
-  min-height: 2rem;
-  padding: 0.15rem 0.75rem;
-  font-size: 0.9rem;
+  min-height: 28px;
+  padding: 0 0.75rem;
+  font-size: 0.87rem;
   background: var(--haut);
-  border-bottom: 1px solid var(--bord);
+  border-top: 1px solid var(--bord);
 }
 
 .outil-actif > .icone {
@@ -626,26 +627,25 @@ header nav button {
   flex: 1;
   min-width: 0;
   min-height: 0;
+  overflow: hidden;
 }
 
-.vue-outils,
-.mesure {
+
+.vue-outils {
   position: absolute;
-  right: 0.6rem;
-  margin: 0;
+  bottom: 8px;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  padding: 2px;
   background: var(--plan);
   border: 1px solid var(--bord);
   border-radius: 4px;
 }
 
-.vue-outils {
-  top: 0.6rem;
-  display: flex;
-  padding: 2px;
-}
-
 .vue-outils .bouton-icone::after {
-  right: 0;
+  top: 0;
+  right: calc(100% + 5px);
   left: auto;
 }
 
@@ -710,23 +710,79 @@ header nav button {
   min-height: 28px;
 }
 
-.corps {
-  display: flex;
-  flex: 1;
-  min-height: 0;
-}
 
-.volet-arbre,
-.panneau,
 header {
   background: var(--plan);
 }
 
-.volet-arbre {
+/* Les volets flottent au-dessus du dessin, qui garde toute la place (décision D120).
+   Leur largeur, marges comprises, est reprise dans Feuille.tsx (VOLETS). */
+.volet-arbre,
+.panneau {
+  position: absolute;
+  top: 8px;
+  z-index: 2;
   box-sizing: border-box;
-  flex: 0 0 14.5rem;
+  max-height: calc(100% - 16px);
   overflow-y: auto;
-  border-right: 1px solid var(--bord);
+  background: rgb(19 43 63 / 95%);
+  border: 1px solid var(--bord);
+  border-radius: 6px;
+}
+
+.panneau {
+  right: 8px;
+  width: 296px;
+  padding: 0.5rem 0.8rem;
+  font-size: 0.93rem;
+}
+
+.panneau .replier {
+  margin: -0.2rem -0.4rem 0 0.3rem;
+}
+
+.volet-arbre {
+  left: 8px;
+  width: 216px;
+  padding-bottom: 0.5rem;
+}
+
+.replier {
+  float: right;
+  min-height: 0;
+  margin: 0.3rem 0.3rem 0 0;
+  padding: 0.2rem;
+  background: none;
+  border-color: transparent;
+}
+
+.volet-arbre .replier .icone {
+  transform: scaleX(-1);
+}
+
+.replier .icone,
+.ouvrir-arbre .icone,
+.ouvrir-panneau .icone {
+  width: 17px;
+  height: 17px;
+}
+
+.ouvrir-arbre,
+.ouvrir-panneau {
+  position: absolute;
+  top: 8px;
+  z-index: 2;
+  display: flex;
+  gap: 0.4rem;
+  align-items: center;
+}
+
+.ouvrir-arbre {
+  left: 8px;
+}
+
+.ouvrir-panneau {
+  right: 8px;
 }
 
 .volet-arbre h3 {
@@ -841,7 +897,7 @@ header {
   flex: 1;
   min-width: 0;
   min-height: 0;
-  background: #0a1926;
+  background: var(--plan);
   touch-action: none;
   user-select: none;
 }
@@ -856,20 +912,10 @@ header {
   stroke-opacity: 0.45;
 }
 
-.panneau {
-  box-sizing: border-box;
-  flex: 0 0 19.5rem;
-  padding: 0.6rem 0.9rem;
-  overflow-y: auto;
-  border-left: 1px solid var(--bord);
-}
-
 .mesure {
-  bottom: 0.6rem;
-  padding: 0.15rem 0.6rem;
-  font-size: 0.9rem;
+  flex: none;
+  margin-left: auto !important;
   white-space: nowrap;
-  pointer-events: none;
   font-variant-numeric: tabular-nums;
 }
 
@@ -1101,13 +1147,19 @@ header {
     grid-template-columns: 1fr;
   }
 
-  .corps {
+  .outils {
+    flex-wrap: wrap;
+  }
+
+  .plan {
     flex-direction: column;
   }
 
   .volet-arbre,
   .panneau {
-    flex: none;
+    position: static;
+    width: auto;
+    max-height: none;
     border: 0;
   }
 
@@ -1120,6 +1172,7 @@ header {
 /* Une seule ligne, toujours : si le bandeau grandissait, la feuille se décalerait sous la souris. */
 .outil-actif {
   flex-wrap: nowrap;
+  overflow: hidden;
 }
 
 .outil-actif > :not(p) {
@@ -1141,4 +1194,85 @@ header {
 .lot:nth-last-child(-n + 3) .bouton-icone::after {
   right: 0;
   left: auto;
+}
+
+.lot.entete {
+  gap: 0.3rem;
+}
+
+.entete nav {
+  display: flex;
+  flex-direction: column;
+}
+
+.entete nav button {
+  min-height: 0;
+  padding: 0 0.45rem;
+  font-size: 0.78rem;
+  line-height: 1.35rem;
+  border-radius: 3px;
+}
+
+/* --- Modèle « À obtenir » (décision D119) --- */
+
+.modele {
+  margin: 0.6rem 0;
+}
+
+.modele > button {
+  display: block;
+  width: 100%;
+  padding: 0.3rem 0.5rem;
+  text-align: left;
+  background: var(--fond);
+  cursor: zoom-in;
+}
+
+.modele > button strong {
+  position: absolute;
+}
+
+.modele > button .vignette {
+  display: block;
+  height: 8rem;
+}
+
+.modele figcaption {
+  margin-top: 0.25rem;
+  color: var(--doux);
+  font-size: 0.85rem;
+}
+
+.nom-modele circle {
+  fill: var(--texte);
+}
+
+.nom-modele text {
+  fill: var(--texte);
+  font-weight: 600;
+}
+
+.repere-modele {
+  fill: var(--accroche);
+}
+
+.a-trouver {
+  color: var(--accroche);
+}
+
+.modele dialog {
+  width: min(56rem, 90vw);
+  padding: 1rem 1.2rem;
+  color: var(--texte);
+  background: var(--plan);
+  border: 1px solid var(--bord);
+  border-radius: 8px;
+}
+
+.modele dialog::backdrop {
+  background: rgb(7 21 33 / 70%);
+}
+
+.modele dialog .vignette {
+  height: min(65vh, 36rem);
 }

@@ -16,15 +16,13 @@ import { PRECISION } from '../niveaux/mediatrice'
 import type { Exercice, Resultat } from '../niveaux/types'
 import type { EtapeTrace, Exigence, Plan } from './plan'
 
-/** Dépassement admis d'un trait fort au bout du contour, comme pour la virole (D21). */
-const DEPASSEMENT = 1
 /** Distance sous laquelle un croisement manqué est sans doute dû à un placement à l'œil. */
 const PRESQUE = 3
 
 /** Points construits : croisements des données et des traits de l'élève. */
 export const construits = (plan: Plan, traits: readonly Trait[]) => toutesIntersections([...plan.donnes, ...traits])
 
-// --- Le résultat en trait fort -------------------------------------------------------------
+// --- Le résultat -------------------------------------------------------------
 
 /** Points régulièrement espacés le long d'un trait, bouts compris. */
 export function reperesLe(t: Trait, pas = 2): Point[] {
@@ -63,27 +61,16 @@ function memeCourbe(t: Courbe, attendue: Courbe): boolean {
   return enOrdre && t.points.every((p) => ecartTrait(p, attendue) <= 0.5)
 }
 
-type Fort = Extract<Exigence, { type: 'fort' }>
+type Attendu = Extract<Exigence, { type: 'trait' }>
 
 /** Vrai si ces traits recouvrent le trait attendu. */
-function recouvre(traits: readonly Trait[], { trait, passe, borne, tolerance = PRECISION }: Fort): boolean {
+function recouvre(traits: readonly Trait[], { trait, passe, borne, tolerance = PRECISION }: Attendu): boolean {
   if (trait.type === 'courbe') return traits.some((t) => t.type === 'courbe' && memeCourbe(t, trait))
   const portes = traits.filter((t) => memeSupport(t, trait, tolerance))
   return (borne ? reperesLe(trait) : passe).every((p) => portes.some((t) => ecartTrait(p, t) <= 2 * tolerance))
 }
 
-/** Vrai si tout le trait reste sur le résultat attendu. */
-const dansLeResultat = (t: Trait, attendus: readonly Fort[]) =>
-  reperesLe(t).every((p) =>
-    attendus.some(({ trait, borne, tolerance = 0 }) =>
-      !borne && trait.type === 'segment'
-        ? distanceDroite(p, trait.a, trait.b) <= DEPASSEMENT + tolerance
-        : ecartTrait(p, trait) <= DEPASSEMENT + tolerance,
-    ),
-  )
-
-const forts = (traits: readonly Trait[]) => traits.filter((t) => t.crayon === 'fort')
-const attendusDe = (e: EtapeTrace) => e.exigences.filter((x): x is Fort => x.type === 'fort')
+const attendusDe = (e: EtapeTrace) => e.exigences.filter((x): x is Attendu => x.type === 'trait')
 
 // --- Vérification d'une étape --------------------------------------------------------------
 
@@ -98,16 +85,13 @@ function remplie(e: Exigence, points: readonly Point[], traits: readonly Trait[]
       )
     case 'condition':
       return e.remplie(points)
-    case 'fort':
-      return recouvre(forts(traits), e)
+    case 'trait':
+      return recouvre(traits, e)
   }
 }
 
-const etapeJuste = (e: EtapeTrace, points: readonly Point[], traits: readonly Trait[]) =>
-  e.exigences.every((x) => remplie(x, points, traits)) && (attendusDe(e).length === 0 || enTrop(e, traits).length === 0)
-
-const enTrop = (e: EtapeTrace, traits: readonly Trait[]) =>
-  forts(traits).filter((t) => !dansLeResultat(t, attendusDe(e)))
+/** Un côté déjà donné par l'énoncé fait partie du résultat : l'élève n'a pas à le repasser (D118). */
+const visibles = (plan: Plan, traits: readonly Trait[]) => [...plan.donnes, ...traits]
 
 /**
  * Vérifie le résultat, pas la suite des traits (décision D22). Une étape est juste si ses points sont
@@ -117,28 +101,21 @@ export function verifierEtape(plan: Plan, rang: number, traits: readonly Trait[]
   const points = construits(plan, traits)
   const etape = plan.etapes[rang]!
   const derniere = plan.etapes.at(-1)!
-  if (etapeJuste(etape, points, traits) || etapeJuste(derniere, points, traits)) return JUSTE
+  const poses = visibles(plan, traits)
+  if ([etape, derniere].some((e) => e.exigences.every((x) => remplie(x, points, poses)))) return JUSTE
   if (traits.length === 0)
     return faux('Rien n’est encore tracé. Relisez la consigne : quel point faut-il construire en premier ?')
 
-  const manquantes = etape.exigences.filter((x) => !remplie(x, points, traits))
-  if (manquantes.length > 0 && manquantes.every((x) => x.type === 'fort')) return expliquerContour(manquantes, traits)
-  if (manquantes.length === 0) {
-    return faux(
-      'Le résultat est là, mais un trait fort dépasse ou n’en fait pas partie. Retirez-le avec Ajuster ou Effacer.',
-      surTraits(enTrop(etape, traits)),
-    )
-  }
+  const manquantes = etape.exigences.filter((x) => !remplie(x, points, poses))
+  if (manquantes.every((x) => x.type === 'trait')) return expliquerContour(manquantes, traits)
   return expliquerManque(plan, etape, manquantes, points, traits)
 }
 
-function expliquerContour(manquantes: Fort[], traits: readonly Trait[]): Resultat {
-  const fins = manquantes.filter((m) => recouvre(traits, m))
-  if (fins.length === manquantes.length) {
-    return faux('La figure est juste. Il reste à la repasser en trait fort, partout où elle fait partie du résultat.')
+function expliquerContour(manquantes: Attendu[], traits: readonly Trait[]): Resultat {
+  const courts = traits.filter((t) => manquantes.some((m) => memeSupport(t, m.trait, m.tolerance ?? PRECISION)))
+  if (courts.length > 0) {
+    return faux('Ce trait est bien placé, mais il s’arrête trop tôt. Prolongez-le.', surTraits(courts))
   }
-  const courts = forts(traits).filter((t) => manquantes.some((m) => memeSupport(t, m.trait, m.tolerance ?? PRECISION)))
-  if (courts.length > 0) return faux('Un trait fort est bien placé, mais il s’arrête trop tôt.', surTraits(courts))
   if (manquantes.some((m) => m.trait.type === 'courbe')) {
     return faux(
       'La courbe doit passer par tous les points construits, dans l’ordre et en une seule fois. Attendez le carré vert à chaque clic.',
@@ -231,45 +208,23 @@ export function exerciceDe(plan: Plan): Exercice {
 
 // --- Examen ----------------------------------------------------------------------------------
 
-/** Bilan d'examen (décision D26) : la figure, quelle que soit la méthode, puis le tracé final. */
+/** Bilan d'examen (décision D26) : le résultat, quelle que soit la méthode. */
 export function corrigerTrace(plan: Plan, traits: readonly Trait[]): Critere[] {
   const points = construits(plan, traits)
   const derniere = plan.etapes.at(-1)!
-  const exiges = derniere.exigences
-  const attendus = attendusDe(derniere)
-  const justes = exiges.filter((x) => (x.type === 'fort' ? recouvre(traits, x) : remplie(x, points, traits))).length
+  const donnee = (x: Exigence) => x.type === 'trait' && recouvre(plan.donnes, x)
+  // Un côté déjà donné par l'énoncé n'est ni à faire, ni à compter.
+  const exiges = derniere.exigences.filter((x) => !donnee(x))
+  const justes = exiges.filter((x) => remplie(x, points, visibles(plan, traits))).length
   const complete = justes === exiges.length
-  const nom = attendus.length > 0 ? 'Figure' : 'Points construits'
-  const figure: Critere = {
-    nom,
-    etat: complete ? 'juste' : 'a-revoir',
-    message: complete
-      ? 'Tous les éléments du résultat sont exactement à leur place.'
-      : `${justes === 0 ? 'Aucun élément' : `${justes} élément${justes > 1 ? 's' : ''}`} du résultat sur ${exiges.length} ${justes > 1 ? 'sont' : 'est'} exactement à sa place. Un point placé à l’œil ne compte pas.`,
-    reperes: [],
-  }
-  if (attendus.length === 0) return [figure]
-  if (!complete) {
-    return [
-      figure,
-      {
-        nom: 'Tracé final',
-        etat: 'non-evalue',
-        message: 'Le trait fort ne peut pas être jugé tant que la figure est incomplète.',
-        reperes: [],
-      },
-    ]
-  }
-  const manque = attendus.filter((x) => !recouvre(forts(traits), x)).length
-  const trop = enTrop(derniere, traits)
-  const message =
-    manque > 0
-      ? `Une partie du résultat n’est pas repassée en trait fort (${manque} trait${manque > 1 ? 's' : ''}).`
-      : trop.length > 0
-        ? 'Un trait fort dépasse ou ne fait pas partie du résultat.'
-        : 'Le résultat est repassé en trait fort, sans dépassement.'
   return [
-    figure,
-    { nom: 'Tracé final', etat: manque + trop.length > 0 ? 'a-revoir' : 'juste', message, reperes: surTraits(trop) },
+    {
+      nom: attendusDe(derniere).length > 0 ? 'Figure' : 'Points construits',
+      etat: complete ? 'juste' : 'a-revoir',
+      message: complete
+        ? 'Tous les éléments du résultat sont exactement à leur place.'
+        : `${justes === 0 ? 'Aucun élément' : `${justes} élément${justes > 1 ? 's' : ''}`} du résultat sur ${exiges.length} ${justes > 1 ? 'sont' : 'est'} exactement à sa place. Un point placé à l’œil ne compte pas.`,
+      reperes: [],
+    },
   ]
 }
