@@ -160,3 +160,9 @@ Exemple : Ø extérieur 205, épaisseur 5, hauteur 150.
 - **Alignement** : la règle et l'équerre s'alignent aussi sur un trait droit déjà tracé, pas seulement sur des points. Le compas, lui, ne s'y accroche pas.
 - **Équerre et règle graduée** : absentes du niveau de la médiatrice (D13 et D14).
 - **Aide au calcul** : formule expliquée, à compléter, ou sans aide (D16).
+
+## Série 13 : en cours
+
+| N° | Sujet | Décision |
+|---|---|---|
+| D57 | Branche principale | Le projet est copié sur `main` après l'étape 5, pour qu'une nouvelle session le retrouve. |

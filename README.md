@@ -25,6 +25,7 @@ _Section mise à jour à chaque changement._
 
 ### Points signalés
 
+- Le projet a été copié sur la branche principale `main` après l'étape 5. Toute copie suivante demande l'accord du porteur du projet.
 - L'écran « Essai des outils des pièces » et les deux boutons en haut sont provisoires. Seul le calcul y est vérifié, pas le tracé.
 - Le style et l'interface seront revus en phase 3.
 - Aucun relecteur du métier n'est identifié : voir les points à confirmer dans [docs/questions-ouvertes.md](docs/questions-ouvertes.md).

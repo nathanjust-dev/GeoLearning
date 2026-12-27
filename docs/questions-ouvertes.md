@@ -3,9 +3,8 @@
 ## En attente de réponse (série 13, avant l'étape 6)
 
 1. Essai des outils : règle graduée, équerre, case de longueur et calcul conviennent-ils ?
-2. Branche principale : y copier le projet, pour qu'une nouvelle session le trouve ?
-3. Virole droite : les vues sont-elles sur la même feuille que le développé, ou à côté ?
-4. Contrôle des diagonales : comment l'élève le fait-il ?
+2. Virole droite : les vues sont-elles sur la même feuille que le développé, ou à côté ?
+3. Contrôle des diagonales : comment l'élève le fait-il ?
 
 ## À traiter ensuite
 
