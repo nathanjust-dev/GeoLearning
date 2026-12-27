@@ -54,9 +54,8 @@ describe('déblocage', () => {
     { niveaux: [{ id: 'd', indispensable: true }] },
   ]
   const juste = { justes: 3, total: 3 }
-  const ouverts = (p: Progression, actif = true) => blocs.map((_, i) => blocOuvert(blocs, i, p, actif))
-  test('inactif : tout est ouvert', () => expect(ouverts({}, false)).toEqual([true, true, true]))
-  test('actif : les niveaux indispensables suffisent', () => {
+  const ouverts = (p: Progression) => blocs.map((_, i) => blocOuvert(blocs, i, p))
+  test('les niveaux indispensables suffisent', () => {
     expect(ouverts({})).toEqual([true, false, false])
     expect(ouverts(ajouterExamen({}, 'b', juste))).toEqual([true, false, false])
     const p = ajouterExamen({}, 'a', juste)

@@ -1,10 +1,13 @@
 import { useCallback, useMemo, useState } from 'react'
 import type { Trait } from '../geometrie/traits'
+import { ARBRE_VIDE, type Arbre } from './arbre'
 
 /** Le dessin de l'élève, avec annulation et rétablissement illimités (décisions D17 et D48). */
 export interface Dessin {
+  arbre: Arbre
+  /** Traits comptés par la vérification. */
   traits: readonly Trait[]
-  enregistrer: (traits: readonly Trait[]) => void
+  enregistrer: (arbre: Arbre) => void
   annuler: () => void
   retablir: () => void
   peutAnnuler: boolean
@@ -12,16 +15,17 @@ export interface Dessin {
 }
 
 export function useDessin(): Dessin {
-  const [{ etats, position }, setHistorique] = useState<{
-    etats: (readonly Trait[])[]
-    position: number
-  }>({ etats: [[]], position: 0 })
+  const [{ etats, position }, setHistorique] = useState<{ etats: Arbre[]; position: number }>({
+    etats: [ARBRE_VIDE],
+    position: 0,
+  })
 
-  const enregistrer = useCallback((traits: readonly Trait[]) => {
-    setHistorique((h) => ({
-      etats: [...h.etats.slice(0, h.position + 1), traits],
-      position: h.position + 1,
-    }))
+  const enregistrer = useCallback((arbre: Arbre) => {
+    setHistorique((h) =>
+      h.etats[h.position] === arbre
+        ? h
+        : { etats: [...h.etats.slice(0, h.position + 1), arbre], position: h.position + 1 },
+    )
   }, [])
   const annuler = useCallback(
     () => setHistorique((h) => ({ ...h, position: Math.max(0, h.position - 1) })),
@@ -33,7 +37,8 @@ export function useDessin(): Dessin {
   )
   return useMemo(
     () => ({
-      traits: etats[position]!,
+      arbre: etats[position]!,
+      traits: etats[position]!.traits,
       enregistrer,
       annuler,
       retablir,

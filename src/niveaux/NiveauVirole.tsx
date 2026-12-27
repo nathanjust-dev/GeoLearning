@@ -83,136 +83,130 @@ function Essai({ essai, termine, recommencer }: ProprietesNiveau & { essai: numb
   }
 
   return (
-    <div className="niveau">
-      <aside className="panneau">
-        <h2>Virole droite</h2>
-        <p>
-          Tracez le développé de cette virole en tôle. Les vues sont à l’échelle, les cotes en
-          millimètres. Tolérance : ± {TOLERANCE} mm. Le jeu de soudage est négligé.
-        </p>
-
-        <ol className="etapes">
-          {[...PREPARATION, ...etapes.map((e) => e.titre)].map((titre, i) => (
-            <li key={titre} aria-current={i === faites ? 'step' : undefined}>
-              {titre}
-              {i < faites && (
-                <span className="fait"> : {i === ETAPE_DIAGONALES && mesures.passe ? 'passé' : 'réussi'}</span>
-              )}
-            </li>
-          ))}
-        </ol>
-
-        {preparees === 0 && <LectureCotes virole={virole} termine={() => setPreparees(1)} />}
-        {preparees === 1 && (
-          <CalculVirole
-            virole={virole}
-            aide={AIDES[Math.min(essai, AIDES.length - 1)]!}
-            termine={() => {
-              setPreparees(2)
-              setLongueurProposee({ texte: ecrireNombre(longueurDeveloppee(virole), 1) })
-            }}
-          />
-        )}
-        {pret && !reussi && (
-          <p>
-            Longueur développée calculée :{' '}
-            <strong>{ecrireNombre(longueurDeveloppee(virole), 1)} mm</strong>
-          </p>
-        )}
-
-        {etape && (
-          <>
-            <p className="objectif">{etape.consigne}</p>
-            {faites === ETAPE_DIAGONALES && (
-              <p>
-                Ici, l’équerre donne un angle droit exact. Sur une vraie tôle, elle peut bouger : deux
-                diagonales inégales révèlent un tracé qui n’est pas d’équerre.
-              </p>
-            )}
-            {faites === ETAPE_DIAGONALES && (
-              <div className="champs">
-                <label>
-                  <span>AC (si mesurée)</span>
-                  <input
-                    inputMode="decimal"
-                    value={mesures.ac}
-                    onChange={(e) => setMesures({ ...mesures, ac: e.target.value })}
-                  />
-                  <span>mm</span>
-                </label>
-                <label>
-                  <span>BD (si mesurée)</span>
-                  <input
-                    inputMode="decimal"
-                    value={mesures.bd}
-                    onChange={(e) => setMesures({ ...mesures, bd: e.target.value })}
-                  />
-                  <span>mm</span>
-                </label>
-              </div>
-            )}
-            <button className="principal" onClick={() => verifier()}>
-              Vérifier
-            </button>{' '}
-            {faites === ETAPE_DIAGONALES && <button onClick={passerDiagonales}>Passer ce contrôle</button>}
-          </>
-        )}
-
-        <div role="status">
-          {pret && !verification && (
-            <p className="reussite">Calcul juste. La longueur est déjà dans la case « Longueur ». Passez au tracé, à partir du point A.</p>
-          )}
-          {actuelle?.progres && !reussi && (
-            <p className="reussite">
-              {tracees === 4 && !mesures.passe
-                ? 'Les diagonales sont égales : le rectangle est bien d’équerre. Passez à la suite.'
-                : 'Étape réussie. Passez à la suivante.'}
-            </p>
-          )}
-          {erreur && <p className="erreur">{erreur.message}</p>}
-          {reussi && (
-            <div className="reussite">
-              <p>
-                <strong>C’est juste.</strong> Le développé de la virole est un rectangle : sa longueur
-                est le tour mesuré au milieu de l’épaisseur, sa largeur est la hauteur de la virole.
-              </p>
-              <p>Une fois cintrée, les côtés DA et BC se rejoignent : c’est là que l’on soude.</p>
-            </div>
-          )}
-        </div>
-        {reussi && (
-          <button className="principal" onClick={recommencer}>
-            Recommencer avec d’autres cotes
-          </button>
-        )}
-
-        {!pret && (
-          <Indices
-            key={preparees}
-            {...AIDES_PREPARATION[preparees]!}
-            boutonExemple="Voir un exemple avec d’autres cotes"
-          />
-        )}
-        {etape && (
-          <Indices
-            key={faites}
-            question={etape.question}
-            methode={etape.methode}
-            boutonExemple="Voir le geste sur un autre rectangle"
-            exemple={<DemonstrationVirole key={tracees} etape={tracees} />}
-          />
-        )}
-      </aside>
-
-      <Feuille
-        donnees={donnees}
+    <Feuille donnees={donnees}
         dessin={dessin}
         reperes={erreur?.reperes}
         etiquettes={etiquettes}
         outilsPieces
-        longueurProposee={longueurProposee}
-      />
-    </div>
+        longueurProposee={longueurProposee} verifier={etape && (() => verifier())}>
+      <h2>Virole droite</h2>
+      <p>
+        Tracez le développé de cette virole en tôle. Les vues sont à l’échelle, les cotes en
+        millimètres. Tolérance : ± {TOLERANCE} mm. Le jeu de soudage est négligé.
+      </p>
+
+      <ol className="etapes">
+        {[...PREPARATION, ...etapes.map((e) => e.titre)].map((titre, i) => (
+          <li key={titre} aria-current={i === faites ? 'step' : undefined}>
+            {titre}
+            {i < faites && (
+              <span className="fait"> : {i === ETAPE_DIAGONALES && mesures.passe ? 'passé' : 'réussi'}</span>
+            )}
+          </li>
+        ))}
+      </ol>
+
+      {preparees === 0 && <LectureCotes virole={virole} termine={() => setPreparees(1)} />}
+      {preparees === 1 && (
+        <CalculVirole
+          virole={virole}
+          aide={AIDES[Math.min(essai, AIDES.length - 1)]!}
+          termine={() => {
+            setPreparees(2)
+            setLongueurProposee({ texte: ecrireNombre(longueurDeveloppee(virole), 1) })
+          }}
+        />
+      )}
+      {pret && !reussi && (
+        <p>
+          Longueur développée calculée :{' '}
+          <strong>{ecrireNombre(longueurDeveloppee(virole), 1)} mm</strong>
+        </p>
+      )}
+
+      {etape && (
+        <>
+          <p className="objectif">{etape.consigne}</p>
+          {faites === ETAPE_DIAGONALES && (
+            <p>
+              Ici, l’équerre donne un angle droit exact. Sur une vraie tôle, elle peut bouger : deux
+              diagonales inégales révèlent un tracé qui n’est pas d’équerre.
+            </p>
+          )}
+          {faites === ETAPE_DIAGONALES && (
+            <div className="champs">
+              <label>
+                <span>AC (si mesurée)</span>
+                <input
+                  inputMode="decimal"
+                  value={mesures.ac}
+                  onChange={(e) => setMesures({ ...mesures, ac: e.target.value })}
+                />
+                <span>mm</span>
+              </label>
+              <label>
+                <span>BD (si mesurée)</span>
+                <input
+                  inputMode="decimal"
+                  value={mesures.bd}
+                  onChange={(e) => setMesures({ ...mesures, bd: e.target.value })}
+                />
+                <span>mm</span>
+              </label>
+            </div>
+          )}
+          <button className="principal" onClick={() => verifier()}>
+            Vérifier
+          </button>{' '}
+          {faites === ETAPE_DIAGONALES && <button onClick={passerDiagonales}>Passer ce contrôle</button>}
+        </>
+      )}
+
+      <div role="status">
+        {pret && !verification && (
+          <p className="reussite">Calcul juste. La longueur est déjà dans la case « Longueur ». Passez au tracé, à partir du point A.</p>
+        )}
+        {actuelle?.progres && !reussi && (
+          <p className="reussite">
+            {tracees === 4 && !mesures.passe
+              ? 'Les diagonales sont égales : le rectangle est bien d’équerre. Passez à la suite.'
+              : 'Étape réussie. Passez à la suivante.'}
+          </p>
+        )}
+        {erreur && <p className="erreur">{erreur.message}</p>}
+        {reussi && (
+          <div className="reussite">
+            <p>
+              <strong>C’est juste.</strong> Le développé de la virole est un rectangle : sa longueur
+              est le tour mesuré au milieu de l’épaisseur, sa largeur est la hauteur de la virole.
+            </p>
+            <p>Une fois cintrée, les côtés DA et BC se rejoignent : c’est là que l’on soude.</p>
+          </div>
+        )}
+      </div>
+      {reussi && (
+        <button className="principal" onClick={recommencer}>
+          Recommencer avec d’autres cotes
+        </button>
+      )}
+
+      {!pret && (
+        <Indices
+          key={preparees}
+          {...AIDES_PREPARATION[preparees]!}
+          boutonExemple="Voir un exemple avec d’autres cotes"
+        />
+      )}
+      {etape && (
+        <Indices
+          key={faites}
+          question={etape.question}
+          methode={etape.methode}
+          boutonExemple="Voir le geste sur un autre rectangle"
+          exemple={<DemonstrationVirole key={tracees} etape={tracees} />}
+        />
+      )}
+    </Feuille>
   )
 }
 

@@ -17,5 +17,12 @@ Chaque étape se termine par un arrêt : bilan, essai, questions. La suivante ne
 
 | Étape | Contenu | État |
 |---|---|---|
-| Maquettes | Trois menus sombres et trois écrans de construction clairs à comparer : [maquettes/phase3.html](maquettes/phase3.html) | Faites, choix attendu |
-| Suite | Découpage à proposer après les réponses à la série 18 | À faire |
+| Maquettes | Trois menus sombres et trois écrans de construction clairs : [maquettes/phase3.html](maquettes/phase3.html) | Choix faits (série 18) |
+| 9. Interface | Menu en bibliothèque, trois volets, icônes, arbre, tracé en deux clics, raccourcis | Faite, à valider par l'essai |
+| 10. Droites | Perpendiculaire et parallèle, apprentissage et examen | À faire |
+| 11. Angles | Bissectrice, report d'angle, 60° | À faire |
+| 12. Divisions | Segment en parties égales, cercle en 6 et 12, report de cordes | À faire |
+| 13. Cercles et raccordements | Tangente, centre d'un arc, raccordement | À faire |
+| Suite | Pièces, à partir de la virole coupée en biais (D20) | À découper |
+
+Les étapes 10 à 13 sont une proposition : une source est lue et notée avant de créer chaque niveau.

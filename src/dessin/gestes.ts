@@ -4,6 +4,7 @@ import {
   arc,
   distance,
   distanceDroite,
+  normaliserAngle,
   segment,
   type Arc,
   type Crayon,
@@ -110,4 +111,17 @@ export function arcDeRotation(
   const etendue = r.max - r.min
   if (!(etendue * rayon > EPSILON)) return null
   return arc(centre, rayon, r.origine + r.min, etendue, crayon)
+}
+
+/** Distance du point à la partie réellement tracée du trait. */
+export function ecartTrait(p: Point, t: Trait): number {
+  if (t.type === 'segment') {
+    const n = distance(t.a, t.b)
+    const k = ((p.x - t.a.x) * (t.b.x - t.a.x) + (p.y - t.a.y) * (t.b.y - t.a.y)) / n
+    return distance(p, pointSurRegle(Math.max(0, Math.min(n, k)), t.a, t.b))
+  }
+  const angle = normaliserAngle(Math.atan2(p.y - t.centre.y, p.x - t.centre.x) - t.debut)
+  if (angle <= t.etendue) return Math.abs(distance(p, t.centre) - t.rayon)
+  const bout = (a: number) => ({ x: t.centre.x + t.rayon * Math.cos(a), y: t.centre.y + t.rayon * Math.sin(a) })
+  return Math.min(distance(p, bout(t.debut)), distance(p, bout(t.debut + t.etendue)))
 }

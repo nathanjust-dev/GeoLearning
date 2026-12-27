@@ -43,66 +43,62 @@ function Essai({ essai, termine, recommencer }: ProprietesNiveau & { essai: numb
   }
 
   return (
-    <div className="niveau">
-      <aside className="panneau">
-        <h2>La médiatrice d’un segment</h2>
-        <p>
-          La médiatrice de AB est la droite dont tous les points sont à la même distance de A et de B.
-          Construisez-la à la règle et au compas, sans rien mesurer.
-        </p>
+    <Feuille donnees={exercice.donnees} dessin={dessin} reperes={erreur?.reperes} verifier={etape && verifier}>
+      <h2>La médiatrice d’un segment</h2>
+      <p>
+        La médiatrice de AB est la droite dont tous les points sont à la même distance de A et de B.
+        Construisez-la à la règle et au compas, sans rien mesurer.
+      </p>
 
-        <ol className="etapes">
-          {exercice.etapes.map((e, i) => (
-            <li key={e.titre} aria-current={i === faites ? 'step' : undefined}>
-              {e.titre}
-              {i < faites && <span className="fait"> : réussi</span>}
-            </li>
-          ))}
-        </ol>
+      <ol className="etapes">
+        {exercice.etapes.map((e, i) => (
+          <li key={e.titre} aria-current={i === faites ? 'step' : undefined}>
+            {e.titre}
+            {i < faites && <span className="fait"> : réussi</span>}
+          </li>
+        ))}
+      </ol>
 
-        {etape && (
-          <>
-            <p className="objectif">{etape.consigne}</p>
-            <button className="principal" onClick={verifier}>
-              Vérifier
-            </button>
-          </>
-        )}
-
-        <div role="status">
-          {actuelle?.progres && !reussi && <p className="reussite">Étape réussie. Passez à la suivante.</p>}
-          {erreur && <p className="erreur">{erreur.message}</p>}
-          {reussi && (
-            <div className="reussite">
-              <p>
-                <strong>C’est juste.</strong> Vos deux croisements sont chacun à la même distance de A et
-                de B. Une seule droite passe par les deux : la médiatrice.
-              </p>
-              <p>
-                Elle coupe AB en son milieu et à angle droit. Vous savez donc maintenant trouver un milieu
-                et tracer un angle droit sans équerre ni mesure.
-              </p>
-            </div>
-          )}
-        </div>
-        {reussi && (
-          <button className="principal" onClick={recommencer}>
-            Recommencer avec un autre segment
+      {etape && (
+        <>
+          <p className="objectif">{etape.consigne}</p>
+          <button className="principal" onClick={verifier}>
+            Vérifier
           </button>
-        )}
+        </>
+      )}
 
-        {etape && (
-          <Indices
-            key={faites}
-            question={etape.question}
-            methode={etape.methode}
-            boutonExemple="Voir le geste sur un autre segment"
-            exemple={<DemonstrationMediatrice etape={faites} />}
-          />
+      <div role="status">
+        {actuelle?.progres && !reussi && <p className="reussite">Étape réussie. Passez à la suivante.</p>}
+        {erreur && <p className="erreur">{erreur.message}</p>}
+        {reussi && (
+          <div className="reussite">
+            <p>
+              <strong>C’est juste.</strong> Vos deux croisements sont chacun à la même distance de A et
+              de B. Une seule droite passe par les deux : la médiatrice.
+            </p>
+            <p>
+              Elle coupe AB en son milieu et à angle droit. Vous savez donc maintenant trouver un milieu
+              et tracer un angle droit sans équerre ni mesure.
+            </p>
+          </div>
         )}
-      </aside>
+      </div>
+      {reussi && (
+        <button className="principal" onClick={recommencer}>
+          Recommencer avec un autre segment
+        </button>
+      )}
 
-      <Feuille donnees={exercice.donnees} dessin={dessin} reperes={erreur?.reperes} />
-    </div>
+      {etape && (
+        <Indices
+          key={faites}
+          question={etape.question}
+          methode={etape.methode}
+          boutonExemple="Voir le geste sur un autre segment"
+          exemple={<DemonstrationMediatrice etape={faites} />}
+        />
+      )}
+    </Feuille>
   )
 }

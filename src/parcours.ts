@@ -4,51 +4,128 @@ import { ExamenVirole } from './niveaux/ExamenVirole'
 import { NiveauMediatrice } from './niveaux/NiveauMediatrice'
 import { NiveauVirole } from './niveaux/NiveauVirole'
 import type { ProprietesExamen, ProprietesNiveau } from './niveaux/types'
+import type { NomVignette } from './Vignette'
 
-export interface Niveau {
+/** Niveau prévu, montré dans le menu avant d'être réalisé. */
+export interface Fiche {
   /** Clé d'enregistrement de la progression : ne jamais la changer. */
   id: string
   nom: string
   description: string
-  /** Un bloc est réussi quand tous ses niveaux indispensables le sont (décision D33). */
+  vignette: NomVignette
+}
+
+export interface Niveau extends Fiche {
+  /** La géométrie est réussie quand tous ses niveaux indispensables le sont (décisions D33 et D84). */
   indispensable: boolean
   Apprentissage: ComponentType<ProprietesNiveau>
   Examen: ComponentType<ProprietesExamen>
 }
 
-export interface Bloc {
+export interface SousModule {
   nom: string
-  niveaux: Niveau[]
+  niveaux: (Niveau | Fiche)[]
 }
 
-export const PARCOURS: Bloc[] = [
+export interface Module {
+  nom: string
+  description: string
+  sousModules: SousModule[]
+}
+
+export const estPret = (n: Niveau | Fiche): n is Niveau => 'Apprentissage' in n
+export const niveauxPrets = (m: Module) => m.sousModules.flatMap((s) => s.niveaux).filter(estPret)
+
+export const PARCOURS: Module[] = [
   {
     nom: 'Géométrie de base',
-    niveaux: [
+    description: 'Les constructions à la règle et au compas, à réussir avant toute pièce.',
+    sousModules: [
       {
-        id: 'mediatrice',
-        nom: 'Médiatrice d’un segment',
-        description: 'Trouver un milieu et un angle droit, à la règle et au compas.',
-        indispensable: true,
-        Apprentissage: NiveauMediatrice,
-        Examen: ExamenMediatrice,
+        nom: 'Droites',
+        niveaux: [
+          {
+            id: 'mediatrice',
+            nom: 'Médiatrice d’un segment',
+            description: 'Trouver un milieu et un angle droit.',
+            vignette: 'mediatrice',
+            indispensable: true,
+            Apprentissage: NiveauMediatrice,
+            Examen: ExamenMediatrice,
+          },
+          { id: 'perpendiculaire', nom: 'Perpendiculaire', description: 'Élever une perpendiculaire en un point.', vignette: 'perpendiculaire' },
+          { id: 'parallele', nom: 'Parallèle', description: 'Mener une parallèle par un point.', vignette: 'parallele' },
+        ],
+      },
+      {
+        nom: 'Angles',
+        niveaux: [
+          { id: 'bissectrice', nom: 'Bissectrice', description: 'Partager un angle en deux.', vignette: 'bissectrice' },
+          { id: 'report-angle', nom: 'Report d’angle', description: 'Recopier un angle au compas.', vignette: 'angle' },
+          { id: 'angle-60', nom: 'Angle de 60°', description: 'Construire un angle remarquable.', vignette: 'soixante' },
+        ],
+      },
+      {
+        nom: 'Divisions',
+        niveaux: [
+          { id: 'division-segment', nom: 'Segment en parties égales', description: 'Diviser une longueur sans calcul.', vignette: 'segment' },
+          { id: 'division-cercle', nom: 'Cercle en 6 et 12', description: 'Préparer les divisions d’une virole.', vignette: 'cercle' },
+          { id: 'report-cordes', nom: 'Report de cordes', description: 'Comprendre pourquoi on calcule π × D.', vignette: 'cordes' },
+        ],
+      },
+      {
+        nom: 'Cercles et raccordements',
+        niveaux: [
+          { id: 'tangente', nom: 'Tangente', description: 'Mener une tangente à un cercle.', vignette: 'tangente' },
+          { id: 'centre-arc', nom: 'Centre d’un arc', description: 'Retrouver un centre perdu.', vignette: 'centre' },
+          { id: 'raccordement', nom: 'Raccordement', description: 'Relier deux droites par un arc.', vignette: 'raccord' },
+        ],
       },
     ],
   },
   {
-    nom: 'Pièces par lignes parallèles',
-    niveaux: [
+    nom: 'Pièces',
+    description: 'Le développé de chaque pièce, du calcul au contour.',
+    sousModules: [
       {
-        id: 'virole-droite',
-        nom: 'Virole droite',
-        description: 'Calculer la longueur développée et tracer le rectangle.',
-        indispensable: true,
-        Apprentissage: NiveauVirole,
-        Examen: ExamenVirole,
+        nom: 'Vues et vraie grandeur',
+        niveaux: [
+          { id: 'vraie-grandeur', nom: 'Vraie grandeur', description: 'Trouver la longueur réelle d’une arête.', vignette: 'vues' },
+        ],
+      },
+      {
+        nom: 'Lignes parallèles',
+        niveaux: [
+          {
+            id: 'virole-droite',
+            nom: 'Virole droite',
+            description: 'Calculer la longueur développée et tracer le rectangle.',
+            vignette: 'virole',
+            indispensable: true,
+            Apprentissage: NiveauVirole,
+            Examen: ExamenVirole,
+          },
+          { id: 'virole-biais', nom: 'Virole coupée en biais', description: 'Développer une coupe inclinée.', vignette: 'biais' },
+        ],
+      },
+      {
+        nom: 'Lignes rayonnantes',
+        niveaux: [
+          { id: 'cone-droit', nom: 'Cône droit', description: 'Développer un secteur de cercle.', vignette: 'cone' },
+        ],
+      },
+      {
+        nom: 'Triangulation',
+        niveaux: [
+          { id: 'carre-rond', nom: 'Carré-rond', description: 'Passer d’un carré à un rond.', vignette: 'carre' },
+        ],
       },
     ],
   },
 ]
 
-/** La géométrie de base doit être réussie avant toute pièce (décision D75). */
-export const DEBLOCAGE_ACTIF: boolean = true
+/**
+ * Code provisoire qui ouvre tous les niveaux (décision D85). Ce n'est pas une vraie sécurité :
+ * il est écrit dans le fichier de l'application.
+ */
+export const CODE_PROFESSEUR = 'ATELIER'

@@ -43,9 +43,7 @@ export function blocOuvert(
   blocs: readonly { niveaux: readonly { id: string; indispensable: boolean }[] }[],
   rang: number,
   p: Progression,
-  deblocageActif: boolean,
 ): boolean {
-  if (!deblocageActif) return true
   return blocs
     .slice(0, rang)
     .every((b) => b.niveaux.every((n) => !n.indispensable || estReussi(suiviDe(p, n.id))))

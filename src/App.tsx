@@ -1,4 +1,5 @@
 import { useCallback, useRef, useState } from 'react'
+import { BoutonIcone } from './dessin/Icone'
 import { Menu } from './Menu'
 import type { Niveau } from './parcours'
 import { ajouterApprentissage, ajouterExamen, examenOuvert, suiviDe, useProgression } from './progression'
@@ -6,6 +7,9 @@ import { ajouterApprentissage, ajouterExamen, examenOuvert, suiviDe, useProgress
 export function App() {
   const [ecran, setEcran] = useState<{ niveau: Niveau; examen: boolean } | null>(null)
   const { progression, disponible, modifier, effacer } = useProgression()
+  const [rayon, setRayon] = useState<[number, number]>([0, 0])
+  /** Oublié à la fermeture de la page, pour ne pas laisser tout ouvert à l'élève suivant. */
+  const [professeur, setProfesseur] = useState(false)
   const examenEnCours = useRef(false)
   const signaler = useCallback((enCours: boolean) => {
     examenEnCours.current = enCours
@@ -18,43 +22,45 @@ export function App() {
     setEcran(suivant)
   }
 
-  return (
-    <main>
-      <header>
-        <h1>GeoLearning</h1>
-        {ecran && (
-          <>
-            <button onClick={() => aller(null)}>Menu</button>
-            <nav aria-label="Mode">
-              {[false, true].map((examen) => (
-                <button
-                  key={String(examen)}
-                  aria-pressed={ecran.examen === examen}
-                  disabled={examen && !examenOuvert(suiviDe(progression, ecran.niveau.id))}
-                  title={
-                    examen && !examenOuvert(suiviDe(progression, ecran.niveau.id))
-                      ? 'Terminez d’abord l’apprentissage'
-                      : undefined
-                  }
-                  onClick={() => aller({ ...ecran, examen })}
-                >
-                  {examen ? 'Examen' : 'Apprentissage'}
-                </button>
-              ))}
-            </nav>
-          </>
-        )}
-      </header>
-      {!ecran ? (
+  if (!ecran) {
+    return (
+      <main className="sombre">
         <Menu
           progression={progression}
           enregistrable={disponible}
+          professeur={professeur}
+          changerProfesseur={setProfesseur}
+          rayon={rayon}
+          changerRayon={setRayon}
           ouvrir={(niveau, examen) => aller({ niveau, examen })}
           effacer={() => {
             if (window.confirm('Effacer toute la progression de cet ordinateur ? C’est définitif.')) effacer()
           }}
         />
-      ) : ecran.examen ? (
+      </main>
+    )
+  }
+  const examenFerme = !professeur && !examenOuvert(suiviDe(progression, ecran.niveau.id))
+  return (
+    <main>
+      <header>
+        <BoutonIcone icone="menu" nom="Menu" onClick={() => aller(null)} />
+        <strong>{ecran.niveau.nom}</strong>
+        <nav aria-label="Mode">
+          <button aria-pressed={!ecran.examen} onClick={() => aller({ ...ecran, examen: false })}>
+            Apprentissage
+          </button>
+          <button
+            aria-pressed={ecran.examen}
+            disabled={examenFerme}
+            title={examenFerme ? 'Terminez d’abord l’apprentissage' : undefined}
+            onClick={() => aller({ ...ecran, examen: true })}
+          >
+            Examen
+          </button>
+        </nav>
+      </header>
+      {ecran.examen ? (
         <ecran.niveau.Examen
           signaler={signaler}
           rendu={(bilan) => modifier((p) => ajouterExamen(p, ecran.niveau.id, bilan))}

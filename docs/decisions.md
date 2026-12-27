@@ -241,3 +241,33 @@ Choix faits en réalisant ces demandes, à valider : la mesure s'affiche aussi a
 | D80 | Menu | Style application ou jeu : un module « Géométrie de base », puis un module « Pièces », chacun avec des sous-modules. |
 
 Les icônes et les visuels restent originaux : on s'inspire de l'organisation de SolidWorks, sans reprendre ses icônes ni son nom.
+
+## Série 18 : choix de l'interface
+
+| N° | Sujet | Décision |
+|---|---|---|
+| D81 | Menu | Maquette « Bibliothèque » : modules et sous-modules à gauche, niveaux en grandes vignettes à droite. |
+| D82 | Couleurs du menu | Bleu de traçage. |
+| D83 | Images du menu | Les traits de construction n'y apparaissent pas, seulement la figure de départ et le résultat. Lecture de la demande à confirmer (série 19). |
+| D84 | Ouverture des pièces | Seuls les niveaux indispensables de la géométrie sont exigés. Liste à choisir. Précise D75. |
+| D85 | Accès professeur | Un code ouvre tous les niveaux jusqu'à la fermeture de la page. Ce n'est pas une vraie sécurité. |
+| D86 | Style jeu | Discret : coches, avancement et petites animations. Ni étoiles ni sons. |
+| D87 | Écran de construction | Maquette « Trois volets » : outils en haut, arbre à gauche, consigne à droite. |
+| D88 | Arbre | On peut revenir à une étape, insérer, supprimer, cacher ou renommer un trait. Les traits suivants ne sont pas recalculés. |
+| D89 | Gestes | Clic maintenu, ou un clic au début et un clic à la fin. Complète D10 et D43. |
+| D90 | Raccourcis | Molette pour zoomer, molette enfoncée pour déplacer, clic droit pour un petit menu, Échap pour lâcher, une lettre par outil. |
+| D91 | Arbre en examen | Noms neutres (« Trait 3 »), que l'élève peut changer. |
+| D92 | Écrans | Au moins 1366 × 768. |
+| D93 | Ordre | L'interface d'abord, puis les nouveaux niveaux. |
+| D94 | Sous-modules de géométrie | Droites, Angles, Divisions, Cercles et raccordements, avec trois niveaux chacun. Ordre à confirmer par un professeur. |
+
+### Interface : réalisé à l'étape 9, à valider par l'essai
+
+- **Outil « Sélection »** : ajouté, car lâcher un outil demande un état sans outil. Il sert à choisir un trait.
+- **Barre de reprise** : les traits placés dessous ne sont ni affichés, ni vérifiés. L'examen le signale avant de rendre.
+- **Trait caché** : il compte toujours dans la vérification, mais les outils ne s'y accrochent plus.
+- **Traits fondus** (D41) : chaque geste garde sa ligne dans l'arbre, même si les traits se fondent sur la feuille.
+- **Clic contre la règle ou l'équerre** : il commence un trait. Pour reposer la règle, cliquer ailleurs ou faire Échap.
+- **Clic sur le cercle du compas** : il commence un arc, sauf sur un point construit, où il déplace la pointe.
+- **Géométrie de base** : l'arbre n'affiche pas les rayons, puisqu'on y construit sans mesurer (D13).
+- **Calculatrice** : elle reste dans le volet de droite, au moment du calcul, et non dans la barre d'outils.

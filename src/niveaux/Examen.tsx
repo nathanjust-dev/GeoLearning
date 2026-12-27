@@ -67,76 +67,77 @@ export function Examen(props: ProprietesExamen & {
     props.rendu({ justes: compter(criteres), total: criteres.length })
   }
 
+  const enAttente = dessin.arbre.lignes.length - dessin.arbre.reprise
   const justes = bilan ? compter(bilan.criteres) : 0
   return (
-    <div className="niveau">
-      <aside className="panneau">
-        <h2>Examen : {props.titre}</h2>
-        {props.enonce}
-
-        {!bilan && (
-          <>
-            {props.reponses}
-            <div className="rendre">
-              {confirmer ? (
-                <>
-                  <p>Rendre votre tracé ? Vous ne pourrez plus le modifier.</p>
-                  <button className="principal" onClick={rendre}>
-                    Rendre et corriger
-                  </button>{' '}
-                  <button onClick={() => setConfirmer(false)}>Continuer le tracé</button>
-                </>
-              ) : (
-                <button className="principal" onClick={() => setConfirmer(true)}>
-                  Terminer l’examen
-                </button>
-              )}
-            </div>
-          </>
-        )}
-
-        {bilan && (
-          <section className="bilan">
-            <h3>Bilan</h3>
-            <p role="status">
-              <strong>
-                {justes} {justes > 1 ? 'critères justes' : 'critère juste'} sur {bilan.criteres.length}.
-              </strong>{' '}
-              Temps passé : {ecrireDuree(bilan.duree)}.
-            </p>
-            <ul>
-              {bilan.criteres.map((c) => (
-                <li key={c.nom} className={`critere critere-${c.etat}`}>
-                  <strong>
-                    {c.nom} : {ETATS[c.etat].toLowerCase()}
-                  </strong>
-                  <p>{c.message}</p>
-                </li>
-              ))}
-            </ul>
-            <h3>Correction</h3>
-            {props.explication}
-            <label className="case">
-              <input type="checkbox" checked={superposer} onChange={(e) => setSuperposer(e.target.checked)} />
-              Afficher le tracé correct, en vert
-            </label>
-            <button className="principal" onClick={props.nouveau}>
-              Nouvel examen
-            </button>
-          </section>
-        )}
-      </aside>
-
-      <Feuille
-        donnees={props.donnees}
+    <Feuille donnees={props.donnees}
         dessin={dessin}
         outilsPieces={props.outilsPieces}
         longueurProposee={props.longueurProposee}
         verrouillee={bilan !== null}
         correction={bilan && superposer ? bilan.solution : undefined}
         etiquettes={bilan?.noms}
-        reperes={bilan?.criteres.flatMap((c) => c.reperes)}
-      />
-    </div>
+        reperes={bilan?.criteres.flatMap((c) => c.reperes)} nomsNeutres>
+      <h2>Examen : {props.titre}</h2>
+      {props.enonce}
+
+      {!bilan && (
+        <>
+          {props.reponses}
+          <div className="rendre">
+            {confirmer ? (
+              <>
+                <p>Rendre votre tracé ? Vous ne pourrez plus le modifier.</p>
+                {enAttente > 0 && (
+                  <p className="erreur">
+                    {enAttente > 1 ? `${enAttente} traits sont` : 'Un trait est'} en attente sous la barre de
+                    reprise et ne {enAttente > 1 ? 'compteront' : 'comptera'} pas.
+                  </p>
+                )}
+                <button className="principal" onClick={rendre}>
+                  Rendre et corriger
+                </button>{' '}
+                <button onClick={() => setConfirmer(false)}>Continuer le tracé</button>
+              </>
+            ) : (
+              <button className="principal" onClick={() => setConfirmer(true)}>
+                Terminer l’examen
+              </button>
+            )}
+          </div>
+        </>
+      )}
+
+      {bilan && (
+        <section className="bilan">
+          <h3>Bilan</h3>
+          <p role="status">
+            <strong>
+              {justes} {justes > 1 ? 'critères justes' : 'critère juste'} sur {bilan.criteres.length}.
+            </strong>{' '}
+            Temps passé : {ecrireDuree(bilan.duree)}.
+          </p>
+          <ul>
+            {bilan.criteres.map((c) => (
+              <li key={c.nom} className={`critere critere-${c.etat}`}>
+                <strong>
+                  {c.nom} : {ETATS[c.etat].toLowerCase()}
+                </strong>
+                <p>{c.message}</p>
+              </li>
+            ))}
+          </ul>
+          <h3>Correction</h3>
+          {props.explication}
+          <label className="case">
+            <input type="checkbox" checked={superposer} onChange={(e) => setSuperposer(e.target.checked)} />
+            Afficher le tracé correct, en vert
+          </label>
+          <button className="principal" onClick={props.nouveau}>
+            Nouvel examen
+          </button>
+        </section>
+      )}
+    </Feuille>
   )
 }

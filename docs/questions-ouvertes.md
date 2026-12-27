@@ -1,33 +1,16 @@
 # Questions ouvertes
 
-## En attente de réponse (série 18, phase 3)
+## En attente de réponse (série 19, après l'étape 9)
 
-Le menu :
-
-1. Maquette du menu : carte, bibliothèque ou grand écran ?
-2. Couleurs du menu : bleu de traçage, acier ou vert machine ?
-3. Sous-modules proposés dans la maquette : lesquels garder, ajouter ou retirer ?
-4. Pour ouvrir les pièces : toute la géométrie de base, ou seulement les niveaux indispensables ?
-5. Accès professeur : comment tout ouvrir ?
-6. Style jeu : jusqu'où aller (coches, étoiles, sons) ?
-
-La construction :
-
-7. Maquette de la construction : à onglets, trois volets ou grande feuille ?
-8. Arbre : reprendre à une étape antérieure, ou modifier un tracé avec recalcul des suivants ?
-9. Geste : clic maintenu, clic puis clic, ou les deux ?
-10. Souris et clavier : quels raccourcis ?
-11. Arbre en examen : quels noms donner aux traits, pour ne pas aider l'élève ?
-
-Le chantier :
-
-12. Taille des écrans utilisés ?
-13. Ordre : l'interface d'abord, ou les nouveaux niveaux ?
+1. Essai de l'interface : menu, icônes, arbre et tracé en deux clics conviennent-ils ?
+2. Images du menu : la demande était-elle bien de cacher les traits de construction ?
+3. Niveaux de géométrie indispensables pour ouvrir les pièces : lesquels ?
+4. Code professeur : lequel ? (provisoire : `ATELIER`)
+5. Branche principale : y copier l'étape 9 ?
 
 ## À traiter ensuite
 
 - Source française à lire pour la médiatrice (voir [sources.md](sources.md)).
-- Accès professeur pour tout ouvrir.
 - Sources à trouver pour les pièces proposées sans référence (voir [pieces.md](pieces.md)).
 
 ## À confirmer par un professeur ou un chaudronnier

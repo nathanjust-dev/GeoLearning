@@ -8,7 +8,7 @@ Elle vise tous les niveaux, surtout sur ordinateur, et à terme les écoles ayan
 
 _Section mise à jour à chaque changement._
 
-**Phase 3 (interface) commencée : maquettes faites, en attente du choix du porteur du projet.** Les huit étapes de la phase 2 sont faites.
+**Phase 3, étape 9 (nouvelle interface) faite, à valider par l'essai du porteur du projet.** Les huit étapes de la phase 2 sont faites.
 
 ### Fait
 
@@ -20,18 +20,19 @@ _Section mise à jour à chaque changement._
 - Étape 6 : virole droite en apprentissage, de la lecture des cotes au contour, puis avec de nouvelles cotes. Après essai : ligne de départ donnée, calcul dans la case réponse, compas en ouverture libre, mesure en direct.
 - Étape 7 : mode examen pour la médiatrice et la virole, avec bilan par critère et tracé correct superposé.
 - Étape 8 : menu du parcours et progression enregistrée dans le navigateur. L'examen s'ouvre après l'apprentissage, et les pièces après la géométrie de base. Bouton pour effacer la progression.
-- Phase 3 : maquettes à comparer dans `docs/maquettes/phase3.html`. L'application elle-même n'a pas encore changé d'apparence.
+- Phase 3, maquettes : six écrans comparés (`docs/maquettes/phase3.html`), choix faits.
+- Étape 9 : menu sombre en bibliothèque, écran de construction clair à trois volets, barre d'icônes, arbre de construction avec barre de reprise, tracé en deux clics, raccourcis, clic droit, accès professeur. Les niveaux à venir sont annoncés « Bientôt ».
 
 ### À faire ensuite
 
-1. Recueillir les choix sur les maquettes et les réponses à la série 18 ([questions ouvertes](docs/questions-ouvertes.md)).
-2. Proposer le découpage de la phase 3, puis réaliser l'interface après accord.
+1. Recueillir l'avis sur l'étape 9 et les réponses à la série 19 ([questions ouvertes](docs/questions-ouvertes.md)).
+2. Après accord, étape 10 : perpendiculaire et parallèle, après lecture d'une source pour chacune.
 
 ### Points signalés
 
-- La branche principale `main` s'arrête à l'étape 8 : les corrections suivantes et les maquettes sont sur `claude/practical-goldberg-1nxkco`. Toute copie suivante demande l'accord du porteur du projet.
+- La branche principale `main` s'arrête à l'étape 8 : les corrections suivantes, les maquettes et l'étape 9 sont sur `claude/practical-goldberg-1nxkco`. Toute copie suivante demande l'accord du porteur du projet.
 - La progression reste dans le navigateur utilisé. Elle est perdue si l'on efface ses données, et peut l'être si l'on renomme ou déplace le fichier.
-- L'interface de l'application reste provisoire tant que les maquettes ne sont pas choisies.
+- Le code professeur (`CODE_PROFESSEUR` dans `src/parcours.ts`) est provisoire et lisible dans le fichier : ce n'est pas une vraie sécurité.
 - Aucun relecteur du métier n'est identifié : voir les points à confirmer dans [docs/questions-ouvertes.md](docs/questions-ouvertes.md).
 
 ## Les documents
@@ -63,9 +64,10 @@ npm install
 | `npm test` | Lance les tests automatiques |
 | `npm run build` | Vérifie le code et crée le fichier unique `dist/index.html`, à renommer `GeoLearning.html` pour le partager |
 
-- `src/parcours.ts` : la liste des blocs et des niveaux, et l'interrupteur du déblocage
+- `src/parcours.ts` : la liste des modules, des sous-modules et des niveaux, et le code professeur
 - `src/progression.ts` : la progression enregistrée et les règles de réussite
 - `src/geometrie/` : traits, intersections, fusion et gomme, avec leurs tests
-- `src/dessin/` : la feuille, les instruments, les gestes et le zoom
+- `src/Menu.tsx`, `src/Vignette.tsx` : le menu et ses images
+- `src/dessin/` : l'écran de construction, l'arbre, les instruments, les gestes et le zoom
 - `src/calcul/` : la calculatrice, le contrôle des résultats et le calcul guidé
 - `src/niveaux/` : les exercices, leur vérification, leurs indices et la correction d'examen
