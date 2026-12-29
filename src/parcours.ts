@@ -1,6 +1,8 @@
 import type { ComponentType } from 'react'
+import { ExamenBiais } from './niveaux/ExamenBiais'
 import { ExamenMediatrice } from './niveaux/ExamenMediatrice'
 import { ExamenVirole } from './niveaux/ExamenVirole'
+import { NiveauBiais } from './niveaux/NiveauBiais'
 import { NiveauMediatrice } from './niveaux/NiveauMediatrice'
 import { NiveauVirole } from './niveaux/NiveauVirole'
 import {
@@ -155,7 +157,15 @@ export const PARCOURS: Module[] = [
             Apprentissage: NiveauVirole,
             Examen: ExamenVirole,
           },
-          { id: 'virole-biais', nom: 'Virole coupée en biais', description: 'Développer une coupe inclinée.', vignette: 'biais' },
+          {
+            id: 'virole-biais',
+            nom: 'Virole coupée en biais',
+            description: 'Reporter les génératrices et tracer la courbe de la coupe.',
+            vignette: 'biais',
+            indispensable: true,
+            Apprentissage: NiveauBiais,
+            Examen: ExamenBiais,
+          },
         ],
       },
       {

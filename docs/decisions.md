@@ -410,3 +410,37 @@ Les icônes et les visuels restent originaux : on s'inspire de l'organisation de
 |---|---|---|
 | D133 | Catalogue | Avant de créer de nouvelles pièces, en répertorier le plus possible, des piquages de base aux réalisations complexes, à partir de nombreuses sources. Voir [pieces.md](pieces.md). Complète D27. |
 | D134 | Ordre des pièces | Celui proposé en fin de [catalogue](pieces.md) est validé, en commençant par la virole coupée en biais. Niveaux de difficulté toujours à confirmer par un professeur. Remplace l'ordre de D34. |
+
+## Série 27 : virole coupée en biais
+
+| N° | Sujet | Décision |
+|---|---|---|
+| D135 | Déroulé | Huit étapes, voir ci-dessous, en apprentissage puis en examen. Tolérance de ± 1 mm. |
+| D136 | Report des hauteurs | À l'équerre depuis la vue, ou au compas et à la cote : les deux sont acceptés. Le développé est placé en face de la vue de face, sur la même base. |
+| D137 | Joint | Imposé sur la génératrice la plus courte, pour une soudure plus courte. |
+| D138 | Division en 12 | Faite par l'élève, sur le cercle de fibre neutre. |
+
+### Déroulé de la virole coupée en biais
+
+Exemple : Ø extérieur 205, épaisseur 5, grande hauteur 200, petite hauteur 100.
+
+1. Lire les vues et repérer les cotes utiles.
+2. Calculer la longueur développée : π × 200 = 628,3.
+3. Tracer le cercle de fibre neutre sur la vue de dessus et le diviser en 12.
+4. Remonter chaque point sur la vue de face, jusqu'à la coupe.
+5. Reporter 628,3 sur la ligne de départ et la diviser en 12.
+6. Élever une perpendiculaire à chaque division, soit 13.
+7. Reporter la hauteur de chaque génératrice.
+8. Relier les 13 points avec l'outil Courbe.
+
+### Virole coupée en biais : réalisé à l'étape 16, à valider par l'essai
+
+- **Vues** : la petite hauteur est à droite, côté développé. Les traits d'équerre partent ainsi de la coupe sans traverser la vue.
+- **Cercle** : une moitié divisée suffit, l'autre donne les mêmes hauteurs.
+- **Numéros** : l'application les écrit sur chaque vue une fois l'étape réussie. La génératrice 1 est la plus courte. En examen, ils n'apparaissent qu'au bilan.
+- **Division de la longueur** : au calcul, avec « / 12 » dans la case « Longueur », ou par construction (D30). Le report des cordes du cercle est refusé et expliqué.
+- **Méthode libre** (D22) : si le développé final est juste, les étapes précédentes le sont aussi.
+- **Côté** : le développé se trace au-dessus de la ligne, en face de la vue.
+- **Examen** : quatre critères, calcul, construction, cotes et courbe. Une mauvaise longueur bien divisée laisse la construction et la courbe justes.
+- **Nouvelles cotes** : Ø extérieur 120 à 250, épaisseur 2 à 6, petite hauteur 60 à 120, et 80 à 140 de plus pour la grande. Plages provisoires, à confirmer par le métier.
+- **Précision** : la courbe de l'outil s'écarte de la coupe réelle de moins de 0,5 mm entre deux points, d'après le calcul sur 200 viroles.

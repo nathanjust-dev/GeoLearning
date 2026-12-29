@@ -2,6 +2,7 @@ import { Curseur, GuideCercle } from '../dessin/Guides'
 import { TraitCrayon } from '../dessin/TraitCrayon'
 import { arc, cercle, courbe, segment, type Point, type Trait } from '../geometrie/traits'
 import { intersections } from '../geometrie/intersections'
+import { vers } from './arcs'
 import { Demonstration, Traits, phase } from './Demonstration'
 import type { FigureModele } from './Modele'
 
@@ -81,8 +82,6 @@ export function Exemple({ scene, etape }: { scene: Scene; etape: number }) {
     </Demonstration>
   )
 }
-
-export const vers = (o: Point, q: Point, r: number, demi = 0.25) => arc(o, r, Math.atan2(q.y - o.y, q.x - o.x) - demi, 2 * demi)
 
 function scenePerpendiculaire(): Scene {
   const d = segment({ x: 25, y: 175 }, { x: 295, y: 200 })

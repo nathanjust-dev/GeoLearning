@@ -1,6 +1,7 @@
 import { arc, cercle, distance, segment, type Point, type Segment, type Trait } from '../geometrie/traits'
 import { intersections } from '../geometrie/intersections'
-import { Exemple, modeleDeScene, vers, type Scene } from './DemonstrationDroites'
+import { vers } from './arcs'
+import { Exemple, modeleDeScene, type Scene } from './DemonstrationDroites'
 
 const rayon = (o: Point, degres: number, l: number): Segment => {
   const a = (degres * Math.PI) / 180

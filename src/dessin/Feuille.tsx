@@ -1359,8 +1359,8 @@ export function Feuille({
                 </g>
               ))}
 
-              {etiquettes.map(({ nom, position, vers }) => (
-                <g key={nom} className="point" data-testid={`etiquette-${nom}`}>
+              {etiquettes.map(({ nom, position, vers }, i) => (
+                <g key={i} className="point" data-testid={`etiquette-${nom}`}>
                   <text x={e(position).x + 17 * vers.x} y={e(position).y + 17 * vers.y + 5} textAnchor="middle">
                     {nom}
                   </text>

@@ -29,14 +29,14 @@ export interface Critere {
   reperes: Repere[]
 }
 
-const juste = (nom: string, message: string): Critere => ({ nom, etat: 'juste', message, reperes: [] })
-const aRevoir = (nom: string, message: string, reperes: Repere[] = []): Critere => ({
+export const juste = (nom: string, message: string): Critere => ({ nom, etat: 'juste', message, reperes: [] })
+export const aRevoir = (nom: string, message: string, reperes: Repere[] = []): Critere => ({
   nom,
   etat: 'a-revoir',
   message,
   reperes,
 })
-const nonEvalue = (nom: string, message: string): Critere => ({ nom, etat: 'non-evalue', message, reperes: [] })
+export const nonEvalue = (nom: string, message: string): Critere => ({ nom, etat: 'non-evalue', message, reperes: [] })
 const selon = (nom: string, r: Resultat | Controle, message: string): Critere =>
   r.juste ? juste(nom, message) : aRevoir(nom, r.message, 'reperes' in r ? r.reperes : [])
 
@@ -80,7 +80,7 @@ export function corrigerVirole(traits: readonly Trait[], v: Virole, depart: Depa
   ]
 }
 
-function corrigerCalcul(calcul: string, v: Virole): Critere {
+export function corrigerCalcul(calcul: string, v: Virole): Critere {
   if (calcul.trim() === '') return aRevoir('Calcul', 'Vous n’avez pas écrit de calcul pour la longueur développée.')
   return selon('Calcul', controler(calcul, longueurDeveloppee(v), erreursLongueur(v)), 'La longueur développée est juste.')
 }

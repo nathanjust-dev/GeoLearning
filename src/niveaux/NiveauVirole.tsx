@@ -1,7 +1,7 @@
 import { useMemo, useRef, useState } from 'react'
 import { ecrireNombre } from '../calcul/calcul'
 import { CalculVirole, type Aide } from '../calcul/CalculVirole'
-import { LectureCotes } from '../calcul/LectureCotes'
+import { LectureCotes, cotesVirole } from '../calcul/LectureCotes'
 import { longueurDeveloppee, type Virole } from '../calcul/virole'
 import { Feuille, type Etiquette } from '../dessin/Feuille'
 import { useDessin } from '../dessin/useDessin'
@@ -25,9 +25,9 @@ import { Modele } from './Modele'
 import { verifierExercice, type Bilan, type ProprietesNiveau } from './types'
 
 /** Étapes faites dans le panneau, avant de tracer. */
-const PREPARATION = ['Lire les cotes', 'Calculer la longueur']
+export const PREPARATION = ['Lire les cotes', 'Calculer la longueur']
 const ETAPE_DIAGONALES = 5
-const AIDES: Aide[] = ['expliquee', 'a-completer', 'seul']
+export const AIDES: Aide[] = ['expliquee', 'a-completer', 'seul']
 const SANS_MESURE: Mesures = { ac: '', bd: '', passe: false }
 
 interface Verification {
@@ -111,7 +111,7 @@ function Essai({ essai, termine, recommencer }: ProprietesNiveau & { essai: numb
         ))}
       </ol>
 
-      {preparees === 0 && <LectureCotes virole={virole} termine={() => setPreparees(1)} />}
+      {preparees === 0 && <LectureCotes cotes={cotesVirole(virole)} termine={() => setPreparees(1)} />}
       {preparees === 1 && (
         <CalculVirole
           virole={virole}
@@ -212,7 +212,8 @@ function Essai({ essai, termine, recommencer }: ProprietesNiveau & { essai: numb
   )
 }
 
-const AIDES_PREPARATION = [
+/** Indices des deux premières étapes, communs aux viroles. */
+export const AIDES_PREPARATION = [
   {
     question: 'Que touchent les deux flèches de chaque cote ?',
     methode:

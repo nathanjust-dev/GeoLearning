@@ -1,6 +1,5 @@
-import { useState, type FormEvent } from 'react'
-import { ChampCalcul } from '../calcul/ChampCalcul'
-import { calculer, ecrireNombre, lireNombre } from '../calcul/calcul'
+import { useState } from 'react'
+import { CalculExamen, useCalculExamen } from './CalculExamen'
 import { TOLERANCE, feuilleVirole, viroleDeDepart } from './developpeVirole'
 import { Examen } from './Examen'
 import { calculVirole, corrigerVirole, nomsVirole, solutionVirole } from './correction'
@@ -16,18 +15,7 @@ function Epreuve(props: ProprietesExamen & { essai: number; nouveau: () => void 
     const virole = viroleDeDepart(props.essai)
     return { virole, ...feuilleVirole(virole) }
   })
-  const [calcul, setCalcul] = useState('')
-  const [incomplet, setIncomplet] = useState(false)
-  const [longueur, setLongueur] = useState<{ texte: string }>()
-
-  /** Place le résultat dans la case « Longueur », sans dire s'il est juste. */
-  function utiliser(e: FormEvent) {
-    e.preventDefault()
-    const n = lireNombre(calcul) ?? calculer(calcul)
-    const valable = n !== null && n > 0
-    setIncomplet(!valable)
-    if (valable) setLongueur({ texte: ecrireNombre(n, 1) })
-  }
+  const calcul = useCalculExamen()
 
   return (
     <Examen
@@ -42,27 +30,9 @@ function Epreuve(props: ProprietesExamen & { essai: number; nouveau: () => void 
       modele="virole"
       donnees={donnees}
       outilsPieces
-      longueurProposee={longueur}
-      reponses={
-        <form onSubmit={utiliser}>
-          <h3>Longueur développée</h3>
-          <p>Écrivez votre calcul. Il fait partie de la correction.</p>
-          <ChampCalcul
-            nom="Longueur développée"
-            bouton="Utiliser"
-            valeur={calcul}
-            changer={(texte) => {
-              setCalcul(texte)
-              setIncomplet(false)
-            }}
-          />
-          <div role="status">
-            {incomplet && <p className="erreur">Ce calcul est incomplet : il ne donne pas de longueur.</p>}
-            {!incomplet && longueur && <p>Placée dans la case « Longueur » : {longueur.texte} mm.</p>}
-          </div>
-        </form>
-      }
-      corriger={(traits) => corrigerVirole(traits, virole, depart, calcul)}
+      longueurProposee={calcul.longueur}
+      reponses={<CalculExamen {...calcul} />}
+      corriger={(traits) => corrigerVirole(traits, virole, depart, calcul.texte)}
       solution={(traits) => solutionVirole(traits, virole, depart)}
       noms={(traits) => nomsVirole(traits, virole, depart)}
       explication={calculVirole(virole).map((ligne) => (

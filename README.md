@@ -8,7 +8,7 @@ Elle vise tous les niveaux, surtout sur ordinateur, et à terme les écoles ayan
 
 _Section mise à jour à chaque changement._
 
-**Ordre des pièces validé. Méthode de la virole coupée en biais lue, déroulé proposé, à valider avant de coder. Étape 15 (les traits suivent quand une cote change) faite, à valider par l'essai du porteur du projet.**
+**Étape 16 (virole coupée en biais) faite, à valider par l'essai du porteur du projet. L'étape 15 attend aussi son avis.**
 
 ### Fait
 
@@ -40,12 +40,12 @@ _Section mise à jour à chaque changement._
 - Étape 14, réussite : la figure juste passe en orange, comme sur le modèle.
 - Étape 15 : quand une cote change, les traits appuyés dessus suivent. Un trait qui perd son appui est signalé en rouge.
 - Catalogue : 179 pièces en 13 familles, dont 116 avec une méthode décrite dans une source accessible ([docs/pieces.md](docs/pieces.md)). Aucun code modifié. Ordre validé (D134).
-- Virole coupée en biais : méthode lue dans trois sources concordantes ([docs/sources.md](docs/sources.md)). Rien n'est encore codé.
+- Étape 16 : virole coupée en biais, en apprentissage et en examen. Cercle divisé en 12, génératrices, longueur divisée, hauteurs projetées à l'équerre ou reportées au compas, puis courbe.
 
 ### À faire ensuite
 
-1. Recueillir l'accord sur le déroulé de la virole coupée en biais et les réponses à la série 27 ([questions ouvertes](docs/questions-ouvertes.md)).
-2. Après accord, étape 16 : la coder en apprentissage et en examen.
+1. Recueillir l'avis sur l'étape 16 et les réponses à la série 28 ([questions ouvertes](docs/questions-ouvertes.md)).
+2. Après accord, pièce suivante dans l'ordre du [catalogue](docs/pieces.md) : lire sa méthode et proposer son déroulé avant de coder.
 
 ### Points signalés
 
@@ -54,6 +54,7 @@ _Section mise à jour à chaque changement._
 - La progression reste dans le navigateur utilisé. Elle est perdue si l'on efface ses données, et peut l'être si l'on renomme ou déplace le fichier.
 - Un trait ne suit que ce qui a été accroché au moment du tracé. Un rayon gardé ou retapé ne suit pas, sauf si l'élève lie les cotes (D129).
 - Une fois l'ordre remis, les pièces s'ouvrent après les examens de médiatrice, perpendiculaire et parallèle.
+- Virole coupée en biais : les hauteurs sont prises sur la fibre neutre. C'est une déduction de D8, qu'aucune source lue ne traite. L'élève en est averti.
 - 32 méthodes sont déduites de sources lues, sans y figurer telles quelles : elles sont à confirmer par un professeur (liste dans [docs/sources.md](docs/sources.md)).
 - Catalogue : 63 pièces n'ont pas encore de méthode lue ou accessible, dont toutes les hélices et vis. Il faut un livre français de traçage ou un professeur.
 - Aucun relecteur du métier n'est identifié : voir les points à confirmer dans [docs/questions-ouvertes.md](docs/questions-ouvertes.md).
@@ -96,4 +97,5 @@ npm install
 - `src/dessin/suivi.ts` : les appuis notés au tracé, et le recalcul des traits quand une cote change
 - `src/calcul/` : la calculatrice, le contrôle des résultats et le calcul guidé
 - `src/traces/` : les tracés décrits geste par geste, leur vérification et le contrôle de leur exactitude
+- `src/niveaux/developpeBiais.ts`, `src/niveaux/correctionBiais.ts` : la virole coupée en biais, ses étapes et son bilan d'examen
 - `src/niveaux/` : les premiers exercices, leur vérification, leurs indices et la correction d'examen

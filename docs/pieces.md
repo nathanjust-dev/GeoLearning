@@ -310,7 +310,7 @@ Les logiciels prouvent qu'une pièce est demandée en atelier. Ils ne montrent p
 
 Validé (décision D134). Chaque pièce reprend la méthode de la précédente et ajoute une seule difficulté.
 
-1. Virole coupée en biais (A2), déjà choisie par D20
+1. Virole coupée en biais (A2), faite à l'étape 16
 2. Coude à 2 éléments (C1), puis à plusieurs éléments (C3 à C5)
 3. Piquage droit de même diamètre (B1), puis de diamètres différents avec son trou (B2 et B3)
 4. Tronc de cône droit (D2), puis cône coupé en biais (D5)

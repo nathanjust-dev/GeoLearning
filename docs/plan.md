@@ -26,7 +26,7 @@ Chaque étape se termine par un arrêt : bilan, essai, questions. La suivante ne
 | 14. Cotes, liens et calcul | Cotes modifiables et liées, réduction aux croisements, cotation, calcul pendant le tracé, figure réussie en couleur (série 23) | Faite, conseils validés (série 24) |
 | 15. Traits qui suivent | Les traits appuyés sur une cote modifiée se replacent, appui perdu signalé (série 24) | Faite, copiée sur `main` avec les étapes 12 à 14 (série 25), à valider par l'essai |
 | Catalogue | Répertoire élargi à 179 pièces, avant d'en créer : [pieces.md](pieces.md) (série 26) | Fait, ordre validé (D134), périmètre à préciser |
-| 16. Virole coupée en biais | Première pièce suivante (D20), en apprentissage et en examen | Méthode lue, déroulé proposé (série 27), accord attendu avant de coder |
+| 16. Virole coupée en biais | Première pièce suivante (D20), en apprentissage et en examen (série 27) | Faite, à valider par l'essai |
 | Suite | Coudes, piquages, cônes, trémies… dans l'ordre du [catalogue](pieces.md) | Ordre validé (D134) |
 
 La tangente, le centre d'un arc et le raccordement, prévus à part, ont été faits avec l'étape 12. Une source est lue et notée avant de créer chaque niveau.

@@ -10,10 +10,13 @@ export type Aide = 'expliquee' | 'a-completer' | 'seul'
 export function CalculVirole({
   virole,
   aide,
+  aPlat = 'la virole est un rectangle',
   termine,
 }: {
   virole: Virole
   aide: Aide
+  /** Forme du développé, dite dans l'explication. */
+  aPlat?: string
   termine: () => void
 }) {
   const [etape, setEtape] = useState(0)
@@ -78,8 +81,8 @@ export function CalculVirole({
       {aide === 'expliquee' && (
         <>
           <p>
-            Déroulée à plat, la virole est un rectangle. Sa longueur est le tour du cercle moyen. Le jeu
-            de soudage est négligé.
+            Déroulée à plat, {aPlat}. Sa longueur est le tour du cercle moyen. Le jeu de soudage est
+            négligé.
           </p>
           <p className="formule">Longueur développée = π × Ø moyen</p>
         </>
