@@ -108,7 +108,7 @@ const longueur = (t) => {
 
 fs.writeFileSync(
   path.join(cache, 'textes.json'),
-  JSON.stringify({ voix: option('--voix', 'am_michael'), textes: scene.phrases.map((p) => nu(p.en)) }),
+  JSON.stringify({ voix: option('--voix', 'am_michael+am_fenrir'), textes: scene.phrases.map((p) => nu(p.en)) }),
 )
 python('voix', path.join(cache, 'textes.json'), cache)
 const durees = JSON.parse(fs.readFileSync(path.join(cache, 'durees.json'), 'utf8'))
@@ -308,7 +308,7 @@ const { stderr } = await new Promise((fini) => {
 })
 const niveau = Number(stderr.match(/Integrated loudness:\s+I:\s+(-?[\d.]+) LUFS/)[1])
 ffmpeg('-i', muette, '-i', path.join(cache, 'voix.wav'), '-i', path.join(cache, 'sans-voix.wav'), '-filter_complex',
-  `[1]volume=${-15 - niveau}dB[v];[v][2]amix=inputs=2:normalize=0,aresample=48000,alimiter=limit=0.84:level=0[a]`,
+  `[1]volume=${-15 - niveau}dB,equalizer=f=3200:t=q:w=1:g=2.5,acompressor=threshold=-20dB:ratio=2.5:attack=8:release=120:makeup=2.35[v];[v][2]amix=inputs=2:normalize=0,aresample=48000,alimiter=limit=0.84:level=0[a]`,
   '-map', '0:v', '-map', '[a]', '-c:v', 'copy', ...son, '-movflags', '+faststart', fichier('.mp4'))
 ffmpeg('-i', muette, '-i', path.join(cache, 'sans-voix.wav'), '-map', '0:v', '-map', '1:a', '-c:v', 'copy', ...son,
   '-movflags', '+faststart', fichier('-sans-voix.mp4'))

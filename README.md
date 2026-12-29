@@ -44,7 +44,7 @@ _Section mise à jour à chaque changement._
 ### À faire ensuite
 
 1. Recueillir l'avis sur l'étape 15 et les réponses à la série 25 ([questions ouvertes](docs/questions-ouvertes.md)). Le porteur du projet veut finir les fonctions avant de continuer les pièces.
-2. Vidéos : recueillir l'avis sur la vidéo pilote (série 26), puis produire les quatre autres. L'ellipse dans un rectangle est à ajouter comme niveau, après lecture d'une source.
+2. Vidéos : recueillir l'avis sur la vidéo pilote et sa voix plus dynamique (série 26), puis produire les quatre autres. L'ellipse dans un rectangle est à ajouter comme niveau, après lecture d'une source.
 3. Après accord, première pièce suivante : virole coupée en biais (D20), après lecture d'une source.
 
 ### Points signalés

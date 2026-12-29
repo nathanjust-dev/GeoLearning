@@ -21,5 +21,5 @@ Il faut aussi `npm install`, `ffmpeg`, Python 3, Playwright avec Chromium et la 
 | `sorties/` | Les fichiers produits, non enregistrés dans le dépôt |
 
 - Dans une phrase, `*mot*` met le mot en orange. Chaque phrase fait 8 mots au maximum.
-- `--voix af_heart` change de voix. `--images 0,12.5` ne produit que des images fixes de contrôle, dans `videos/.cache/`.
+- `--voix af_heart` change de voix, et `--voix am_michael+am_fenrir` en mélange deux. L'élan vient du débit (`DEBIT` dans `son.py`) et d'une lecture exclamative, sans changer les sous-titres. `--images 0,12.5` ne produit que des images fixes de contrôle, dans `videos/.cache/`.
 - Si la phrase dure plus longtemps que le tracé, le tracé ralentit.

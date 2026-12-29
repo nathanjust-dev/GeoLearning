@@ -7,8 +7,9 @@
 
 ## En attente de réponse (série 26, vidéo pilote)
 
-1. Rythme, voix, bruit de crayon et taille du texte conviennent-ils ?
-2. Produire les quatre autres vidéos sur ce modèle ?
+1. Voix plus dynamique : garder le mélange `am_michael+am_fenrir` (A), ou `am_fenrir` seule, plus vive (B) ?
+2. Rythme, bruit de crayon et taille du texte conviennent-ils ?
+3. Produire les quatre autres vidéos sur ce modèle ?
 
 ### Restées sans réponse (étape 13)
 

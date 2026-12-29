@@ -414,3 +414,4 @@ Les icônes et les visuels restent originaux : on s'inspire de l'organisation de
 | D136 | Cylindre coupé en biais | Vraie construction calculée dans `videos/`, à reprendre ensuite pour la pièce (D20). |
 | D137 | Ellipse par deux cercles | 24 points dans la vidéo, au lieu de 12 dans l'application : l'écart de la courbe passe de 0,64 à 0,07 mm pour une ellipse de 260 × 140 mm. |
 | D138 | Voix | Voix Kokoro `am_michael` (homme, américain). |
+| D139 | Dynamisme | La voix doit être plus dynamique. Réalisé par un débit de 1,12, une lecture exclamative et un mélange avec `am_fenrir`, à valider à l'écoute. |

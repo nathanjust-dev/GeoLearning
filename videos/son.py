@@ -9,16 +9,22 @@ import soundfile as sf
 
 SR = 24000
 ICI = Path(__file__).parent
+# Débit un peu plus vif que le naturel de Kokoro. Une phrase trop longue ralentit toujours le tracé, pas l'inverse.
+DEBIT = 1.12
 
 
 def voix(demande, dossier):
     from kokoro_onnx import Kokoro
 
     k = Kokoro(str(ICI / ".cache/kokoro-v1.0.onnx"), str(ICI / ".cache/voices-v1.0.bin"))
+    # « a+b » mélange deux voix à parts égales.
+    noms = demande["voix"].split("+")
+    timbre = sum(k.get_voice_style(n) for n in noms) / len(noms)
+    langue = "en-gb" if noms[0].startswith("b") else "en-us"
     durees = []
     for i, texte in enumerate(demande["textes"]):
-        langue = "en-gb" if demande["voix"].startswith("b") else "en-us"
-        a, sr = k.create(texte, voice=demande["voix"], speed=1.0, lang=langue)
+        # Le point d'exclamation donne de l'élan à la voix ; le sous-titre garde le point.
+        a, sr = k.create(texte.replace(".", "!"), voice=timbre, speed=DEBIT, lang=langue)
         assert sr == SR
         fort = np.flatnonzero(np.abs(a) > 0.01)
         a = a[max(0, fort[0] - SR // 50) : fort[-1] + SR // 12]
