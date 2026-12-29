@@ -3,8 +3,7 @@
 ## En attente de réponse (série 25, après l'étape 15)
 
 1. Reste-t-il des fonctions à ajouter ou à corriger avant de reprendre les pièces ?
-2. Branche principale : y copier les étapes 12 à 15 ?
-3. Suite : commencer la virole coupée en biais (D20), après lecture d'une source ?
+2. Suite : commencer la virole coupée en biais (D20), après lecture d'une source ?
 
 ### Restées sans réponse (étape 13)
 

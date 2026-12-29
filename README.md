@@ -48,7 +48,7 @@ _Section mise à jour à chaque changement._
 ### Points signalés
 
 - **Tous les niveaux et examens sont ouverts pendant le développement.** Remettre `TOUT_OUVERT` à `false` dans `src/parcours.ts` avant de donner l'application à des élèves.
-- La branche principale `main` s'arrête à l'étape 11 : les étapes 12 à 15 sont sur `claude/practical-goldberg-1nxkco`. Toute copie suivante demande l'accord du porteur du projet.
+- La branche principale `main` contient les étapes 1 à 15. Le développement continue sur `claude/practical-goldberg-1nxkco`. Toute copie suivante demande l'accord du porteur du projet.
 - La progression reste dans le navigateur utilisé. Elle est perdue si l'on efface ses données, et peut l'être si l'on renomme ou déplace le fichier.
 - Un trait ne suit que ce qui a été accroché au moment du tracé. Un rayon gardé ou retapé ne suit pas, sauf si l'élève lie les cotes (D129).
 - Une fois l'ordre remis, les pièces s'ouvrent après les examens de médiatrice, perpendiculaire et parallèle.

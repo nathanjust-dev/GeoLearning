@@ -397,3 +397,9 @@ Les icônes et les visuels restent originaux : on s'inspire de l'organisation de
 - **Appui perdu** : si le croisement n'existe plus, par exemple quand deux cercles ne se coupent plus, le trait reste à sa place, en rouge, avec un « ! » dans l'arbre. Il se replace si le croisement revient.
 - **Arc ou trait trop court** : il s'allonge juste assez pour garder un croisement dont dépend un autre trait.
 - **Ouverture reportée** : prise avec « Écartement » ou « Mesurer » entre deux points, elle suit ces deux points. Ce n'est pas un lien entre deux cercles (D129).
+
+## Série 25 : après l'étape 15
+
+| N° | Sujet | Décision |
+|---|---|---|
+| D132 | Branche principale | Les étapes 12 à 15 sont copiées sur `main`. |
