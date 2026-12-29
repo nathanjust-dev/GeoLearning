@@ -163,3 +163,10 @@ Aide en ligne de SolidWorks, consultée **par des résumés de recherche seuleme
 - [Arbre de construction](https://help.solidworks.com/2026/English/SolidWorks/sldworks/c_featuremanager_design_tree_overview.htm)
 - [Barre de reprise](https://help.solidworks.com/2019/English/SolidWorks/sldworks/c_rollback_bar.htm) : revenir à un état antérieur, y ajouter ou modifier des éléments
 - Outils de croquis, arc par le centre, ajuster et cotation : résumés de recherche seulement. Les pages d'aide sont bloquées par le réseau de la session.
+
+## Vidéos courtes
+
+- Méthode de l'ellipse dans un rectangle : repérée dans des résultats de recherche, **aucune page lue** (sites bloqués par le réseau). Elle est à lire avant de créer le niveau. Le calcul confirme que les points sont sur l'ellipse.
+- Virole coupée en biais : chapitre 3 de Longfield à relire, Wikisource ayant refusé l'accès (trop de requêtes).
+- Voix : [Kokoro](https://github.com/thewh1teagle/kokoro-onnx), modèle libre utilisé en local.
+- Tendances et règles des plateformes : **résumés de recherche seulement**, surtout des blogs marketing. Rien de fiable sur les vidéos de géométrie.

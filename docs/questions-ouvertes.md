@@ -5,6 +5,11 @@
 1. Reste-t-il des fonctions à ajouter ou à corriger avant de reprendre les pièces ?
 2. Suite : commencer la virole coupée en biais (D20), après lecture d'une source ?
 
+## En attente de réponse (série 26, vidéo pilote)
+
+1. Rythme, voix, bruit de crayon et taille du texte conviennent-ils ?
+2. Produire les quatre autres vidéos sur ce modèle ?
+
 ### Restées sans réponse (étape 13)
 
 - Modèle « À obtenir » : il montre le résultat sur une autre figure, et les points de l'étape en vert en apprentissage. En examen, le résultat seul. Est-ce le bon dosage ?

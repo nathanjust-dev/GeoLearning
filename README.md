@@ -39,11 +39,13 @@ _Section mise à jour à chaque changement._
 - Étape 14, calcul : les rayons donnés sont cotés sur la figure, et une cote peut être un calcul, comme `=RO-RQ`.
 - Étape 14, réussite : la figure juste passe en orange, comme sur le modèle.
 - Étape 15 : quand une cote change, les traits appuyés dessus suivent. Un trait qui perd son appui est signalé en rouge.
+- Vidéos courtes : script réutilisable dans `videos/` et vidéo pilote « Tangentes depuis un point ». L'application n'est pas modifiée.
 
 ### À faire ensuite
 
 1. Recueillir l'avis sur l'étape 15 et les réponses à la série 25 ([questions ouvertes](docs/questions-ouvertes.md)). Le porteur du projet veut finir les fonctions avant de continuer les pièces.
-2. Après accord, première pièce suivante : virole coupée en biais (D20), après lecture d'une source.
+2. Vidéos : recueillir l'avis sur la vidéo pilote (série 26), puis produire les quatre autres. L'ellipse dans un rectangle est à ajouter comme niveau, après lecture d'une source.
+3. Après accord, première pièce suivante : virole coupée en biais (D20), après lecture d'une source.
 
 ### Points signalés
 
@@ -93,4 +95,5 @@ npm install
 - `src/dessin/suivi.ts` : les appuis notés au tracé, et le recalcul des traits quand une cote change
 - `src/calcul/` : la calculatrice, le contrôle des résultats et le calcul guidé
 - `src/traces/` : les tracés décrits geste par geste, leur vérification et le contrôle de leur exactitude
+- `videos/` : la fabrication des vidéos courtes ([mode d'emploi](videos/README.md))
 - `src/niveaux/` : les premiers exercices, leur vérification, leurs indices et la correction d'examen

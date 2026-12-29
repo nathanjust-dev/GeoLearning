@@ -403,3 +403,14 @@ Les icônes et les visuels restent originaux : on s'inspire de l'organisation de
 | N° | Sujet | Décision |
 |---|---|---|
 | D132 | Branche principale | Les étapes 12 à 15 sont copiées sur `main`. |
+
+## Série 26 : vidéos courtes
+
+| N° | Sujet | Décision |
+|---|---|---|
+| D133 | Vidéos | Cinq vidéos verticales en anglais pour YouTube Shorts et TikTok, faites à partir du rendu de l'application par un script dans `videos/`, sans modifier l'application. Une vidéo pilote d'abord. |
+| D134 | Cadrage | La figure est tournée pour remplir l'écran vertical. |
+| D135 | Ellipse dans un rectangle | À ajouter comme vrai niveau de l'application, après lecture d'une source. |
+| D136 | Cylindre coupé en biais | Vraie construction calculée dans `videos/`, à reprendre ensuite pour la pièce (D20). |
+| D137 | Ellipse par deux cercles | 24 points dans la vidéo, au lieu de 12 dans l'application : l'écart de la courbe passe de 0,64 à 0,07 mm pour une ellipse de 260 × 140 mm. |
+| D138 | Voix | Voix Kokoro `am_michael` (homme, américain). |
