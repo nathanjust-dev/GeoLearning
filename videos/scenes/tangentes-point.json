@@ -3,15 +3,15 @@
   "rotation": -80,
   "controle": "tangence",
   "phrases": [
-    { "role": "accroche", "en": "Stop *guessing* where the tangent touches.", "fr": "Arrête de deviner où la tangente touche.", "silence": 0.3 },
-    { "en": "One circle. One point outside.", "fr": "Un cercle. Un point à l’extérieur.", "silence": 0.1 },
-    { "en": "Join the point to the center.", "fr": "Relie le point au centre.", "gestes": [0] },
-    { "en": "These marks find the *exact middle*.", "fr": "Ces repères donnent le milieu exact.", "gestes": [1, 2, 3, 4, 5], "points": 0 },
-    { "en": "Draw a circle through both ends.", "fr": "Trace un cercle qui passe par les deux bouts.", "gestes": [6] },
-    { "en": "Watch where the circles *cross*.", "fr": "Regarde où les cercles se croisent.", "points": 1, "silence": 0.5 },
-    { "en": "Now connect the dots.", "fr": "Maintenant, relie les points.", "gestes": [7, 8], "silence": 0.7 },
-    { "en": "Each line touches at *one exact point*.", "fr": "Chaque ligne touche en un seul point exact.", "silence": 0.6 },
-    { "role": "fin", "en": "Follow for more. Which shape next? *Comment below.*", "fr": "Abonne-toi pour la suite. Quelle forme ensuite ? Dis-le en commentaire." }
+    { "role": "accroche", "en": "Stop *guessing* | where the *tangent* | touches.", "fr": "Arrête de deviner où la tangente touche.", "silence": 0.3 },
+    { "en": "One circle. | One point | outside.", "fr": "Un cercle. Un point à l’extérieur.", "silence": 0.1 },
+    { "en": "Join the point | to the center.", "fr": "Relie le point au centre.", "gestes": [0] },
+    { "en": "These marks | find the | *exact middle.*", "fr": "Ces repères donnent le milieu exact.", "gestes": [1, 2, 3, 4, 5], "points": 0 },
+    { "en": "Draw a circle | through both ends.", "fr": "Trace un cercle qui passe par les deux bouts.", "gestes": [6] },
+    { "en": "Watch where | the circles | *cross.*", "fr": "Regarde où les cercles se croisent.", "points": 1, "silence": 0.5 },
+    { "en": "Now connect | *the dots.*", "fr": "Maintenant, relie les points.", "gestes": [7, 8], "silence": 0.7 },
+    { "en": "Each line | touches at | *one exact point.*", "fr": "Chaque ligne touche en un seul point exact.", "silence": 0.6 },
+    { "role": "fin", "en": "Follow for more. | Which shape next? | *Comment below.*", "fr": "Abonne-toi pour la suite. Quelle forme ensuite ? Dis-le en commentaire." }
   ],
   "publication": {
     "youtube": {

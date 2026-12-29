@@ -1,7 +1,9 @@
 """Voix Kokoro et bruit de crayon. Usage : son.py voix|mixage entree.json dossier"""
 
 import json
+import re
 import sys
+from difflib import SequenceMatcher
 from pathlib import Path
 
 import numpy as np
@@ -13,16 +15,53 @@ ICI = Path(__file__).parent
 DEBIT = 1.12
 
 
+def lettres(texte):
+    return re.sub(r"[^a-z]", "", texte.lower())
+
+
+def departs(a, groupes, ecoute):
+    """Instant où la voix commence chaque groupe de mots, retrouvé en écoutant la phrase produite."""
+    marge = SR // 4
+    flux = ecoute.create_stream()
+    flux.accept_waveform(SR, np.concatenate([np.zeros(marge), a, np.zeros(marge)]).astype(np.float32))
+    ecoute.decode_stream(flux)
+    entendu, instants = "", []
+    jetons, temps = flux.result.tokens, flux.result.timestamps
+    for i, (jeton, t) in enumerate(zip(jetons, temps)):
+        suivant = temps[i + 1] if i + 1 < len(temps) else t + 0.1
+        mot = lettres(jeton)
+        entendu += mot
+        instants += [t - marge / SR + (suivant - t) * n / len(mot) for n in range(len(mot))]
+    attendu = lettres("".join(groupes))
+    blocs = SequenceMatcher(None, attendu, entendu, autojunk=False).get_matching_blocks()
+    if sum(b.size for b in blocs) < 0.75 * len(attendu):
+        raise SystemExit(f"Voix mal reconnue : « {' '.join(groupes)} » entendu « {entendu} »")
+    # Lettres non reconnues : instant déduit de leurs voisines.
+    connus = {b.a + n: instants[b.b + n] for b in blocs for n in range(b.size)}
+    rangs = sorted(connus)
+    debuts, rang = [], 0
+    for g in groupes:
+        debuts.append(max(0.0, float(np.interp(rang, rangs, [connus[x] for x in rangs]))))
+        rang += len(lettres(g))
+    return [0.0, *debuts[1:]]
+
+
 def voix(demande, dossier):
+    import sherpa_onnx
     from kokoro_onnx import Kokoro
 
     k = Kokoro(str(ICI / ".cache/kokoro-v1.0.onnx"), str(ICI / ".cache/voices-v1.0.bin"))
+    modele = ICI / ".cache/alignement"
+    ecoute = sherpa_onnx.OfflineRecognizer.from_nemo_ctc(
+        model=str(modele / "model.int8.onnx"), tokens=str(modele / "tokens.txt")
+    )
     # « a+b » mélange deux voix à parts égales.
     noms = demande["voix"].split("+")
     timbre = sum(k.get_voice_style(n) for n in noms) / len(noms)
     langue = "en-gb" if noms[0].startswith("b") else "en-us"
-    durees = []
-    for i, texte in enumerate(demande["textes"]):
+    durees, mots = [], []
+    for i, groupes in enumerate(demande["textes"]):
+        texte = " ".join(groupes)
         # Le point d'exclamation donne de l'élan à la voix ; le sous-titre garde le point.
         a, sr = k.create(texte.replace(".", "!"), voice=timbre, speed=DEBIT, lang=langue)
         assert sr == SR
@@ -30,7 +69,8 @@ def voix(demande, dossier):
         a = a[max(0, fort[0] - SR // 50) : fort[-1] + SR // 12]
         sf.write(dossier / f"phrase-{i}.wav", a, SR)
         durees.append(len(a) / SR)
-    (dossier / "durees.json").write_text(json.dumps(durees))
+        mots.append(departs(a, groupes, ecoute))
+    (dossier / "durees.json").write_text(json.dumps({"durees": durees, "departs": mots}))
 
 
 def bruit_filtre(n, bas, haut, alea):

@@ -22,7 +22,7 @@ if (!id) throw new Error('Indiquer une scène, par exemple : node videos/produir
 const IPS = 30
 const [LARGEUR, HAUTEUR] = [1080, 1920]
 /** Zone du dessin (px) : loin des bords, des boutons de droite et du texte du bas des deux plateformes. */
-const ZONE = { x1: 130, x2: 950, y1: 570, y2: 1470 }
+const ZONE = { x1: 130, x2: 950, y1: 490, y2: 1470 }
 /** Vitesse du crayon (px/s) : le résultat se trace plus lentement que la construction. */
 const VITESSE = { fin: 900, fort: 560 }
 
@@ -32,7 +32,9 @@ const sortie = path.join(ICI, 'sorties', id)
 for (const d of [cache, sortie]) fs.mkdirSync(d, { recursive: true })
 const python = (...args) =>
   execFileSync(path.join(ICI, '.cache/venv/bin/python'), [path.join(ICI, 'son.py'), ...args], { stdio: 'inherit' })
-const nu = (texte) => texte.replaceAll('*', '')
+const nu = (texte) => texte.replaceAll('*', '').replace(/\s*\|\s*/g, ' ')
+/** Groupes de mots, affichés l'un après l'autre sur une seule ligne. */
+const groupesDe = (texte) => texte.split('|').map((g) => g.trim())
 
 // --- Tracé de l'application ----------------------------------------------------------------
 
@@ -108,18 +110,22 @@ const longueur = (t) => {
 
 fs.writeFileSync(
   path.join(cache, 'textes.json'),
-  JSON.stringify({ voix: option('--voix', 'am_michael+am_fenrir'), textes: scene.phrases.map((p) => nu(p.en)) }),
+  JSON.stringify({ voix: option('--voix', 'am_fenrir'), textes: scene.phrases.map((p) => groupesDe(p.en).map(nu)) }),
 )
 python('voix', path.join(cache, 'textes.json'), cache)
-const durees = JSON.parse(fs.readFileSync(path.join(cache, 'durees.json'), 'utf8'))
+const { durees, departs } = JSON.parse(fs.readFileSync(path.join(cache, 'durees.json'), 'utf8'))
 
+/** Un mot affiché juste avant d'être dit paraît synchronisé ; affiché après, il paraît en retard (s). */
+const AVANCE = 0.05
 const montage = { voix: [], gestes: [], points: [] }
 const reperes = []
+const groupes = []
 let t0 = 0
 const etapes = scene.phrases.map((p, i) => {
   const debut = t0
   const depart = debut + (i === 0 ? 0.1 : 0.2)
   montage.voix.push(depart)
+  groupesDe(p.en).forEach((en, n) => groupes.push({ en, debut: Math.max(0, depart + departs[i][n] - AVANCE) }))
   const naturels = (p.gestes ?? []).map((g) => {
     const t = gestes[g].trait
     return Math.max(0.42, longueur(t) / (t.crayon === 'fort' ? VITESSE.fort : VITESSE.fin))
@@ -147,6 +153,9 @@ const etapes = scene.phrases.map((p, i) => {
 })
 montage.duree = Math.ceil((t0 + 0.35) * IPS) / IPS
 etapes.at(-1).fin = montage.duree
+// Le premier groupe revient juste avant la fin, pour que la dernière image rejoigne la première.
+groupes[0].debut = -1
+groupes.push({ ...groupes[0], debut: montage.duree - 0.23 })
 if (montage.duree < 15 || montage.duree > 30) throw new Error(`Durée hors des 15 à 30 s : ${montage.duree.toFixed(1)} s`)
 console.log(`Durée : ${montage.duree.toFixed(2)} s`)
 
@@ -168,12 +177,16 @@ const rond = (p, r, attributs) => {
   const e = ecran(p)
   return `<circle cx="${e.x}" cy="${e.y}" r="${r}" ${attributs}/>`
 }
-const texte = (en, opacite) =>
-  `<p style="opacity:${opacite}">${en.replace(/([.?!]) /g, '$1<br>').replace(/\*(.+?)\*/g, '<em>$1</em>')}</p>`
+/** Le groupe surgit en grossissant un peu au-delà de sa taille, puis se cale. */
+const sousTitre = (t) => {
+  const { en, debut } = groupes.findLast((g) => t >= g.debut)
+  const k = borner((t - debut) / 0.17)
+  const taille = 1 + 0.44 * (k - 1) ** 3 + 0.24 * (k - 1) ** 2
+  return `<p style="font-size:${tailles.get(en)}px;opacity:${borner(0.4 + k * 2)};transform:scale(${taille})">${en.replace(/\*(.+?)\*/g, '<em>$1</em>')}</p>`
+}
 
 const accroche = etapes[0]
 const final = etapes.at(-1)
-const BOUCLE = 0.35
 
 function image(t) {
   const debutTrace = accroche.fin
@@ -212,9 +225,6 @@ function image(t) {
     .map(({ position }) => rond(position, 11, 'class="donne"') +
       (present > 0 && present < 1 ? rond(position, 11 + 50 * present, `class="onde" opacity="${1 - present}"`) : ''))
     .join('')
-  const etape = etapes.findLast((e) => t >= e.debut)
-  const sort = etape === final ? fondu(t, montage.duree - BOUCLE, BOUCLE - 1 / IPS) : 0
-  const entree = etape === accroche ? 1 : fondu(t, etape.debut, 0.15)
   return `<svg width="${LARGEUR}" height="${HAUTEUR}">
     <g transform="${repere}">
       <g class="construction" opacity="${construction}">${fins.join('')}</g>
@@ -224,7 +234,7 @@ function image(t) {
     </g>
     ${donnes}<g opacity="${construction}">${poses}</g>${guide}
   </svg>
-  <div class="sous-titre">${texte(etape.en, entree * (1 - sort))}${sort > 0 ? texte(accroche.en, sort) : ''}</div>`
+  <div class="sous-titre">${sousTitre(t)}</div>`
 }
 
 // --- Rendu -------------------------------------------------------------------------------------
@@ -242,11 +252,9 @@ const style = `${fs.readFileSync(path.join(RACINE, 'src/style.css'), 'utf8')}
   .mine { fill: #fff; }
   .pointe { fill: var(--guide); }
   .rayon { stroke: var(--guide); stroke-width: 3; stroke-dasharray: 10 10; opacity: 0.7; }
-  .sous-titre { position: absolute; left: 110px; width: 860px; top: 220px; height: 310px; }
-  .sous-titre p { position: absolute; inset: 0; margin: 0; }
-  .sous-titre p { font: 800 84px/1.14 Inter, 'DejaVu Sans', sans-serif; text-align: center; color: #fff; }
-  .sous-titre p { display: flex; align-items: center; justify-content: center; }
-  .sous-titre span { text-wrap: balance; }
+  .sous-titre { position: absolute; left: 0; width: 100%; top: 250px; height: 170px; }
+  .sous-titre { display: flex; align-items: center; justify-content: center; }
+  .sous-titre p { margin: 0; white-space: nowrap; font: 800 124px/1 Inter, 'DejaVu Sans', sans-serif; color: #fff; }
   .sous-titre em { font-style: normal; color: var(--vif); }`
 
 let playwright
@@ -258,11 +266,21 @@ try {
 const navigateur = await playwright.chromium.launch()
 const page = await navigateur.newPage({ viewport: { width: LARGEUR, height: HAUTEUR } })
 await page.setContent(`<!doctype html><style>${style}</style><body></body>`)
+// Même grande taille partout, réduite seulement si le groupe déborde de la ligne.
+const tailles = new Map(
+  await page.evaluate(
+    ({ textes, largeur, max }) => {
+      const c = document.createElement('canvas').getContext('2d')
+      c.font = '800 100px Inter, "DejaVu Sans", sans-serif'
+      return textes.map(([en, nu]) => [en, Math.min(max, Math.floor((largeur / c.measureText(nu).width) * 100))])
+    },
+    { textes: groupes.map((g) => [g.en, nu(g.en)]), largeur: 880, max: 124 },
+  ),
+)
+for (const [en, taille] of tailles) if (taille < 92) throw new Error(`Groupe trop long pour une ligne : ${en}`)
 const photo = async (t) => {
   await page.evaluate((html) => {
     document.body.innerHTML = html
-    // Un seul bloc par sous-titre, pour équilibrer les lignes mots colorés compris.
-    for (const p of document.querySelectorAll('.sous-titre p')) p.innerHTML = `<span>${p.innerHTML}</span>`
   }, image(t))
   return page.screenshot({ type: 'png' })
 }
