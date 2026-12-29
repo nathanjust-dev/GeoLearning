@@ -11,6 +11,7 @@ import { createRequire } from 'node:module'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { createServer } from 'vite'
+import { CONSTRUCTIONS, enrouler } from './constructions.mjs'
 import { CONTROLES } from './controles.mjs'
 
 const ICI = path.dirname(fileURLToPath(import.meta.url))
@@ -47,17 +48,28 @@ const serveur = await createServer({
 })
 const { FAMILLES } = await serveur.ssrLoadModule('/src/traces/familles.ts')
 const { creerPlan } = await serveur.ssrLoadModule('/src/traces/registre.ts')
-const { suivreCourbe } = await serveur.ssrLoadModule('/src/geometrie/traits.ts')
+const geometrie = await serveur.ssrLoadModule('/src/geometrie/traits.ts')
+const outils = await serveur.ssrLoadModule('/src/traces/plan.ts')
+const { suivreCourbe } = geometrie
 const { chemin } = await serveur.ssrLoadModule('/src/dessin/TraitCrayon.tsx')
 await serveur.close()
 
-const famille = FAMILLES.find((f) => f.traces.some((t) => t.id === scene.trace))
-if (!famille) throw new Error(`Tracé absent de l'application : ${scene.trace}`)
-const plan = creerPlan(famille.traces.find((t) => t.id === scene.trace), famille.base, 0)
+/** Tracé de l'application, ou construction propre aux vidéos si la scène en nomme une. */
+function lirePlan() {
+  if (scene.construction) {
+    const plan = new outils.Plan(true)
+    CONSTRUCTIONS[scene.construction]({ plan, ...outils, ...geometrie })
+    return plan
+  }
+  const famille = FAMILLES.find((f) => f.traces.some((t) => t.id === scene.trace))
+  if (!famille) throw new Error(`Tracé absent de l'application : ${scene.trace}`)
+  return creerPlan(famille.traces.find((t) => t.id === scene.trace), famille.base, 0)
+}
+const plan = lirePlan()
 const gestes = plan.etapes.flatMap((e) => e.gestes)
-const pointsEtape = (i) => plan.etapes[i].exigences.filter((e) => e.type === 'point').map((e) => e.point)
+const pointsEtape = (i) => [i].flat().flatMap((e) => plan.etapes[e].exigences).filter((e) => e.type === 'point').map((e) => e.point)
 
-for (const ligne of CONTROLES[scene.controle](plan)) console.log('✓', ligne)
+for (const ligne of CONTROLES[scene.controle](plan, { suivreCourbe, enrouler })) console.log('✓', ligne)
 const montres = scene.phrases.flatMap((p) => p.gestes ?? [])
 if (montres.length !== gestes.length || montres.some((g, i) => g !== i))
   throw new Error(`La scène doit montrer les ${gestes.length} gestes du tracé, dans l'ordre`)
@@ -110,7 +122,7 @@ const longueur = (t) => {
 
 fs.writeFileSync(
   path.join(cache, 'textes.json'),
-  JSON.stringify({ voix: option('--voix', 'am_fenrir'), textes: scene.phrases.map((p) => groupesDe(p.en).map(nu)) }),
+  JSON.stringify({ voix: option('--voix', 'am_michael+am_fenrir'), textes: scene.phrases.map((p) => groupesDe(p.en).map(nu)) }),
 )
 python('voix', path.join(cache, 'textes.json'), cache)
 const { durees, departs } = JSON.parse(fs.readFileSync(path.join(cache, 'durees.json'), 'utf8'))
@@ -120,6 +132,7 @@ const AVANCE = 0.05
 const montage = { voix: [], gestes: [], points: [] }
 const reperes = []
 const groupes = []
+const roulages = []
 let t0 = 0
 const etapes = scene.phrases.map((p, i) => {
   const debut = t0
@@ -134,7 +147,17 @@ const etapes = scene.phrases.map((p, i) => {
   // Phrase plus longue que le tracé : on ralentit le crayon, jamais la voix.
   const etire = trace > 0 ? Math.max(1, (durees[i] - 0.1) / trace) : 1
   let t = depart
-  for (const [n, g] of (p.gestes ?? []).entries()) {
+  if (p.cascade) {
+    // Beaucoup de petits traits : ils partent l'un après l'autre sans attendre la fin du précédent.
+    const n = p.gestes.length
+    const temps = Math.max(p.cascade, durees[i])
+    const dernier = naturels.at(-1)
+    p.gestes.forEach((g, j) => {
+      const d = depart + (j / Math.max(1, n - 1)) * (temps - dernier)
+      montage.gestes.push({ geste: g, debut: d, fin: d + naturels[j] })
+      t = Math.max(t, d + naturels[j])
+    })
+  } else for (const [n, g] of (p.gestes ?? []).entries()) {
     const d = naturels[n] * etire
     montage.gestes.push({ geste: g, debut: t, fin: t + d * 0.94 })
     t += d
@@ -142,11 +165,20 @@ const etapes = scene.phrases.map((p, i) => {
   if (p.points !== undefined) {
     // Sans tracé dans l'étape, les points tombent pendant la phrase.
     const premier = p.gestes ? t : depart + durees[i] * 0.55
-    pointsEtape(p.points).forEach((point, n) => {
-      reperes.push({ point, debut: premier + n * 0.4 })
-      montage.points.push(premier + n * 0.4)
-      t = Math.max(t, premier + n * 0.4 + 0.5)
+    const poses = pointsEtape(p.points)
+    const ecart = Math.min(0.4, (p.pose ?? 1) / poses.length)
+    poses.forEach((point, n) => {
+      const instant = premier + n * ecart
+      reperes.push({ point, debut: instant, petit: poses.length > 4 })
+      montage.points.push(instant)
+      t = Math.max(t, instant + 0.5)
     })
+  }
+  if (p.roule) {
+    // Pendant l'accroche, la forme plate reste visible une seconde avant de s'enrouler.
+    const d = i === 0 ? 1 : debut + 1
+    roulages.push({ apparait: i === 0 ? -1 : debut, debut: d, fin: d + 1.7 })
+    t = d + 1.7
   }
   t0 = Math.max(depart + durees[i] + 0.25, t + 0.15) + (p.silence ?? 0)
   return { ...p, debut, fin: t0 }
@@ -161,6 +193,7 @@ console.log(`Durée : ${montage.duree.toFixed(2)} s`)
 
 // --- Image à l'instant t ---------------------------------------------------------------------
 
+const deg = (d) => (d * Math.PI) / 180
 const borner = (k) => Math.min(1, Math.max(0, k))
 const doux = (k) => k * k * (3 - 2 * k)
 const fondu = (t, debut, duree) => doux(borner((t - debut) / duree))
@@ -188,11 +221,84 @@ const sousTitre = (t) => {
 const accroche = etapes[0]
 const final = etapes.at(-1)
 
+/**
+ * Tôle du développé, à plat, enroulée ou entre les deux. `r` : enroulement de 0 à 1 ; `m` : passage de la
+ * place qu'elle a sur la construction (0) au centre de l'écran (1). Chaque bande est placée par le calcul.
+ */
+const BANDES = 96
+function tole(r, m) {
+  const { L, R, hauteur } = plan.roule
+  const k = doux(borner(r / 0.68))
+  const lacet = deg(125) * doux(borner((r - 0.5) / 0.5))
+  const penche = deg(24) * k
+  const [de, vers] = [ecran({ x: plan.roule.x0 + L / 2, y: plan.roule.sol - 50 }), { x: 540, y: (ZONE.y1 + ZONE.y2) / 2 }]
+  const centre = lineaire(de, vers, m)
+  const echelle = zoom + ((LARGEUR - 260) / L - zoom) * m + 2.9 * k
+  const tourne = deg(scene.rotation) * (1 - m)
+  const place = (s, h) => {
+    const q = enrouler(plan.roule, s, h, k)
+    const z0 = q.z - k * R
+    const x = q.x * Math.cos(lacet) + z0 * Math.sin(lacet)
+    const z = z0 * Math.cos(lacet) - q.x * Math.sin(lacet)
+    const y = -(h - 50) * Math.cos(penche) - z * Math.sin(penche)
+    return {
+      x: centre.x + echelle * (x * Math.cos(tourne) - y * Math.sin(tourne)),
+      y: centre.y + echelle * (x * Math.sin(tourne) + y * Math.cos(tourne)),
+      z,
+      face: x,
+    }
+  }
+  const trait = (a, b, classe) => `<line class="${classe}" x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}"/>`
+  const bords = Array.from({ length: BANDES + 1 }, (_, i) => {
+    const s = (i * L) / BANDES
+    return { bas: place(s, 0), haut: place(s, hauteur(s / R)) }
+  })
+  return bords
+    .slice(1)
+    .map((d, i) => {
+      const g = bords[i]
+      // Largeur vue de face, de −1 (intérieur) à 1 (extérieur) : elle donne aussi l'ombrage.
+      const vue = (d.bas.face - g.bas.face) / (L / BANDES)
+      const clair = vue > 0 ? 24 + 13 * vue : 15 - 4 * vue
+      const quad = [g.bas, d.bas, d.haut, g.haut].map((p) => `${p.x},${p.y}`).join(' ')
+      return {
+        z: (g.bas.z + d.bas.z) / 2,
+        svg:
+          `<polygon points="${quad}" style="fill:hsl(204 48% ${clair}%);stroke:hsl(204 48% ${clair}%);stroke-width:1.5"/>` +
+          (i % 8 === 0 && i > 0 ? trait(g.bas, g.haut, 'generatrice') : '') +
+          // Au dos du tube, le bas est caché par l'avant.
+          (vue > 0 ? trait(g.bas, d.bas, 'bord') : '') +
+          trait(g.haut, d.haut, 'bord') +
+          (i === 0 ? trait(g.bas, g.haut, 'joint') : '') +
+          (i === BANDES - 1 ? trait(d.bas, d.haut, 'joint') : ''),
+      }
+    })
+    .sort((a, b) => b.z - a.z)
+    .map((b) => b.svg)
+    .join('')
+}
+
+/** Part visible de la tôle et de la construction, et état de l'enroulement. */
+function roulage(t) {
+  if (!plan.roule) return { tole: '', reste: 1 }
+  const [premier, second] = roulages
+  if (t < accroche.fin + 0.4) {
+    const visible = 1 - fondu(t, accroche.fin, 0.4)
+    return { tole: `<g opacity="${visible}">${tole(borner((t - premier.debut) / (premier.fin - premier.debut)), 1)}</g>`, reste: 1 - visible }
+  }
+  if (t < second.apparait) return { tole: '', reste: 1 }
+  // À la fin, la tôle se remet à plat : la dernière image rejoint la première.
+  const retour = borner((t - (montage.duree - 1.75)) / 1.6)
+  const r = borner((t - second.debut) / (second.fin - second.debut)) - retour
+  return { tole: tole(r, fondu(t, second.apparait + 0.1, 0.8)), reste: 1 - fondu(t, second.apparait, 0.35) }
+}
+
 function image(t) {
   const debutTrace = accroche.fin
   // La vidéo s'ouvre et se ferme sur le résultat seul : la dernière image rejoint la première.
-  const visionneFinale = 1 - fondu(t, debutTrace, 0.45)
-  const construction = 1 - fondu(t, final.debut, 0.9)
+  const visionneFinale = plan.roule ? 0 : 1 - fondu(t, debutTrace, 0.45)
+  const rouleau = roulage(t)
+  const construction = plan.roule ? rouleau.reste : 1 - fondu(t, final.debut, 0.9)
   const [fins, forts] = [[], []]
   let guide = ''
   for (const g of montage.gestes) {
@@ -211,11 +317,12 @@ function image(t) {
   }
   const poses = reperes
     .filter((r) => t >= r.debut)
-    .map(({ point, debut }) => {
+    .map(({ point, debut, petit }) => {
+      const r = petit ? 10 : 14
       const k = borner((t - debut) / 0.7)
       return (
-        rond(point, 14 * Math.min(1, (t - debut) / 0.12), 'class="contact"') +
-        (k < 1 ? rond(point, 14 + 60 * doux(k), `class="onde" opacity="${1 - k}"`) : '')
+        rond(point, r * Math.min(1, (t - debut) / 0.12), 'class="contact"') +
+        (k < 1 ? rond(point, r + (petit ? 28 : 60) * doux(k), `class="onde" opacity="${1 - k}"`) : '')
       )
     })
     .join('')
@@ -228,11 +335,11 @@ function image(t) {
   return `<svg width="${LARGEUR}" height="${HAUTEUR}">
     <g transform="${repere}">
       <g class="construction" opacity="${construction}">${fins.join('')}</g>
-      <g class="donnees">${plan.donnes.map((d) => trace(d)).join('')}</g>
+      <g class="donnees" opacity="${rouleau.reste}">${plan.donnes.map((d) => trace(d)).join('')}</g>
       <g class="resultat-video" opacity="${visionneFinale}">${visionneFinale > 0 ? plan.resultat.map((r) => trace(r)).join('') : ''}</g>
-      <g class="resultat-video">${forts.join('')}</g>
+      <g class="resultat-video" opacity="${rouleau.reste}">${forts.join('')}</g>
     </g>
-    ${donnes}<g opacity="${construction}">${poses}</g>${guide}
+    ${donnes}<g opacity="${construction}">${poses}</g>${guide}${rouleau.tole}
   </svg>
   <div class="sous-titre">${sousTitre(t)}</div>`
 }
@@ -246,6 +353,9 @@ const style = `${fs.readFileSync(path.join(RACINE, 'src/style.css'), 'utf8')}
   .construction .trait { stroke-width: 3; stroke-opacity: 0.55; }
   .donnees .trait { stroke-width: 7; }
   .resultat-video .trait { stroke-width: 13; }
+  .bord { stroke: var(--vif); stroke-width: 12; stroke-linecap: round; }
+  .joint { stroke: var(--vif); stroke-width: 9; stroke-linecap: round; }
+  .generatrice { stroke: #a9c8db; stroke-width: 2; opacity: 0.35; }
   .donne { fill: var(--texte); }
   .contact { fill: var(--accroche); }
   .onde { fill: none; stroke: var(--accroche); stroke-width: 5; }

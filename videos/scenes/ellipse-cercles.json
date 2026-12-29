@@ -1,0 +1,154 @@
+{
+  "construction": "ellipse-24",
+  "rotation": 0,
+  "controle": "ellipse",
+  "phrases": [
+    {
+      "en": "Two circles. | One *perfect* | ellipse.",
+      "fr": "Deux cercles. Une ellipse parfaite.",
+      "role": "accroche",
+      "silence": 0.4
+    },
+    {
+      "en": "One big. | One small. | Same center.",
+      "fr": "Un grand. Un petit. Le même centre."
+    },
+    {
+      "en": "Slice them | like a pie.",
+      "fr": "Coupe-les comme une tarte.",
+      "gestes": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        29,
+        30,
+        31
+      ],
+      "cascade": 4.2
+    },
+    {
+      "en": "Big circle: | up and down.",
+      "fr": "Grand cercle : de haut en bas.",
+      "gestes": [
+        32,
+        33,
+        34,
+        35,
+        36,
+        37,
+        38,
+        39,
+        40,
+        41,
+        42,
+        43,
+        44,
+        45,
+        46,
+        47,
+        48,
+        49,
+        50,
+        51
+      ],
+      "cascade": 2.4
+    },
+    {
+      "en": "Small circle: | side to side.",
+      "fr": "Petit cercle : d’un côté à l’autre.",
+      "gestes": [
+        52,
+        53,
+        54,
+        55,
+        56,
+        57,
+        58,
+        59,
+        60,
+        61,
+        62,
+        63,
+        64,
+        65,
+        66,
+        67,
+        68,
+        69,
+        70,
+        71
+      ],
+      "cascade": 2.4
+    },
+    {
+      "en": "*Watch* where | these points land.",
+      "fr": "Regarde où ces points tombent.",
+      "points": 2,
+      "silence": 0.3,
+      "pose": 1.9
+    },
+    {
+      "en": "Now join them | *slowly.*",
+      "fr": "Maintenant, relie-les doucement.",
+      "gestes": [
+        72
+      ],
+      "silence": 0.6
+    },
+    {
+      "role": "fin",
+      "en": "Follow for more. | Which shape next? | *Comment below.*",
+      "fr": "Abonne-toi pour la suite. Quelle forme ensuite ? Dis-le en commentaire."
+    }
+  ],
+  "publication": {
+    "youtube": {
+      "titre": "Two Circles. One Perfect Ellipse.",
+      "description": "Two circles, a few straight lines, and an ellipse appears point by point.\n\n24 points, all computed to be exact.\nWhich shape should we draw next? Tell us in the comments.",
+      "hashtags": [
+        "#geometry",
+        "#satisfying",
+        "#math",
+        "#ellipse",
+        "#shorts"
+      ]
+    },
+    "tiktok": {
+      "titre": "Two Circles. One Perfect Ellipse.",
+      "description": "Watch where the points land. Which shape next?",
+      "hashtags": [
+        "#geometry",
+        "#satisfying",
+        "#math",
+        "#drawing",
+        "#learnontiktok"
+      ]
+    }
+  }
+}

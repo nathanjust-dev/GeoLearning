@@ -39,12 +39,12 @@ _Section mise à jour à chaque changement._
 - Étape 14, calcul : les rayons donnés sont cotés sur la figure, et une cote peut être un calcul, comme `=RO-RQ`.
 - Étape 14, réussite : la figure juste passe en orange, comme sur le modèle.
 - Étape 15 : quand une cote change, les traits appuyés dessus suivent. Un trait qui perd son appui est signalé en rouge.
-- Vidéos courtes : script réutilisable dans `videos/` et vidéo pilote « Tangentes depuis un point ». L'application n'est pas modifiée.
+- Vidéos courtes : script réutilisable dans `videos/` et quatre vidéos : tangentes depuis un point, poulies, ellipse par deux cercles, cylindre coupé en biais. L'application n'est pas modifiée.
 
 ### À faire ensuite
 
 1. Recueillir l'avis sur l'étape 15 et les réponses à la série 25 ([questions ouvertes](docs/questions-ouvertes.md)). Le porteur du projet veut finir les fonctions avant de continuer les pièces.
-2. Vidéos : recueillir l'avis sur la vidéo pilote avec ses sous-titres au rythme de la voix (série 26), puis produire les quatre autres. L'ellipse dans un rectangle est à ajouter comme niveau, après lecture d'une source.
+2. Vidéos : recueillir l'avis sur les quatre premières (série 26). Ensuite, lire une source pour l'ellipse dans un rectangle, l'ajouter comme niveau, puis en faire la cinquième vidéo.
 3. Après accord, première pièce suivante : virole coupée en biais (D20), après lecture d'une source.
 
 ### Points signalés

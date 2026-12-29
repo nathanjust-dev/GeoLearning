@@ -5,11 +5,10 @@
 1. Reste-t-il des fonctions à ajouter ou à corriger avant de reprendre les pièces ?
 2. Suite : commencer la virole coupée en biais (D20), après lecture d'une source ?
 
-## En attente de réponse (série 26, vidéo pilote)
+## En attente de réponse (série 26, vidéos)
 
-1. Voix plus dynamique validée. Est-ce bien la B (`am_fenrir`), plutôt que le mélange A ?
-2. Sous-titres sur une ligne, au rythme de la voix : taille et vitesse conviennent-elles ?
-3. Produire les quatre autres vidéos sur ce modèle ?
+1. Sous-titres sur une ligne, au rythme de la voix : taille et vitesse conviennent-elles ?
+2. Les vidéos des poulies, de l'ellipse et du cylindre conviennent-elles ?
 
 ### Restées sans réponse (étape 13)
 

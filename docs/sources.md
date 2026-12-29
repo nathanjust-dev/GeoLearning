@@ -166,7 +166,7 @@ Aide en ligne de SolidWorks, consultée **par des résumés de recherche seuleme
 
 ## Vidéos courtes
 
-- Méthode de l'ellipse dans un rectangle : repérée dans des résultats de recherche, **aucune page lue** (sites bloqués par le réseau). Elle est à lire avant de créer le niveau. Le calcul confirme que les points sont sur l'ellipse.
-- Virole coupée en biais : chapitre 3 de Longfield à relire, Wikisource ayant refusé l'accès (trop de requêtes).
+- Méthode de l'ellipse dans un rectangle : repérée dans des résultats de recherche, **aucune page lue** (sites bloqués par le réseau, ou limitant les accès comme Wikimedia pour le manuel de French, 1911). Elle est à lire avant de créer le niveau. Le calcul confirme que les points sont sur l'ellipse.
+- Cylindre coupé en biais : Coey, [« Pipe on a Miter »](https://opentextbc.ca/patterndevelopment/chapter/pipe-on-a-miter/), **lu**. Vue de dessus partagée en 12, divisions rappelées sur la coupe, développé partagé en 12, hauteurs reportées, points joints à la règle souple. La vidéo prend la longueur par le calcul π × D (D3), et non en la partageant à la règle inclinée. Longfield, chapitre 3 : non relu, Wikisource ayant refusé l'accès.
 - Voix : [Kokoro](https://github.com/thewh1teagle/kokoro-onnx), modèle libre utilisé en local.
 - Tendances et règles des plateformes : **résumés de recherche seulement**, surtout des blogs marketing. Rien de fiable sur les vidéos de géométrie.

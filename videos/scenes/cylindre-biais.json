@@ -1,0 +1,131 @@
+{
+  "construction": "cylindre-biais",
+  "rotation": 90,
+  "controle": "cylindre",
+  "phrases": [
+    {
+      "en": "This flat wave | becomes a *perfect* | angled cut.",
+      "fr": "Cette vague plate devient une coupe en biais parfaite.",
+      "role": "accroche",
+      "roule": true,
+      "silence": 0.5
+    },
+    {
+      "en": "Start with | a slanted tube.",
+      "fr": "Pars d’un tube coupé en biais."
+    },
+    {
+      "en": "Mark twelve | equal points.",
+      "fr": "Marque douze points égaux.",
+      "gestes": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "cascade": 1.5,
+      "points": 0
+    },
+    {
+      "en": "Slide them | to the cut.",
+      "fr": "Fais-les glisser jusqu’à la coupe.",
+      "gestes": [
+        10,
+        11,
+        12,
+        13,
+        14
+      ],
+      "cascade": 1.2,
+      "points": 1
+    },
+    {
+      "en": "Unroll the tube | *flat.*",
+      "fr": "Déroule le tube à plat.",
+      "gestes": [
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28
+      ],
+      "cascade": 1.9
+    },
+    {
+      "en": "Carry each | height across.",
+      "fr": "Reporte chaque hauteur.",
+      "gestes": [
+        29,
+        30,
+        31,
+        32,
+        33,
+        34,
+        35
+      ],
+      "cascade": 1.9,
+      "points": 3
+    },
+    {
+      "en": "Join the dots. | *Hello, wave.*",
+      "fr": "Relie les points. Voici la vague.",
+      "gestes": [
+        36,
+        37,
+        38,
+        39
+      ],
+      "silence": 0
+    },
+    {
+      "en": "Now roll it | *back up.*",
+      "fr": "Maintenant, enroule-la.",
+      "roule": true,
+      "silence": 0.4
+    },
+    {
+      "role": "fin",
+      "en": "Follow for more. | Which shape next? | *Comment below.*",
+      "fr": "Abonne-toi pour la suite. Quelle forme ensuite ? Dis-le en commentaire."
+    }
+  ],
+  "publication": {
+    "youtube": {
+      "titre": "This Flat Wave Becomes a Perfect Angled Cut",
+      "description": "A flat wave rolls up into a tube with a clean angled cut. This is how metal workers plan it before cutting.\n\nThe flat length equals the distance around the tube.\nWhich shape should we draw next? Tell us in the comments.",
+      "hashtags": [
+        "#geometry",
+        "#satisfying",
+        "#metalwork",
+        "#engineering",
+        "#shorts"
+      ]
+    },
+    "tiktok": {
+      "titre": "This Flat Wave Becomes a Perfect Angled Cut",
+      "description": "Flat wave in, angled tube out. Which shape next?",
+      "hashtags": [
+        "#geometry",
+        "#satisfying",
+        "#metalwork",
+        "#engineering",
+        "#learnontiktok"
+      ]
+    }
+  }
+}

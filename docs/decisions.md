@@ -414,5 +414,12 @@ Les icônes et les visuels restent originaux : on s'inspire de l'organisation de
 | D136 | Cylindre coupé en biais | Vraie construction calculée dans `videos/`, à reprendre ensuite pour la pièce (D20). |
 | D137 | Ellipse par deux cercles | 24 points dans la vidéo, au lieu de 12 dans l'application : l'écart de la courbe passe de 0,64 à 0,07 mm pour une ellipse de 260 × 140 mm. |
 | D138 | Voix | Voix Kokoro `am_michael` (homme, américain). |
-| D139 | Dynamisme | La voix doit être plus dynamique. Réalisé par un débit de 1,12, une lecture exclamative et une voix plus vive, validé. Voix retenue : `am_fenrir` seule, à confirmer. |
+| D139 | Dynamisme | La voix doit être plus dynamique. Réalisé par un débit de 1,12, une lecture exclamative et une voix plus vive, validé. |
 | D140 | Sous-titres | Une seule ligne, plus gros, par groupes de mots qui apparaissent en même temps que la voix. |
+| D141 | Voix retenue | Voix A : mélange de `am_michael` et de `am_fenrir`. Remplace D138. |
+
+### Vidéos : réalisé, à valider par l'essai
+
+- **Cylindre coupé en biais** : la vague s'enroule en tube au début et à la fin. Chaque point de la tôle est placé par le calcul, sans changer les longueurs. Coupe à 45°, tôle sans épaisseur, joint sur le côté le plus court.
+- **Ellipse par deux cercles** : les deux cercles sont donnés, et non tracés, pour être visibles dès l'accroche.
+- **Figures denses** : les traits partent l'un après l'autre sans attendre la fin du précédent, pour tenir en moins de 30 s.

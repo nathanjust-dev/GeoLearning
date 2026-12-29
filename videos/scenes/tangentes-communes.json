@@ -1,0 +1,106 @@
+{
+  "trace": "tangentes-communes-ext",
+  "rotation": 90,
+  "controle": "tangence",
+  "phrases": [
+    {
+      "en": "Can you connect | these circles | *perfectly?*",
+      "fr": "Peux-tu relier ces cercles parfaitement ?",
+      "role": "accroche",
+      "silence": 0.3
+    },
+    {
+      "en": "Two wheels. | One tight belt.",
+      "fr": "Deux roues. Une courroie bien tendue."
+    },
+    {
+      "en": "Join the centers.",
+      "fr": "Relie les centres.",
+      "gestes": [
+        0
+      ]
+    },
+    {
+      "en": "Shrink the | big circle | by the | small one.",
+      "fr": "Réduis le grand cercle de la taille du petit.",
+      "gestes": [
+        1,
+        2
+      ]
+    },
+    {
+      "en": "Find the | *exact middle.*",
+      "fr": "Trouve le milieu exact.",
+      "gestes": [
+        3,
+        4,
+        5,
+        6,
+        7
+      ]
+    },
+    {
+      "en": "One more circle. | Watch it *cross.*",
+      "fr": "Un cercle de plus. Regarde-le croiser.",
+      "gestes": [
+        8
+      ],
+      "points": 1
+    },
+    {
+      "en": "Carry those points | to both wheels.",
+      "fr": "Reporte ces points sur les deux roues.",
+      "gestes": [
+        9,
+        10,
+        11,
+        12
+      ],
+      "points": 2,
+      "silence": 0.2
+    },
+    {
+      "en": "Now stretch | *the belt.*",
+      "fr": "Maintenant, tends la courroie.",
+      "gestes": [
+        13,
+        14
+      ],
+      "silence": 0.5
+    },
+    {
+      "en": "No gap. | *No overlap.*",
+      "fr": "Aucun vide. Aucun dépassement.",
+      "silence": 0.4
+    },
+    {
+      "role": "fin",
+      "en": "Follow for more. | Which shape next? | *Comment below.*",
+      "fr": "Abonne-toi pour la suite. Quelle forme ensuite ? Dis-le en commentaire."
+    }
+  ],
+  "publication": {
+    "youtube": {
+      "titre": "Can You Connect These Circles Perfectly?",
+      "description": "Two wheels, one tight belt, and no guessing. A few circles show exactly where the belt touches.\n\nEvery line is computed to be exact.\nWhich shape should we draw next? Tell us in the comments.",
+      "hashtags": [
+        "#geometry",
+        "#satisfying",
+        "#math",
+        "#engineering",
+        "#shorts"
+      ]
+    },
+    "tiktok": {
+      "titre": "Can You Connect These Circles Perfectly?",
+      "description": "Two wheels. One belt. Zero guessing. Which shape next?",
+      "hashtags": [
+        "#geometry",
+        "#satisfying",
+        "#math",
+        "#engineering",
+        "#learnontiktok"
+      ]
+    }
+  }
+}

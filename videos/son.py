@@ -62,8 +62,8 @@ def voix(demande, dossier):
     durees, mots = [], []
     for i, groupes in enumerate(demande["textes"]):
         texte = " ".join(groupes)
-        # Le point d'exclamation donne de l'élan à la voix ; le sous-titre garde le point.
-        a, sr = k.create(texte.replace(".", "!"), voice=timbre, speed=DEBIT, lang=langue)
+        # Le point d'exclamation donne de l'élan à la voix ; le sous-titre garde le point, et « ... » reste une attente.
+        a, sr = k.create(re.sub(r"(?<!\.)\.(?!\.)", "!", texte), voice=timbre, speed=DEBIT, lang=langue)
         assert sr == SR
         fort = np.flatnonzero(np.abs(a) > 0.01)
         a = a[max(0, fort[0] - SR // 50) : fort[-1] + SR // 12]
