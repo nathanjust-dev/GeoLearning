@@ -1,9 +1,15 @@
 # Questions ouvertes
 
-## En attente de réponse (série 25, après l'étape 15)
+## En attente de réponse (série 26, après le catalogue)
 
-1. Reste-t-il des fonctions à ajouter ou à corriger avant de reprendre les pièces ?
-2. Suite : commencer la virole coupée en biais (D20), après lecture d'une source ?
+1. Ordre : celui proposé en fin de [catalogue](pieces.md) convient-il ?
+2. Périmètre : faut-il ajouter la charpente et la serrurerie, ou la tuyauterie isométrique ?
+3. Pièces sans méthode : un livre français de traçage ou un professeur est-il accessible ?
+4. Manque-t-il des pièces vues en atelier ou en cours ?
+
+### Restée sans réponse (étape 15)
+
+- Reste-t-il des fonctions à ajouter ou à corriger avant de reprendre les pièces ?
 
 ### Restées sans réponse (étape 13)
 
@@ -20,7 +26,8 @@
 - Remettre l'ordre des niveaux et la fermeture des examens avant de donner l'application à des élèves (D111).
 - Source française à lire pour la médiatrice, la perpendiculaire, la parallèle et les angles (voir [sources.md](sources.md)).
 - Source d'atelier à lire pour les ovales, les raccordements et l'angle par la corde : les sites repérés sont bloqués par le réseau de la session.
-- Sources à trouver pour les pièces proposées sans référence (voir [pieces.md](pieces.md)).
+- Méthodes à trouver pour les 63 pièces « À lire » (voir [pieces.md](pieces.md)), dont toutes les hélices et vis.
+- Lire en entier la méthode de Kittredge pour chaque pièce retenue, et la comparer à Longfield ou Wikilivres.
 
 ## À confirmer par un professeur ou un chaudronnier
 
@@ -32,6 +39,7 @@
 - Pratique réelle en atelier pour reporter π × diamètre.
 - Position de la fibre neutre à retenir en cintrage et en pliage.
 - Ordre et niveau de difficulté des pièces du catalogue.
+- Noms français des pièces traduites de l'anglais ou de l'allemand (voir [pieces.md](pieces.md)).
 - Jeu de soudage au joint d'une virole : faut-il le déduire de la longueur développée ?
 - Plages de cotes réalistes pour chaque pièce. Pour la virole droite, valeurs provisoires : Ø 120 à 250, épaisseur 2 à 6, hauteur 80 à 200.
 - Contrôle d'un rectangle par ses diagonales : pratique réelle en atelier, au compas ou à la règle.

@@ -8,7 +8,7 @@ Elle vise tous les niveaux, surtout sur ordinateur, et à terme les écoles ayan
 
 _Section mise à jour à chaque changement._
 
-**Phase 3, étape 15 (les traits suivent quand une cote change) faite, à valider par l'essai du porteur du projet.**
+**Catalogue élargi à 179 pièces, avant d'en créer de nouvelles. Étape 15 (les traits suivent quand une cote change) faite, à valider par l'essai du porteur du projet.**
 
 ### Fait
 
@@ -39,11 +39,12 @@ _Section mise à jour à chaque changement._
 - Étape 14, calcul : les rayons donnés sont cotés sur la figure, et une cote peut être un calcul, comme `=RO-RQ`.
 - Étape 14, réussite : la figure juste passe en orange, comme sur le modèle.
 - Étape 15 : quand une cote change, les traits appuyés dessus suivent. Un trait qui perd son appui est signalé en rouge.
+- Catalogue : 179 pièces en 13 familles, dont 116 avec une méthode décrite dans une source accessible ([docs/pieces.md](docs/pieces.md)). Aucun code modifié.
 
 ### À faire ensuite
 
-1. Recueillir l'avis sur l'étape 15 et les réponses à la série 25 ([questions ouvertes](docs/questions-ouvertes.md)). Le porteur du projet veut finir les fonctions avant de continuer les pièces.
-2. Après accord, première pièce suivante : virole coupée en biais (D20), après lecture d'une source.
+1. Recueillir les réponses à la série 26 : ordre, périmètre et pièces à ajouter au catalogue ([questions ouvertes](docs/questions-ouvertes.md)), et l'avis sur l'étape 15.
+2. Après accord, première pièce suivante : virole coupée en biais (D20). Lire sa méthode en entier et proposer le déroulé avant de coder.
 
 ### Points signalés
 
@@ -53,6 +54,7 @@ _Section mise à jour à chaque changement._
 - Un trait ne suit que ce qui a été accroché au moment du tracé. Un rayon gardé ou retapé ne suit pas, sauf si l'élève lie les cotes (D129).
 - Une fois l'ordre remis, les pièces s'ouvrent après les examens de médiatrice, perpendiculaire et parallèle.
 - 32 méthodes sont déduites de sources lues, sans y figurer telles quelles : elles sont à confirmer par un professeur (liste dans [docs/sources.md](docs/sources.md)).
+- Catalogue : 63 pièces n'ont pas encore de méthode lue ou accessible, dont toutes les hélices et vis. Il faut un livre français de traçage ou un professeur.
 - Aucun relecteur du métier n'est identifié : voir les points à confirmer dans [docs/questions-ouvertes.md](docs/questions-ouvertes.md).
 
 ## Les documents

@@ -16,6 +16,20 @@ Les pièces et leurs sources sont dans [pieces.md](pieces.md). Chaque méthode u
 | [Pattern Development: Sheet Metal Level 1](https://opentextbc.ca/patterndevelopment/) (BCcampus, 2021, en anglais) | B. Coey | Tracés de base puis développés, pour la tôlerie | Chapitres « Bisect a Line », « Create a Perpendicular Line », « Create a Parallel Line », « Bisect an Angle », « Copy an Angle », « Create a Hexagon » et « Divide a Circle Into 12 Equal Parts » lus ; les autres restent à lire |
 | [The Elements of Euclid](https://en.wikisource.org/wiki/The_Elements_of_Euclid_for_the_Use_of_Schools_and_Colleges/Book_I), livre I (en anglais) | Euclide, éd. Todhunter | Propositions 1, 9, 11, 23 et 31 : triangle équilatéral, bissectrice, perpendiculaire, report d'angle, parallèle | Géométrie pure, sans pratique d'atelier |
 
+### Ajoutées pour le catalogue des pièces
+
+| Titre | Auteur | Apport | Limite |
+|---|---|---|---|
+| [The New Metal Worker Pattern Book](https://distantreader.org/stacks/trust/uc2/uc2_ark+=13960=t85h7ds71.txt) (David Williams, 1901, en anglais) | G. W. Kittredge | 218 problèmes de développé, avec la méthode de chacun | Titres de 216 problèmes lus ; méthodes à lire pièce par pièce. Texte numérisé avec des fautes, figures absentes : [autre copie](https://chestofbooks.com/crafts/metal/Metal-Pattern/index.html) |
+| [Sheet Metal Drafting, sommaire](https://en.wikisource.org/wiki/Sheet_metal_drafting/Contents) | E. M. Longfield | Sommaire complet, chapitre 16 compris | Chapitre 16 toujours non lu |
+| [Référentiel du BTS CRCI](https://sti.eduscol.education.fr/sites/eduscol.education.fr.sti/files/BTS_CRCI_-_Referentiel.pdf) | Éducation nationale | Coudes cylindriques et coniques, culottes, trémies, surfaces composées | Passages S2.5, S5.1 et S8.1 lus ; version en vigueur à vérifier |
+| [Référentiel du CAP Réalisation en chaudronnerie industrielle](https://sti.eduscol.education.fr/sites/eduscol.education.fr.sti/files/CAP_Realisation_en_chaudronnerie_industrielle_-_Referentiel.pdf) | Éducation nationale | Développement des éléments « qui ne nécessitent pas d'épure intermédiaire » | Passages sur le développement lus ; un CAP plus récent existe (RICS, arrêté de 2017) |
+| [Abwicklung von Blechkörpern](https://d-nb.info/920210252/04) (Vieweg, en allemand) | A. Böge | Table des matières : coudes, piquages, culottes, sphères, vis | Table des matières seulement |
+| [Programme du stage TRA1](https://www.isgroupe.com/hubfs/FP-Fichiers/FP-%20pages%20%C3%A0%20pages/4%20-%20Pratique%20du%20soudage/TRA1%20-%20Tra%C3%A7age.pdf) | ISGroupe | Pièces enseignées en formation continue | Programme, sans méthode |
+
+Listes de pièces de logiciels, lues en ligne, sans méthode de tracé : [Solutrace](https://www.solutrace.com/modules), [Trace-Tôle](https://outilsurmesure.fr/chaudronnerie/), [Unfoldo](https://unfoldo.com/), [Planichapa](https://planichapa.com/en/pecas), [Plate 'n' Sheet](https://www.asvic.com.au/products/Plate-n-Sheet-314.htm).
+[LITIO](https://www.litio.si/standard_patterns.php) et [CaldereriaOnLine](https://www.caldereriaonline.com/en/Sheet-Metal-Patterns-Online) ont été lus aussi, mais ne donnent que des catégories.
+
 ## Méthodes utilisées
 
 | Niveau | Méthode | Source |
@@ -152,7 +166,18 @@ Titres et auteurs issus de résultats de recherche : ne pas s'y référer pour u
 | [Sheet-metal pattern drafting and shop problems](https://upload.wikimedia.org/wikipedia/commons/f/f0/Sheet-metal_pattern_drafting_and_shop_problems,_(IA_sheetmetalpatter00daug).pdf) (en anglais) | À vérifier | Coudes, transitions ; téléchargement refusé, trop de requêtes |
 | [Cours en ligne de traçage](https://travail-industrie.com/nos-formations/formation-chaudronnier-metier-tracage-formage/module/2/chapitre/1) | travail-industrie.com | Méthodes et fibre neutre, à recouper |
 
-Reste à trouver : le référentiel complet du CAP.
+Ajoutés pour le catalogue, **vus par des résumés de recherche seulement** :
+
+| Titre | Auteur | Intérêt attendu | Accès |
+|---|---|---|---|
+| [Tratado de trazados y desarrollos de calderería](https://www.marcombo.com/tratado-de-trazados-y-desarrollos-de-caldereria-9788426715579/) (Marcombo, 2010, en espagnol) | E. Díaz Díaz | Intersections, trémies, sphère, hélice | Lecture automatique refusée |
+| [Logitrace](https://www.demlog.com/logitrace/logitrace.html) | Demlog | Liste de figures numérotées | Site non joignable |
+| [Traçage des constructions métalliques, planches](https://gallica.bnf.fr/ark:/12148/bpt6k65673416/texteBrut) (Dunod, 1926) | C. Bottieau | Source française ancienne : cônes et tubulures sur cylindre, coude conique | Gallica refuse la lecture automatique ; à ouvrir dans un navigateur |
+| [Die Blechabwicklungen](https://link.springer.com/book/10.1007/978-3-662-06636-2) (Springer, en allemand) | J. Jaschke | Recueil de développés | Non consulté |
+
+Coey : le site répond maintenant par une page de contrôle anti-robot. Ses chapitres de développés restent à lire.
+
+Reste à lire : le référentiel complet du CAP en vigueur.
 
 ## Interface (phase 3)
 

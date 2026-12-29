@@ -25,6 +25,7 @@ Chaque étape se termine par un arrêt : bilan, essai, questions. La suivante ne
 | 13. Interface spacieuse | Dessin en plein écran et volets flottants, modèle « À obtenir », cotes tapées au clavier, trait fort non exigé (série 22) | Faite, retours traités à l'étape 14 |
 | 14. Cotes, liens et calcul | Cotes modifiables et liées, réduction aux croisements, cotation, calcul pendant le tracé, figure réussie en couleur (série 23) | Faite, conseils validés (série 24) |
 | 15. Traits qui suivent | Les traits appuyés sur une cote modifiée se replacent, appui perdu signalé (série 24) | Faite, copiée sur `main` avec les étapes 12 à 14 (série 25), à valider par l'essai |
-| Suite | Pièces, à partir de la virole coupée en biais (D20) | À découper |
+| Catalogue | Répertoire élargi à 179 pièces, avant d'en créer : [pieces.md](pieces.md) (série 26) | Fait, ordre et périmètre à valider |
+| Suite | Pièces, à partir de la virole coupée en biais (D20) | À découper après accord sur l'ordre |
 
 La tangente, le centre d'un arc et le raccordement, prévus à part, ont été faits avec l'étape 12. Une source est lue et notée avant de créer chaque niveau.

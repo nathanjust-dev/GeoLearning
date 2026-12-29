@@ -403,3 +403,9 @@ Les icônes et les visuels restent originaux : on s'inspire de l'organisation de
 | N° | Sujet | Décision |
 |---|---|---|
 | D132 | Branche principale | Les étapes 12 à 15 sont copiées sur `main`. |
+
+## Série 26 : le catalogue avant les pièces
+
+| N° | Sujet | Décision |
+|---|---|---|
+| D133 | Catalogue | Avant de créer de nouvelles pièces, en répertorier le plus possible, des piquages de base aux réalisations complexes, à partir de nombreuses sources. Voir [pieces.md](pieces.md). Complète D27. |
