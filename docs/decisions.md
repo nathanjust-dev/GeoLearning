@@ -422,4 +422,5 @@ Les icônes et les visuels restent originaux : on s'inspire de l'organisation de
 
 - **Cylindre coupé en biais** : la vague s'enroule en tube au début et à la fin. Chaque point de la tôle est placé par le calcul, sans changer les longueurs. Coupe à 45°, tôle sans épaisseur, joint sur le côté le plus court.
 - **Ellipse par deux cercles** : les deux cercles sont donnés, et non tracés, pour être visibles dès l'accroche.
+- **Ellipse dans un rectangle** : 67e niveau de « Tracés complexes », en apprentissage et en examen. Le rectangle et ses axes sont donnés. Les divisions se font avec une longueur imposée. La courbe passe par 16 points, à 0,11 mm au plus de l'ellipse exacte.
 - **Figures denses** : les traits partent l'un après l'autre sans attendre la fin du précédent, pour tenir en moins de 30 s.

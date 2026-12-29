@@ -279,6 +279,16 @@ const CONTROLES: Record<string, Controle> = {
     const [C, a, b] = [pt(p, 'C'), distance(pt(p, 'C'), pt(p, 'A')), distance(pt(p, 'C'), pt(p, 'B'))]
     suit(r, (q) => (Math.hypot((q.x - C.x) / a, (q.y - C.y) / b) - 1) * b, 0.6)
   },
+  'ellipse-rectangle': (p, r) => {
+    const [C, a, b] = [pt(p, 'C'), distance(pt(p, 'C'), pt(p, 'A')), distance(pt(p, 'C'), pt(p, 'B'))]
+    points(r).forEach(surEllipse(C, a, b))
+    expect(points(r).length).toBe(17)
+    suit(r, (q) => (Math.hypot((q.x - C.x) / a, (q.y - C.y) / b) - 1) * b, 0.2)
+    // L'ellipse touche les quatre côtés du rectangle, sans en sortir.
+    const cotesDonnes = p.donnes.flatMap((t) => (t.type === 'segment' ? [t.a, t.b] : []))
+    egal(Math.max(...cotesDonnes.map((q) => q.x - C.x)), a)
+    egal(Math.max(...cotesDonnes.map((q) => q.y - C.y)), b)
+  },
   'ellipse-foyers': (p, r) => {
     points(r).forEach((q) =>
       egal(distance(q, pt(p, 'F')) + distance(q, pt(p, 'F′')), distance(pt(p, 'A'), pt(p, 'A′'))),

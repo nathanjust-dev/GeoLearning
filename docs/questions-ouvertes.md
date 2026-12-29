@@ -8,7 +8,8 @@
 ## En attente de réponse (série 26, vidéos)
 
 1. Sous-titres sur une ligne, au rythme de la voix : taille et vitesse conviennent-elles ?
-2. Les vidéos des poulies, de l'ellipse et du cylindre conviennent-elles ?
+2. Les cinq vidéos conviennent-elles ?
+3. Niveau « Ellipse dans un rectangle » : 4 divisions par demi-axe, soit 16 points. Est-ce le bon dosage ?
 
 ### Restées sans réponse (étape 13)
 

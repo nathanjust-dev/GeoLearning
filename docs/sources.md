@@ -87,6 +87,7 @@ Les mêmes sources sont affichées à l'élève à la fin de chaque niveau. « D
 | Trou oblong | Euclide, III.18 | **Déduite**, à confirmer |
 | Plaque à coins arrondis | Euclide, III.18 et I.46 | **Déduite**, à confirmer |
 | Ellipse par deux cercles | Encyclopædia Britannica, 1911, « Ellipse », construction 1 (b) | Décrite dans la source |
+| Ellipse dans un rectangle | Kittredge, *The New Metal Worker Pattern Book*, « The Ellipse », § 71 | Décrite dans la source |
 | Ellipse par ses foyers | Encyclopædia Britannica, 1911, « Ellipse », propriété des foyers et construction 2 | **Déduite**, à confirmer |
 | Ellipse approchée par quatre arcs | Encyclopædia Britannica, 1911, « Ellipse », construction 4 | Décrite dans la source |
 | Ovale de longueur donnée | Euclide, I.1 et III.11 | **Déduite**, à confirmer |
@@ -113,6 +114,7 @@ Documents ajoutés pour cette étape, **lus** pour les passages cités :
 - Euclide, *Éléments*, édition Todhunter (Wikisource, en anglais) : livres I à IV et VI.
 - Coey, *Pattern Development: Sheet Metal Level 1* (BCcampus, en anglais) : tracés de base.
 - [Encyclopædia Britannica, 1911](https://en.wikisource.org/wiki/1911_Encyclop%C3%A6dia_Britannica) (Wikisource, en anglais) : articles « Ellipse », « Parabola », « Hyperbola », « Spiral », « Arch ».
+- Kittredge, *The New Metal Worker Pattern Book* ([chapitre « The Ellipse », partie 3](https://chestofbooks.com/crafts/metal/Metal-Pattern/The-Ellipse-Part-3.html), en anglais) : texte des § 70 et 71, sans les figures. C'est un manuel de tôlerie. Il décrit aussi l'ellipse par deux cercles.
 
 **Non lus** : les manuels de dessin de `draftingmanuals.tpub.com`, `etc.usf.edu`, `gutenberg.org` et `archive.org`, ainsi que Wikipédia, sont bloqués par le réseau de la session. Il manque donc une source d'atelier pour les ovales, les raccordements et l'angle tracé par la corde. La formule de la corde, 2 × R × sin(angle ÷ 2), n'a été vue que dans des résumés de recherche, puis contrôlée par le calcul.
 

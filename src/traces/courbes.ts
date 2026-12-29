@@ -1,5 +1,5 @@
 import { arc, courbe, distance, segment, type Point } from '../geometrie/traits'
-import { arcPar, cap, cc, dd, entre, pol, type Plan } from './plan'
+import { arcPar, cap, cc, cotes, dd, entre, pol, type Plan } from './plan'
 import type { Hasard, Trace } from './registre'
 
 const COURBE = 'Outil Courbe : cliquez les points dans l’ordre, avec le carré vert, puis terminez par un double-clic.'
@@ -80,6 +80,83 @@ export const OVALES: Trace[] = [
       )
       const tour = [A2, E(30), E(60), B, E(120), E(150), A, E(210), E(240), B2, E(300), E(330), A2]
       p.tracer(courbe(tour))
+    },
+  },
+  {
+    id: 'ellipse-rectangle',
+    nom: 'Ellipse dans un rectangle',
+    description: 'Des droites seulement, puis la courbe.',
+    enonce:
+      'Construisez l’ellipse inscrite dans le rectangle, dont AA′ et BB′ sont les axes, en croisant des droites.',
+    retenir:
+      'Les droites de même numéro, menées des deux bouts du petit axe, se croisent sur l’ellipse. Plus il y a de divisions, plus la courbe est facile à tracer.',
+    source: 'Kittredge, The New Metal Worker Pattern Book, « The Ellipse », § 71',
+    construire(h, p) {
+      const C = { x: 210, y: 148 }
+      const [a, b] = [4 * h(32, 30, 34), 4 * h(18, 16, 20)]
+      const { A, A2, B, B2 } = axes(p, C, a, b)
+      const coins = [
+        { x: C.x - a, y: C.y - b },
+        { x: C.x + a, y: C.y - b },
+        { x: C.x + a, y: C.y + b },
+        { x: C.x - a, y: C.y + b },
+      ]
+      for (const c of cotes(coins)) p.donner(c)
+      p.precision = `CA mesure ${a} mm et CB mesure ${b} mm.`
+      // Numéros 1, 2, 3 comptés à partir de A ou de A′, sur l'axe comme sur le petit côté.
+      const N = [1, 2, 3]
+      const axe = (n: number, cote: number): Point => ({ x: C.x + cote * a * (1 - n / 4), y: C.y })
+      const bord = (n: number, cote: number, s: number): Point => ({ x: C.x + cote * a, y: C.y - (s * b * n) / 4 })
+      p.etape(
+        'Les divisions',
+        'Partagez CA, CA′ et chaque moitié des petits côtés en 4 parties égales. Numérotez-les à partir de A et de A′.',
+        'Combien mesure une partie sur l’axe, et combien sur le petit côté ?',
+        `Outil Segment avec une longueur imposée : ${a / 4} mm par partie sur l’axe, ${b / 4} mm par partie sur les petits côtés. Un petit trait marque chaque division.`,
+      )
+      const marque = (q: Point, direction: number) =>
+        p.geste(segment(pol(q, 4, direction), pol(q, -4, direction)), [C], true)
+      for (const cote of [-1, 1]) {
+        for (const n of N) marque(axe(n, cote), 90)
+        for (const s of [1, -1]) for (const n of N) marque(bord(n, cote, s), 0)
+      }
+      p.construire(...[-1, 1].flatMap((c) => N.flatMap((n) => [axe(n, c), bord(n, c, 1), bord(n, c, -1)])))
+      const moitie = (s: number) => {
+        const [pres, loin] = s > 0 ? [B, B2] : [B2, B]
+        const points = [-1, 1].flatMap((cote) => N.map((n) => dd(pres, bord(n, cote, s), loin, axe(n, cote))))
+        const [nomPres, nomLoin] = s > 0 ? ['B', 'B′'] : ['B′', 'B']
+        p.etape(
+          s > 0 ? 'La moitié du haut' : 'La moitié du bas',
+          `Joignez ${nomPres} aux divisions des petits côtés situées ${s > 0 ? 'en haut' : 'en bas'}. Menez ensuite de ${nomLoin} une droite par chaque division de l’axe, jusqu’à la droite de même numéro.`,
+          'Quelles droites se croisent sur l’ellipse ?',
+          `La droite de ${nomPres} vers la division 1 du côté et celle de ${nomLoin} par la division 1 de l’axe se croisent sur l’ellipse. Même chose pour 2 et 3.`,
+        )
+        for (const cote of [-1, 1]) for (const n of N) p.ligne(pres, bord(n, cote, s))
+        ;[-1, 1].forEach((cote, i) =>
+          N.forEach((n, j) => p.geste(segment(loin, entre(loin, points[3 * i + j]!, 1.03)), [loin, axe(n, cote)])),
+        )
+        p.construire(...points)
+        return points
+      }
+      const [haut, bas] = [moitie(1), moitie(-1)]
+      p.etape(
+        'L’ellipse',
+        'Tracez l’ellipse par les douze points et par A, B, A′ et B′.',
+        'En quels points l’ellipse touche-t-elle le rectangle ?',
+        COURBE.replace('par un double-clic', 'en cliquant de nouveau le premier'),
+      )
+      p.tracer(
+        courbe([
+          A,
+          ...haut.slice(0, 3),
+          B,
+          ...haut.slice(3).reverse(),
+          A2,
+          ...bas.slice(3),
+          B2,
+          ...bas.slice(0, 3).reverse(),
+          A,
+        ]),
+      )
     },
   },
   {
