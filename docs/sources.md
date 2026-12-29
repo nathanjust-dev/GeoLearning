@@ -42,6 +42,7 @@ Listes de pièces de logiciels, lues en ligne, sans méthode de tracé : [Solutr
 | Angle de 60° | Rayon reporté sur son propre arc, soit un triangle équilatéral | Euclide, I.1, **lu**. Coey, « Create a Hexagon », **lu** : le rayon reporté sur le cercle donne des secteurs de 60°. |
 | Virole droite, calcul | Longueur développée = π × diamètre de fibre neutre, prise au milieu de l'épaisseur | Principe du calcul à la fibre neutre : Concours général TCI 2021, question 24, **lue**. Calcul π × D puis report : Wikilivres, **lu**. La position au milieu de l'épaisseur est la décision D8, **à confirmer par un professeur**. |
 | Virole droite, tracé | Rectangle : longueur développée, perpendiculaires, hauteur, contrôle par les diagonales | Déroulé validé par le porteur du projet (D31). **Aucune source lue** ne décrit encore ce contrôle par les diagonales : à trouver ou à confirmer par un professeur. |
+| Virole coupée en biais (pas encore codée) | Cercle divisé en 12, génératrices menées jusqu'à la coupe, longueur développée divisée en 12, hauteurs reportées, points reliés par une courbe | Wikilivres, « Cylindre droit », **lu en entier**. Longfield, article 25 « The Scoop », **lu en entier**. Kittredge, problèmes 31 et 38, **lus en entier** (texte seul, sans les figures). Les trois donnent la même méthode ; les écarts sont notés plus bas. |
 
 ### Étape 12 : 72 constructions
 
@@ -145,6 +146,14 @@ La justesse de la construction est aussi vérifiée par le calcul dans les tests
 - Wikilivres : calculer π × D, puis diviser cette longueur par 12.
 
 La décision D3 (calcul, puis report) correspond à la seconde approche.
+
+**Virole coupée en biais**
+
+- Hauteurs : Kittredge et Longfield les projettent d'équerre depuis la vue vers le développé, placé en face. Wikilivres reporte la longueur de chaque génératrice.
+- Divisions : Longfield reporte les divisions du cercle. Wikilivres calcule π × D ÷ 12. La seconde suit D3 et évite l'erreur des cordes, vue dans le niveau « Report de cordes ».
+- Joint : Wikilivres conseille la génératrice la plus courte, pour une soudure plus courte. Kittredge et Longfield ne justifient pas leur choix dans le texte lu.
+- Nombre de divisions : 12 chez Longfield et Wikilivres, qui juge 12 suffisant jusqu'à Ø 100. « Un nombre commode » chez Kittredge.
+- Épaisseur : aucune des trois n'en tient compte pour cette pièce.
 
 **Épaisseur**
 

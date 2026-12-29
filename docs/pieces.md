@@ -306,9 +306,9 @@ Les logiciels prouvent qu'une pièce est demandée en atelier. Ils ne montrent p
 - **Tuyauterie isométrique** : changements de direction, coudes orientés (11 modules chez Solutrace). C'est du calcul de longueurs, pas du développé.
 - **Corniches, toitures et arcs d'architecture** : une grande partie de Kittredge. C'est de l'ornement de façade, éloigné de la chaudronnerie.
 
-## Ordre proposé pour la suite
+## Ordre de la suite
 
-À valider. Chaque pièce reprend la méthode de la précédente et ajoute une seule difficulté.
+Validé (décision D134). Chaque pièce reprend la méthode de la précédente et ajoute une seule difficulté.
 
 1. Virole coupée en biais (A2), déjà choisie par D20
 2. Coude à 2 éléments (C1), puis à plusieurs éléments (C3 à C5)

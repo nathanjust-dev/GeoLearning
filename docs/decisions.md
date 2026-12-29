@@ -409,3 +409,4 @@ Les icônes et les visuels restent originaux : on s'inspire de l'organisation de
 | N° | Sujet | Décision |
 |---|---|---|
 | D133 | Catalogue | Avant de créer de nouvelles pièces, en répertorier le plus possible, des piquages de base aux réalisations complexes, à partir de nombreuses sources. Voir [pieces.md](pieces.md). Complète D27. |
+| D134 | Ordre des pièces | Celui proposé en fin de [catalogue](pieces.md) est validé, en commençant par la virole coupée en biais. Niveaux de difficulté toujours à confirmer par un professeur. Remplace l'ordre de D34. |

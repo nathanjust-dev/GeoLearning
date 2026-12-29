@@ -8,7 +8,7 @@ Elle vise tous les niveaux, surtout sur ordinateur, et à terme les écoles ayan
 
 _Section mise à jour à chaque changement._
 
-**Catalogue élargi à 179 pièces, avant d'en créer de nouvelles. Étape 15 (les traits suivent quand une cote change) faite, à valider par l'essai du porteur du projet.**
+**Ordre des pièces validé. Méthode de la virole coupée en biais lue, déroulé proposé, à valider avant de coder. Étape 15 (les traits suivent quand une cote change) faite, à valider par l'essai du porteur du projet.**
 
 ### Fait
 
@@ -39,12 +39,13 @@ _Section mise à jour à chaque changement._
 - Étape 14, calcul : les rayons donnés sont cotés sur la figure, et une cote peut être un calcul, comme `=RO-RQ`.
 - Étape 14, réussite : la figure juste passe en orange, comme sur le modèle.
 - Étape 15 : quand une cote change, les traits appuyés dessus suivent. Un trait qui perd son appui est signalé en rouge.
-- Catalogue : 179 pièces en 13 familles, dont 116 avec une méthode décrite dans une source accessible ([docs/pieces.md](docs/pieces.md)). Aucun code modifié.
+- Catalogue : 179 pièces en 13 familles, dont 116 avec une méthode décrite dans une source accessible ([docs/pieces.md](docs/pieces.md)). Aucun code modifié. Ordre validé (D134).
+- Virole coupée en biais : méthode lue dans trois sources concordantes ([docs/sources.md](docs/sources.md)). Rien n'est encore codé.
 
 ### À faire ensuite
 
-1. Recueillir les réponses à la série 26 : ordre, périmètre et pièces à ajouter au catalogue ([questions ouvertes](docs/questions-ouvertes.md)), et l'avis sur l'étape 15.
-2. Après accord, première pièce suivante : virole coupée en biais (D20). Lire sa méthode en entier et proposer le déroulé avant de coder.
+1. Recueillir l'accord sur le déroulé de la virole coupée en biais et les réponses à la série 27 ([questions ouvertes](docs/questions-ouvertes.md)).
+2. Après accord, étape 16 : la coder en apprentissage et en examen.
 
 ### Points signalés
 
