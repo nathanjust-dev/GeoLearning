@@ -1389,3 +1389,22 @@ header {
 .ligne-arbre .lien .icone {
   color: var(--vif);
 }
+
+/* --- Trait qui a perdu son appui (décision D128) --- */
+
+.perdus .trait {
+  stroke: var(--alerte);
+  stroke-width: 2.4;
+  stroke-dasharray: none;
+}
+
+.alerte-appui,
+.appui-perdu strong {
+  color: var(--alerte);
+  font-weight: 700;
+}
+
+.alerte-appui {
+  flex: none;
+  padding: 0 0.3rem;
+}

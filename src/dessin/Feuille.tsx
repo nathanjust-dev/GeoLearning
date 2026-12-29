@@ -14,6 +14,7 @@ import { estDejaTrace } from '../geometrie/fusion'
 import { bouts } from '../geometrie/prolonger'
 import {
   EPSILON,
+  TOUR,
   cercle,
   courbe,
   distance,
@@ -59,6 +60,7 @@ import { ecartTrait } from './gestes'
 import { AngleDroit, Bulle, GuideAngle, GuideCercle, GuideDroit, Marque } from './Guides'
 import { BoutonIcone, Icone } from './Icone'
 import { MenuContextuel, type ActionMenu } from './MenuContextuel'
+import { appuyer, appuyerEquerre, estLibre, type Appui, type Ecart, type Suivi } from './suivi'
 import { coter, delier, lier, reduire, rendreEntier, viserReduction } from './modifier'
 import { TraitCrayon } from './TraitCrayon'
 import type { Dessin } from './useDessin'
@@ -96,6 +98,9 @@ interface Trace {
   survoles: readonly Point[]
   /** Cote tapée au clavier avant le clic suivant (décision D121). */
   frappe?: string
+  /** Rayon tapé ou imposé au second clic de l'outil Arc, et l'ouverture reportée s'il en vient. */
+  impose?: boolean
+  ecart?: Ecart
   /** Chiffres tapés avec Maj ou au pavé numérique : « - » est alors un vrai signe, même sur un clavier français. */
   litteral?: boolean
 }
@@ -375,7 +380,7 @@ export function Feuille({
   const [saisie, setSaisie] = useState<Poignee | null>(null)
 
   /** Longueur ou rayon à reporter. `mm` garde la valeur exacte, `texte` ce qui est écrit. */
-  const [longueur, setLongueur] = useState<{ texte: string; mm: number | null }>({ texte: '', mm: null })
+  const [longueur, setLongueur] = useState<{ texte: string; mm: number | null; ecart?: Ecart }>({ texte: '', mm: null })
   const [impose, setImpose] = useState(false)
   /** Un cercle se cote par son rayon ou son diamètre, avec la touche Tab. */
   const [diametre, setDiametre] = useState(false)
@@ -410,6 +415,7 @@ export function Feuille({
   /** Bouton enfoncé pendant un tracé. `fini` : ce clic a déjà terminé quelque chose. */
   const appui = useRef<{ ecran: Point; bouge: boolean; fini: boolean } | null>(null)
 
+  const donnes = useMemo(() => donnees.points.map((q) => q.position), [donnees])
   const fixes = useMemo(() => [...donnees.traits, ...(donnees.lignes ?? []).map((l) => l.trait)], [donnees])
   const tous = useMemo(() => [...fixes, ...traits], [fixes, traits])
   /** Points placés et centres : on s'y accroche, mais ils ne prouvent aucune construction (D103, D105). */
@@ -642,7 +648,14 @@ export function Feuille({
   // --- Cotes et liens (décisions D122 et D123) -------------------------------------------
 
   const ligneNumero = (numero: number | null) => arbre.lignes.find((l) => l.numero === numero)
-  const changerCote = (numero: number, mm: number) => enregistrer(coter(arbre, numero, mm, fixes))
+  function changerCote(numero: number, mm: number) {
+    // Les traits se déplacent : un tracé commencé, une référence d'équerre ou une mesure seraient périmés.
+    setTrace(null)
+    setBase(null)
+    setMesuree(null)
+    setAngleMesure(null)
+    enregistrer(coter(arbre, numero, mm, fixes))
+  }
 
   /** Montre la cote d'un trait de l'élève et ouvre sa case. */
   function ouvrirCote(numero: number) {
@@ -698,14 +711,14 @@ export function Feuille({
   /** En géométrie de base, le cadenas ne garde qu'un rayon (D13). Une cote tapée reste possible (D121). */
   const longueurDroite = outilsPieces ? imposee : tapee
 
-  function viserAvecOutil(p: Point, v: Vue, angle: number): Visee {
+  function viserAvecOutil(p: Point, v: Vue, angle: number): Visee & { vise?: Point } {
     const rayon = ACCROCHAGE / v.zoom
     const [a, debut] = trace?.points ?? []
-    const imposer = (vise: Visee, l: number | null): Visee =>
+    const imposer = (vise: Visee, l: number | null): Visee & { vise?: Point } =>
       l === null || !a
         ? vise
         : distance(a, vise.point) > EPSILON
-          ? { ...vise, point: aLongueur(a, vise.point, l) }
+          ? { ...vise, point: aLongueur(a, vise.point, l), vise: vise.point }
           : // Cote validée sans bouger la souris : le trait part vers la droite.
             tapee === null
             ? vise
@@ -755,8 +768,57 @@ export function Feuille({
     return null
   }
 
+  /** Ouverture prise entre deux points et imposée au tracé en cours. */
+  const reporte = impose && tapee === null ? longueur.ecart : undefined
+
+  // --- Appuis notés au moment du tracé, pour que le trait suive si une cote change (décision D128)
+
+  const appuyerEn = (p: Point) => appuyer(arbre, p, fixes, donnes)
+
+  function suiviDe({ point, repere, vise = point }: Visee & { vise?: Point }, t: Trait): Suivi | undefined {
+    const [a, debut] = trace?.points ?? []
+    const ecart = trace?.ecart ?? reporte
+    const libre = (pos: Point): Appui => ({ ancre: { sorte: 'fixe', libre: true }, pos })
+    if (t.type === 'arc') {
+      // Un cercle posé d'un clic, avec un rayon imposé, n'a que son centre.
+      if (!a) return { type: 'rond', centre: appuyerEn(t.centre), ecart }
+      const par =
+        outil === 'arc' ? (trace!.impose ? null : appuyerEn(debut!)) : tapee === null ? appuyerEn(point) : null
+      const fins = outil === 'arc' && t.etendue < TOUR ? [appuyerEn(bouts(t)[0]), appuyerEn(bouts(t)[1])] : []
+      return {
+        type: 'rond',
+        centre: appuyerEn(a),
+        ecart: outil === 'arc' ? trace!.ecart : undefined,
+        par: par && !estLibre(par) ? par : undefined,
+        bouts: fins.filter((b) => !estLibre(b)),
+      }
+    }
+    if (!a) return undefined
+    if (outil === 'perpendiculaire' && base) {
+      return {
+        type: 'droit',
+        de: appuyerEn(a),
+        vers: appuyerEquerre(arbre, a, point, base, fixes),
+        longueur: longueurDroite !== null,
+        ecart: longueurDroite !== null ? ecart : undefined,
+      }
+    }
+    // Aligné sur un point survolé : c'est ce point qui donne la direction, pas la fin du trait.
+    const cible = repere ?? vise
+    return {
+      type: 'droit',
+      de: appuyerEn(a),
+      vers: distance(a, cible) > EPSILON ? appuyerEn(cible) : libre(point),
+      longueur: outil === 'segment' && longueurDroite !== null,
+      ecart: outil === 'segment' && longueurDroite !== null ? ecart : undefined,
+      cadre: outil === 'droite' ? [donnees.largeur, donnees.hauteur] : undefined,
+    }
+  }
+
   function finirCourbe(passe: readonly Point[]) {
-    enregistrer(ajouterLigne(arbre, [courbe(passe, crayon)], 'courbe'))
+    enregistrer(
+      ajouterLigne(arbre, [courbe(passe, crayon)], 'courbe', { type: 'points', points: passe.map(appuyerEn) }),
+    )
     setTrace(null)
   }
 
@@ -768,9 +830,10 @@ export function Feuille({
       return true
     }
     const angle = angleVers(libre, v)
-    const { point } = viserAvecOutil(libre, v, angle)
+    const visee = viserAvecOutil(libre, v, angle)
+    const { point } = visee
     if (outil === 'point') {
-      const avec = ajouterPoint(arbre, point)
+      const avec = ajouterPoint(arbre, point, appuyerEn(point))
       if (avec !== arbre) enregistrer(avec)
       return true
     }
@@ -790,7 +853,7 @@ export function Feuille({
     const traces = resultat(point, v, angle)
     if (traces) {
       if (traces.some((t) => !estDejaTrace(traits, t))) {
-        enregistrer(ajouterLigne(arbre, traces, GENRES[outil]))
+        enregistrer(ajouterLigne(arbre, traces, GENRES[outil], suiviDe(visee, traces[0]!)))
       }
       const premier = traces[0]!
       // Le dernier rayon reste disponible, comme un compas gardé ouvert (décision D11). Il ne remplace
@@ -808,7 +871,7 @@ export function Feuille({
     }
     if (a && outil === 'mesurer') {
       setMesuree({ a, b: point })
-      retenir(distance(a, point))
+      retenir(distance(a, point), [appuyerEn(a), appuyerEn(point)])
       setTrace(null)
       return true
     }
@@ -816,11 +879,16 @@ export function Feuille({
     setMesuree(null)
     setAngleMesure(null)
     setParcouru(0)
-    setTrace({ points: [...(trace?.points ?? []), point], survoles: [] })
+    setTrace({
+      points: [...(trace?.points ?? []), point],
+      survoles: [],
+      impose: !!a && imposee !== null,
+      ecart: a && reporte,
+    })
     return false
   }
 
-  const retenir = (mm: number) => setLongueur({ texte: arrondi(mm), mm })
+  const retenir = (mm: number, ecart?: Ecart) => setLongueur({ texte: arrondi(mm), mm, ecart })
 
   function commencer(e: PointerEvent<SVGSVGElement>) {
     if (!vue || glisse.current) return
@@ -1177,6 +1245,14 @@ export function Feuille({
                     )}
                   </g>
                 )}
+                <g className="perdus" data-testid="perdus">
+                  {lignesVisibles(arbre)
+                    .filter((l) => l.perdu)
+                    .flatMap((l) => l.morceaux)
+                    .map((t, i) => (
+                      <TraitCrayon key={i} trait={t} zoom={vue.zoom} />
+                    ))}
+                </g>
                 <g className="selection" data-testid="selection">
                   {lignesVisibles(arbre)
                     .filter(enVue)

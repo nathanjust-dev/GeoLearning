@@ -14,6 +14,9 @@ const ICONES: Record<Genre, NomIcone> = {
   point: 'point',
 }
 
+const APPUI_PERDU =
+  'Avec la nouvelle cote, ce trait n’a plus son appui : le croisement dont il partait n’existe plus. Il reste à son ancienne place. Changez la cote ou annulez.'
+
 /** Arbre de construction : un geste par ligne, et la barre de reprise (décision D88). */
 export function VoletArbre(props: {
   arbre: Arbre
@@ -150,6 +153,11 @@ export function VoletArbre(props: {
                   {nom}
                 </button>
               )}
+              {l.perdu && (
+                <span className="alerte-appui" role="img" aria-label="Appui perdu" title={APPUI_PERDU}>
+                  !
+                </span>
+              )}
               {cote && renomme !== l.numero && cotee === l.numero && (
                 <ChampCote
                   nom={`Cote de ${nom}`}
@@ -200,6 +208,11 @@ export function VoletArbre(props: {
         })}
       </ul>
       {arbre.lignes.length === 0 && <p>Vos traits apparaîtront ici, dans l’ordre où vous les tracez.</p>}
+      {arbre.lignes.some((l) => l.perdu) && (
+        <p className="appui-perdu">
+          <strong>!</strong> {APPUI_PERDU}
+        </p>
+      )}
       {reprise < arbre.lignes.length && (
         <p>Les traits sous la barre sont en attente : ils ne comptent pas dans la vérification.</p>
       )}

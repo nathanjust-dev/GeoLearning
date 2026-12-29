@@ -380,3 +380,20 @@ Les icônes et les visuels restent originaux : on s'inspire de l'organisation de
 - **Géométrie de base** : ni rayons donnés affichés, ni noms de cotes, puisqu'on y construit sans mesurer (D13).
 - **Arc donné sans son centre** : il n'est pas coté, car la flèche montrerait le centre à trouver.
 - **Examen** : la figure passe en orange si tout est juste. Sinon, le tracé correct reste en vert.
+
+## Série 24 : conseils suivis après l'étape 14
+
+| N° | Sujet | Décision |
+|---|---|---|
+| D128 | Traits qui suivent | Quand une cote change, les traits appuyés dessus suivent, comme dans SolidWorks. Remplace la dernière phrase de D88. |
+| D129 | Lien automatique | Non : deux cercles tracés avec le même rayon gardé ne sont pas liés d'office. L'élève décide de lier. |
+| D130 | Cotes en géométrie de base | Les rayons et les longueurs restent affichés dans l'arbre, pour pouvoir les changer. |
+| D131 | Examen | Les rayons donnés et le calcul avec les noms de cotes y restent disponibles. |
+
+### Traits qui suivent : réalisé à l'étape 15, à valider par l'essai
+
+- **Appuis** : au moment du tracé, l'application note où l'élève s'est accroché : point donné, croisement, centre, trait, équerre, ouverture prise entre deux points. Quand une cote change, chaque trait se replace sur les mêmes appuis. Rien de nouveau n'est tracé (D9).
+- **Ce qui ne bouge pas** : un point placé à l'œil, et une cote tapée, gardée ou imposée à partir d'une valeur.
+- **Appui perdu** : si le croisement n'existe plus, par exemple quand deux cercles ne se coupent plus, le trait reste à sa place, en rouge, avec un « ! » dans l'arbre. Il se replace si le croisement revient.
+- **Arc ou trait trop court** : il s'allonge juste assez pour garder un croisement dont dépend un autre trait.
+- **Ouverture reportée** : prise avec « Écartement » ou « Mesurer » entre deux points, elle suit ces deux points. Ce n'est pas un lien entre deux cercles (D129).

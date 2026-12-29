@@ -11,7 +11,7 @@ export interface CoteTrait {
 }
 
 /** Petit trait en travers, qui marque le bout d'un segment de longueur imposée (décision D45). */
-const estMarque = (m: Trait, t: Segment) =>
+export const estMarque = (m: Trait, t: Segment) =>
   m.type === 'segment' &&
   Math.abs(distance(m.a, m.b) - 8) <= EPSILON &&
   Math.abs((m.b.x - m.a.x) * (t.b.x - t.a.x) + (m.b.y - m.a.y) * (t.b.y - t.a.y)) <= EPSILON * distance(t.a, t.b)

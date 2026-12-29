@@ -23,7 +23,8 @@ Chaque étape se termine par un arrêt : bilan, essai, questions. La suivante ne
 | 11. Thème, outils et angles | Thème sombre partout, nouveaux outils, barre explicite ; bissectrice, report d'angle et 60° en apprentissage et en examen | Validée, copiée sur `main` (série 21) |
 | 12. Divisions, cercles et tracés complexes | Fin de la géométrie de base (6 niveaux, dont ceux prévus à l'étape 13), module « Tracés complexes » (66 niveaux), outil Courbe et trait d'axe | Faite, retours traités à l'étape 13 |
 | 13. Interface spacieuse | Dessin en plein écran et volets flottants, modèle « À obtenir », cotes tapées au clavier, trait fort non exigé (série 22) | Faite, retours traités à l'étape 14 |
-| 14. Cotes, liens et calcul | Cotes modifiables et liées, réduction aux croisements, cotation, calcul pendant le tracé, figure réussie en couleur (série 23) | Faite, à valider par l'essai |
+| 14. Cotes, liens et calcul | Cotes modifiables et liées, réduction aux croisements, cotation, calcul pendant le tracé, figure réussie en couleur (série 23) | Faite, conseils validés (série 24) |
+| 15. Traits qui suivent | Les traits appuyés sur une cote modifiée se replacent, appui perdu signalé (série 24) | Faite, à valider par l'essai |
 | Suite | Pièces, à partir de la virole coupée en biais (D20) | À découper |
 
 La tangente, le centre d'un arc et le raccordement, prévus à part, ont été faits avec l'étape 12. Une source est lue et notée avant de créer chaque niveau.

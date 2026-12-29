@@ -4,6 +4,7 @@ import { boutProche, prolonger, type Bout } from '../geometrie/prolonger'
 import { TOUR, confondus, type Point, type Trait } from '../geometrie/traits'
 import { coteDe, nettoyerLiens } from './cotes'
 import { ecartTrait } from './gestes'
+import type { Appui, Suivi } from './suivi'
 
 export type Genre = 'segment' | 'droite' | 'equerre' | 'rond' | 'courbe' | 'point'
 
@@ -23,6 +24,10 @@ export interface Ligne {
   lien?: number
   /** Cote affichée sur la feuille. */
   cotee?: boolean
+  /** Ce sur quoi l'élève s'est appuyé pour tracer (décision D128). */
+  suivi?: Suivi
+  /** Un de ces appuis n'existe plus : la ligne est restée à son ancienne place. */
+  perdu?: boolean
 }
 
 /**
@@ -64,12 +69,12 @@ function inserer(a: Arbre, ligne: Omit<Ligne, 'numero'>): Arbre {
 }
 
 /** Le nouveau trait se place juste avant la barre de reprise. */
-export const ajouterLigne = (a: Arbre, morceaux: readonly Trait[], genre: Genre = 'segment'): Arbre =>
-  inserer(a, { morceaux, genre })
+export const ajouterLigne = (a: Arbre, morceaux: readonly Trait[], genre: Genre = 'segment', suivi?: Suivi): Arbre =>
+  inserer(a, { morceaux, genre, suivi })
 
 /** Renvoie le même arbre si un point visible est déjà à cet endroit. */
-export const ajouterPoint = (a: Arbre, point: Point): Arbre =>
-  lignesVisibles(a).some((l) => l.point && confondus(l.point, point)) ? a : inserer(a, { morceaux: [], genre: 'point', point })
+export const ajouterPoint = (a: Arbre, point: Point, appui?: Appui): Arbre =>
+  lignesVisibles(a).some((l) => l.point && confondus(l.point, point)) ? a : inserer(a, { morceaux: [], genre: 'point', point, suivi: appui && { type: 'points', points: [appui] } })
 
 /** Trait visible désigné par la souris. À égale distance, le plus récent l'emporte. */
 export interface Designe {
@@ -99,6 +104,8 @@ const lire = (a: Arbre, { numero, morceau }: Designe) => a.lignes.find((l) => l.
 const autresTraits = (a: Arbre, fixes: readonly Trait[], trait: Trait) =>
   [...fixes, ...lignesVisibles(a).flatMap((l) => l.morceaux)].filter((t) => t !== trait)
 
+const sansLongueur = (s: Suivi | undefined): Suivi | undefined => (s?.type === 'droit' ? { ...s, longueur: undefined, ecart: undefined } : s)
+
 function remplacer(a: Arbre, { numero, morceau }: Designe, par: readonly Trait[]): Arbre {
   const lignes = a.lignes.map((l) => {
     if (l.numero !== numero) return l
@@ -106,7 +113,9 @@ function remplacer(a: Arbre, { numero, morceau }: Designe, par: readonly Trait[]
     const change: Ligne = { ...reste, morceaux: l.morceaux.flatMap((t, i) => (i === morceau ? par : [t])) }
     // Un trait étiré ou coupé n'a plus la cote des autres : il quitte leur lien.
     const [avant, apres] = [coteDe(l), coteDe(change)]
-    return avant && apres && Math.abs(avant.mm - apres.mm) <= 1e-9 ? change : { ...change, lien: undefined }
+    return avant && apres && Math.abs(avant.mm - apres.mm) <= 1e-9
+      ? change
+      : { ...change, lien: undefined, suivi: sansLongueur(change.suivi) }
   })
   return lignes.find((l) => l.numero === numero)!.morceaux.length === 0
     ? supprimerLigne(a, numero)

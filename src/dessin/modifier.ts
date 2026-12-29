@@ -1,18 +1,9 @@
-import { intersections, toutesIntersections } from '../geometrie/intersections'
-import {
-  TOUR,
-  arc,
-  distance,
-  estSurTrait,
-  normaliserAngle,
-  segment,
-  type Arc,
-  type Point,
-  type Trait,
-} from '../geometrie/traits'
+import { toutesIntersections } from '../geometrie/intersections'
+import { confondus, distance, estSurTrait, type Point, type Trait } from '../geometrie/traits'
 import { construire, lignesVisibles, type Arbre, type Ligne } from './arbre'
 import { coteDe, marquesDeBout, mettreACote, nettoyerLiens } from './cotes'
 import { accrocher, ecartTrait, pointSurRegle } from './gestes'
+import { DEMI, autour, imposerCote, recalculer } from './suivi'
 
 /** Changer une cote, lier des cotes, et ne garder d'un trait que ses croisements (décisions D122 à D124). */
 
@@ -30,8 +21,8 @@ export function coter(a: Arbre, numero: number, mm: number, fixes: readonly Trai
   const groupe = a.lignes.filter((l) => l === visee || (visee.lien !== undefined && l.lien === visee.lien))
   const aChanger = groupe.filter((l) => Math.abs(coteDe(l)!.mm - mm) > 1e-9)
   if (aChanger.length === 0) return a
-  const lignes = a.lignes.map((l) => (aChanger.includes(l) ? mettreACote(l, mm) : l))
-  return construire(a, suivreCroisements(a.lignes, lignes, fixes))
+  const lignes = a.lignes.map((l) => (aChanger.includes(l) ? imposerCote(mettreACote(l, mm)) : l))
+  return construire(a, recalculer(a.lignes, lignes, fixes))
 }
 
 /** La seconde ligne prend la cote de la première, et la garde ensuite. */
@@ -44,8 +35,16 @@ export function lier(a: Arbre, premiere: number, seconde: number, fixes: readonl
   const libre = { ...a, lignes: a.lignes.map((l) => (l === s ? { ...l, lien: undefined } : l)) }
   const egale = coter(libre, seconde, cote.mm, fixes)
   const liees = egale.lignes.map((l) => (l.numero === premiere || l.numero === seconde ? { ...l, lien } : l))
-  return { ...egale, lignes: nettoyerLiens(liees) }
+  // Seule la première ligne du groupe peut encore tenir sa cote de ses appuis : les autres la suivent.
+  const chef = liees.find((l) => l.lien === lien)!
+  const imposees = liees.map((l) =>
+    l.lien === lien && (l !== chef || l.numero === seconde || !finitSurAppui(l)) ? imposerCote(l) : l,
+  )
+  return { ...egale, lignes: nettoyerLiens(imposees) }
 }
+
+const finitSurAppui = ({ suivi, morceaux: [t] }: Ligne) =>
+  suivi?.type !== 'droit' || (t?.type === 'segment' && confondus(t.b, suivi.vers.pos))
 
 /** La ligne garde sa cote, mais ne suit plus les autres. */
 export const delier = (a: Arbre, numero: number): Arbre => ({
@@ -54,28 +53,6 @@ export const delier = (a: Arbre, numero: number): Arbre => ({
 })
 
 // --- Petits morceaux aux croisements ------------------------------------------------------------
-
-/** Demi-longueur (mm) d'un petit morceau gardé autour d'un croisement. */
-const DEMI = 6
-
-const angleDe = (t: Arc, p: Point) => Math.atan2(p.y - t.centre.y, p.x - t.centre.x)
-
-/** Morceau du trait autour de p, sans dépasser ses bouts. */
-function autour(t: Trait, p: Point): Trait {
-  if (t.type === 'segment') {
-    const n = distance(t.a, t.b)
-    const k = distance(t.a, p)
-    const [debut, fin] = [Math.max(0, k - DEMI), Math.min(n, k + DEMI)]
-    return segment(pointSurRegle(debut, t.a, t.b), pointSurRegle(fin, t.a, t.b), t.crayon)
-  }
-  if (t.type === 'courbe') return t
-  const demi = Math.min(0.35, DEMI / t.rayon)
-  if (t.etendue >= TOUR) return arc(t.centre, t.rayon, angleDe(t, p) - demi, 2 * demi, t.crayon)
-  const ecart = normaliserAngle(angleDe(t, p) - t.debut)
-  const k = ecart > (t.etendue + TOUR) / 2 ? 0 : ecart
-  const [debut, fin] = [Math.max(0, k - demi), Math.min(t.etendue, k + demi)]
-  return arc(t.centre, t.rayon, t.debut + debut, fin - debut, t.crayon)
-}
 
 const redessiner = (l: Ligne): Ligne =>
   l.entier && l.marques
@@ -159,77 +136,3 @@ export function rendreEntier(a: Arbre, numero: number): Arbre {
     }),
   )
 }
-
-// --- Les petits arcs suivent leur croisement -------------------------------------------------------
-
-/** Arc assez court pour n'être qu'un coup de compas, et non une partie de la figure. */
-const estCoup = (t: Trait | undefined): t is Arc => t?.type === 'arc' && t.etendue <= 1
-
-/**
- * Quand un rayon change, le croisement se déplace : les petits morceaux tracés à cet endroit s'y
- * replacent. Rien d'autre n'est recalculé (décision D88).
- */
-function suivreCroisements(avant: readonly Ligne[], apres: readonly Ligne[], fixes: readonly Trait[]): Ligne[] {
-  const changee = (i: number) => avant[i] !== apres[i]
-  /** Nouvelle place du croisement situé en p sur la ligne i, ou null s'il n'a pas bougé. */
-  const deplacer = (i: number, p: Point): Point | null => {
-    const [moi, moiApres] = [supports(avant[i]!)[0]!, supports(apres[i]!)[0]!]
-    const entiers = (t: Trait): Trait => (estCoup(t) ? { ...t, debut: 0, etendue: TOUR } : t)
-    const autres: [Trait, Trait, boolean][] = [
-      ...avant.flatMap((l, j) =>
-        j === i ? [] : supports(l).map((t, k): [Trait, Trait, boolean] => [t, supports(apres[j]!)[k] ?? t, changee(j)]),
-      ),
-      ...fixes.map((t): [Trait, Trait, boolean] => [t, t, false]),
-    ]
-    const croise = autres
-      .filter(([t, , bouge]) => (changee(i) || bouge) && ecartTrait(p, entiers(t)) <= 1e-4)
-      .sort((x, y) => Number(y[2]) - Number(x[2]))
-    for (const [, t] of croise) {
-      const points = intersections(entiers(moiApres), entiers(t))
-      if (points.length > 0) return points.reduce((m, q) => (distance(q, p) < distance(m, p) ? q : m))
-    }
-    // Plus de croisement : le morceau reste dans la même direction.
-    return changee(i) && moi.type === 'arc' && moiApres.type === 'arc'
-      ? pointSurRegle(moiApres.rayon, moiApres.centre, p)
-      : null
-  }
-  return apres.map((l, i) => {
-    if (l.marques && l.entier) {
-      const marques = l.marques.map((p) => deplacer(i, p) ?? p).filter((p) => ecartTrait(p, l.entier!) <= 1e-4)
-      return marques.some((p, k) => p !== l.marques![k]) || marques.length !== l.marques.length
-        ? redessiner({ ...l, marques: marques.length > 0 ? marques : [finDe(l.entier)] })
-        : redessiner(l)
-    }
-    const [t] = avant[i]!.morceaux
-    if (l.morceaux.length !== 1 || !estCoup(t)) return l
-    const milieu = t.debut + t.etendue / 2
-    const centreCoup = { x: t.centre.x + t.rayon * Math.cos(milieu), y: t.centre.y + t.rayon * Math.sin(milieu) }
-    const p = avant
-      .flatMap((m, j) => (j === i ? [] : supports(m)))
-      .concat(fixes)
-      .flatMap((m) => intersections(t, m))
-      .sort((x, y) => distance(x, centreCoup) - distance(y, centreCoup))[0]
-    const q = p && deplacer(i, p)
-    if (!q) return l
-    const nouveau = l.morceaux[0] as Arc
-    return {
-      ...l,
-      morceaux: [
-        arc(
-          nouveau.centre,
-          nouveau.rayon,
-          nouveau.debut + angleDe(t, q) - angleDe(t, p),
-          nouveau.etendue,
-          nouveau.crayon,
-        ),
-      ],
-    }
-  })
-}
-
-const finDe = (t: Trait): Point =>
-  t.type === 'segment'
-    ? t.b
-    : t.type === 'arc'
-      ? { x: t.centre.x + t.rayon * Math.cos(t.debut), y: t.centre.y + t.rayon * Math.sin(t.debut) }
-      : t.points[0]!
